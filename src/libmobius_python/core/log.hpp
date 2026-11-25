@@ -51,6 +51,12 @@ from_pyobject<mobius::core::log> (PyObject *value)
     return mobius::py::from_pyobject<core_log_o> (value, get_core_log_type ());
 }
 
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// Function prototypes
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *func_logf (PyObject *, PyObject *);
+PyObject *func_set_logfile_path (PyObject *, PyObject *);
+
 } // namespace mobius::py
 
 #endif

@@ -176,7 +176,12 @@ f_core_add_resource (PyObject *, PyObject *args)
         auto arg_description = mobius::py::get_arg<std::string> (args, 1);
         auto arg_value = mobius::py::pyobject (mobius::py::get_arg (args, 2), true);
 
-        return mobius::py::call_function (mobius::core::add_resource<PyObject *>, arg_id, arg_description, arg_value);
+        return mobius::py::call_function (
+            mobius::core::add_resource<mobius::py::pyobject>,
+            arg_id,
+            arg_description,
+            arg_value
+        );
     }
     catch (...)
     {

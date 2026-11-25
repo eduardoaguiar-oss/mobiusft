@@ -48,8 +48,6 @@
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // Functions prototypes
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-PyObject *func_logf (PyObject *, PyObject *);
-PyObject *func_set_logfile_path (PyObject *, PyObject *);
 PyObject *func_subscribe (PyObject *, PyObject *);
 PyObject *func_unsubscribe (PyObject *, PyObject *);
 
@@ -60,13 +58,13 @@ namespace
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef module_methods[] = {
     {"add_resource", mobius::py::f_core_add_resource, METH_VARARGS, "Add resource"},
-    {"get_resource", mobius::py::f_core_get_resource, METH_VARARGS, "Get resource"},
-    {"get_resource_value", mobius::py::f_core_get_resource_value, METH_VARARGS, "Get resource value"},
-    {"get_resources", mobius::py::f_core_get_resources, METH_VARARGS, "Get resources"},
+    {"get_resource", mobius::py::f_core_get_resource, METH_O, "Get resource"},
+    {"get_resource_value", mobius::py::f_core_get_resource_value, METH_O, "Get resource value"},
+    {"get_resources", mobius::py::f_core_get_resources, METH_O, "Get resources"},
     {"has_resource", mobius::py::f_core_has_resource, METH_O, "Check if resource exists"},
-    {"logf", func_logf, METH_VARARGS, "Log event"},
+    {"logf", mobius::py::func_logf, METH_O, "Log event"},
     {"remove_resource", mobius::py::f_core_remove_resource, METH_O, "Remove resource"},
-    {"set_logfile_path", func_set_logfile_path, METH_VARARGS, "Set log file path"},
+    {"set_logfile_path", mobius::py::func_set_logfile_path, METH_O, "Set log file path"},
     {"subscribe", func_subscribe, METH_VARARGS, "Subscribe to event"},
     {"unsubscribe", func_unsubscribe, METH_VARARGS, "Unsubscribe from event"},
     {nullptr, nullptr, 0, nullptr}, // sentinel

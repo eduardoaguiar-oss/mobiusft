@@ -21,6 +21,7 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "log.hpp"
+#include <mobius/core/string_functions.hpp>
 #include <pycall.hpp>
 #include <pylist.hpp>
 #include <pymobius.hpp>
@@ -360,6 +361,63 @@ PyObject *
 to_pyobject (const mobius::core::log &obj)
 {
     return mobius::py::to_pyobject<core_log_o> (obj, get_core_log_type ());
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <b>logf</b> function implementation
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *
+func_logf (PyObject *, PyObject *arg)
+{
+    try
+    {
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        mobius::core::log log (mobius::py::get_filename (), mobius::py::get_funcname ());
+        auto line_number = mobius::py::get_line_number ();
+
+        if (mobius::core::string::startswith (arg_text, "ERR "))
+            log.error (line_number, arg_text.substr (4));
+
+        else if (mobius::core::string::startswith (arg_text, "WRN "))
+            log.warning (line_number, arg_text.substr (4));
+
+        else if (mobius::core::string::startswith (arg_text, "INF "))
+            log.info (line_number, arg_text.substr (4));
+
+        else if (mobius::core::string::startswith (arg_text, "DEV "))
+            log.development (line_number, arg_text.substr (4));
+
+        else if (mobius::core::string::startswith (arg_text, "DBG "))
+            log.debug (line_number, arg_text.substr (4));
+
+        else
+            log.info (line_number, arg_text);
+
+        // return None
+        return mobius::py::pynone ();
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <b>set_logfile_path</b> function implementation
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *
+func_set_logfile_path (PyObject *, PyObject *arg)
+{
+    try
+    {
+        auto arg_path = mobius::py::get_arg<std::string> (arg);
+        return mobius::py::call_function (mobius::core::set_logfile_path, arg_path);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
 }
 
 } // namespace mobius::py
