@@ -103,9 +103,6 @@ class Ant(object):
     def run(self):
         mobius.core.logf(f"INF ant {self.id} started")
 
-        # create new connections to case db (for multi-threading)
-        case_connection = self.__item.new_connection()
-
         # remove old evidences
         transaction = self.__item.new_transaction()
         self.__item.remove_evidences()
@@ -125,7 +122,6 @@ class Ant(object):
     # @brief Reset ant
     # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     def reset(self):
-        case_connection = self.__item.new_connection()
         self.__item.reset_ant('evidence')
 
     # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
