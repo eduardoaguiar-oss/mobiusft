@@ -21,250 +21,157 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "extension.hpp"
-#include <mobius/core/exception.inc>
-#include <pymobius.hpp>
-#include <stdexcept>
+#include <pycall.hpp>
 
+namespace mobius::py
+{
 namespace
 {
-// @brief Global pointer to hold the heap-allocated type
-static PyTypeObject *core_extension_type = nullptr;
-
-} // namespace 
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>id</i> Attribute getter
 // @param self Object
 // @return <i>id</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_id (core_extension_o *self, void *)
+tp_getter_id (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_id ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<core_extension_o *> (self)->obj,
+        &mobius::core::extension::get_id
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>name</i> Attribute getter
 // @param self Object
 // @return <i>name</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_name (core_extension_o *self, void *)
+tp_getter_name (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_name ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<core_extension_o *> (self)->obj,
+        &mobius::core::extension::get_name
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>version</i> Attribute getter
 // @param self Object
 // @return <i>version</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_version (core_extension_o *self, void *)
+tp_getter_version (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_version ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<core_extension_o *> (self)->obj,
+        &mobius::core::extension::get_version
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>authors</i> Attribute getter
 // @param self Object
 // @return <i>authors</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_authors (core_extension_o *self, void *)
+tp_getter_authors (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_authors ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<core_extension_o *> (self)->obj,
+        &mobius::core::extension::get_authors
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>description</i> Attribute getter
 // @param self Object
 // @return <i>description</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_description (core_extension_o *self, void *)
+tp_getter_description (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_description ()
-        );
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<core_extension_o *> (self)->obj,
+        &mobius::core::extension::get_description
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Getters and setters structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyGetSetDef tp_getset[] = {
-    {"id", (getter) tp_getter_id, (setter) 0, "Extension ID",
-     nullptr},
-    {"name", (getter) tp_getter_name, (setter) 0,
-     "Extension name", nullptr},
-    {"version", (getter) tp_getter_version, (setter) 0,
-     "Extension version", nullptr},
-    {"authors", (getter) tp_getter_authors, (setter) 0,
-     "Authors", nullptr},
-    {"description", (getter) tp_getter_description, (setter) 0,
-     "Description", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr} // sentinel
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyGetSetDef tp_getset[] =
+{
+    {"id", tp_getter_id, nullptr, "ID", nullptr},
+    {"name", tp_getter_name, nullptr, "Name", nullptr},
+    {"version", tp_getter_version, nullptr, "Version", nullptr},
+    {"authors", tp_getter_authors, nullptr, "Authors", nullptr},
+    {"description", tp_getter_description, nullptr, "Description", nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr}, // sentinel
 };
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>start</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_start (core_extension_o *self, PyObject *)
-{
-    // Execute C++ function
-    try
-    {
-        self->obj->start ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>stop</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_stop (core_extension_o *self, PyObject *)
-{
-    // Execute C++ function
-    try
-    {
-        self->obj->stop ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>install</i> method implementation
 // @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_install (core_extension_o *self, PyObject *)
+tp_f_install (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->install ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (
+        reinterpret_cast<core_extension_o *> (self)->obj,
+        &mobius::core::extension::install
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>start</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_start (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<core_extension_o *> (self)->obj,
+        &mobius::core::extension::start
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>stop</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_stop (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<core_extension_o *> (self)->obj,
+        &mobius::core::extension::stop
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>uninstall</i> method implementation
 // @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_uninstall (core_extension_o *self, PyObject *)
+tp_f_uninstall (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->uninstall ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (
+        reinterpret_cast<core_extension_o *> (self)->obj,
+        &mobius::core::extension::uninstall
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyMethodDef tp_methods[] = {
-    {"start", (PyCFunction) tp_f_start, METH_VARARGS,
-     "Start extension"},
-    {"stop", (PyCFunction) tp_f_stop, METH_VARARGS, "Stop extension"},
-    {"install", (PyCFunction) tp_f_install, METH_VARARGS,
-     "Install extension"},
-    {"uninstall", (PyCFunction) tp_f_uninstall, METH_VARARGS,
-     "Uninstall extension"},
-    {nullptr, nullptr, 0, nullptr} // sentinel
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyMethodDef tp_methods[] =
+{
+    {"start", tp_f_start, METH_NOARGS, "start()\n--\n\nStart extension"},
+    {"stop", tp_f_stop, METH_NOARGS, "stop()\n--\n\nStop extension"},
+    {"install", tp_f_install, METH_NOARGS, "install()\n--\n\nInstall extension"},
+    {"uninstall", tp_f_uninstall, METH_NOARGS, "uninstall()\n--\n\nUninstall extension"},
+    {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -311,17 +218,20 @@ tp_new (PyTypeObject *type, PyObject *args, PyObject *)
     return reinterpret_cast<PyObject *> (ret);
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>extension</i> deallocator
 // @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
-tp_dealloc (core_extension_o *self)
+tp_dealloc (PyObject *self)
 {
-    PyTypeObject *tp = Py_TYPE (self);
-    delete self->obj;
-    tp->tp_free (reinterpret_cast<PyObject *> (self));
-    Py_DECREF (tp);
+    auto py_self = reinterpret_cast<core_extension_o *> (self);
+    delete py_self->obj;
+    py_self->obj = nullptr;
+
+    PyTypeObject *type = Py_TYPE (self);
+    type->tp_free (self);
+    Py_DECREF (type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -329,7 +239,7 @@ tp_dealloc (core_extension_o *self)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyType_Slot core_extension_slots[] = {
     {Py_tp_dealloc, reinterpret_cast<void *> (tp_dealloc)},
-    {Py_tp_doc, const_cast<char *> ("C++ extension class")},
+    {Py_tp_doc, const_cast<char *> ("mobius.core.extension(path)\n\n--\n\nC++ extension class")},
     {Py_tp_new, reinterpret_cast<void *> (tp_new)},
     {Py_tp_methods, reinterpret_cast<void *> (tp_methods)},
     {Py_tp_getset, reinterpret_cast<void *> (tp_getset)},
@@ -347,26 +257,23 @@ static PyType_Spec core_extension_spec = {
     .slots = core_extension_slots,
 };
 
+} // namespace
+
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>mobius.core.extension</i> type
+// @brief Get the type object for core_extension
+// @return PyTypeObject pointer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject
-new_core_extension_type ()
+PyTypeObject *
+get_core_extension_type ()
 {
-    // If type is already created, return it
-    if (core_extension_type)
-        return mobius::py::pytypeobject (core_extension_type);
+    // @brief Pointer to hold the heap-allocated type
+    static PyTypeObject *core_extension_type = nullptr;
 
-    // Allocate type from spec
-    core_extension_type = reinterpret_cast<PyTypeObject *> (
-        PyType_FromSpec (&core_extension_spec)
-    );
+    if (!core_extension_type)
+        core_extension_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_extension_spec
+));
 
-    // Create type
-    mobius::py::pytypeobject type (core_extension_type);
-    type.create ();
-
-    return type;
+    return core_extension_type;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -377,12 +284,7 @@ new_core_extension_type ()
 bool
 pymobius_core_extension_check (PyObject *value)
 {
-    if (!core_extension_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("extension type is not initialized")
-         );
-
-    return mobius::py::isinstance (value, core_extension_type);
+    return mobius::py::isinstance (value, get_core_extension_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -391,28 +293,9 @@ pymobius_core_extension_check (PyObject *value)
 // @return New extension object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-pymobius_core_extension_to_pyobject (const mobius::core::extension& obj)
+to_pyobject (const mobius::core::extension& obj)
 {
-    if (!core_extension_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("extension type is not initialized")
-         );
-
-    return mobius::py::to_pyobject <core_extension_o> (obj, core_extension_type);
+    return mobius::py::to_pyobject <core_extension_o> (obj, get_core_extension_type ());
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>extension</i> C++ object from Python object
-// @param value Python value
-// @return Extension object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::core::extension
-pymobius_core_extension_from_pyobject (PyObject *value)
-{
-    if (!core_extension_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("extension type is not initialized")
-         );
-
-    return mobius::py::from_pyobject <core_extension_o> (value, core_extension_type);
-}
+} // namespace mobius::py
