@@ -108,7 +108,7 @@ new_core_module ()
     mobius::py::pymodule module (&module_def);
 
     // Add types
-    module.add_type ("application", new_core_application_type ());
+    module.add_type ("application", mobius::py::get_core_application_type ());
     module.add_type ("extension", new_core_extension_type ());
     module.add_type ("generator", mobius::py::get_core_generator_type ());
     module.add_type ("log", new_core_log_type ());

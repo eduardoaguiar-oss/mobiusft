@@ -1,4 +1,5 @@
 Mobius Forensic Toolkit 2.32
+	* libmobius_python: Improve core.application class following new coding standard
 
 Mobius Forensic Toolkit 2.31
 	* datasource-vfs: Remove thread_guard usage
