@@ -50,7 +50,6 @@ add_library(mobius_python_core STATIC
     extension.cpp
     func_logf.cpp
     func_mediator.cpp
-    func_resource.cpp
     func_set_logfile_path.cpp
     generator.cpp
     log.cpp

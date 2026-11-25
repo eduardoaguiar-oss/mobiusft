@@ -50,12 +50,6 @@
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *func_logf (PyObject *, PyObject *);
 PyObject *func_set_logfile_path (PyObject *, PyObject *);
-PyObject *func_add_resource (PyObject *, PyObject *);
-PyObject *func_remove_resource (PyObject *, PyObject *);
-PyObject *func_has_resource (PyObject *, PyObject *);
-PyObject *func_get_resource (PyObject *, PyObject *);
-PyObject *func_get_resources (PyObject *, PyObject *);
-PyObject *func_get_resource_value (PyObject *, PyObject *);
 PyObject *func_subscribe (PyObject *, PyObject *);
 PyObject *func_unsubscribe (PyObject *, PyObject *);
 
@@ -65,17 +59,14 @@ namespace
 // @brief Module methods
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef module_methods[] = {
-    {"add_resource", func_add_resource, METH_VARARGS, "Add resource"},
-    {"get_resource", func_get_resource, METH_VARARGS, "Get resource"},
-    {"get_resource_value", func_get_resource_value, METH_VARARGS,
-     "Get resource value"},
-    {"get_resources", func_get_resources, METH_VARARGS, "Get resources"},
-    {"has_resource", func_has_resource, METH_VARARGS,
-     "Check if resource exists"},
+    {"add_resource", mobius::py::f_core_add_resource, METH_VARARGS, "Add resource"},
+    {"get_resource", mobius::py::f_core_get_resource, METH_VARARGS, "Get resource"},
+    {"get_resource_value", mobius::py::f_core_get_resource_value, METH_VARARGS, "Get resource value"},
+    {"get_resources", mobius::py::f_core_get_resources, METH_VARARGS, "Get resources"},
+    {"has_resource", mobius::py::f_core_has_resource, METH_O, "Check if resource exists"},
     {"logf", func_logf, METH_VARARGS, "Log event"},
-    {"remove_resource", func_remove_resource, METH_VARARGS, "Remove resource"},
-    {"set_logfile_path", func_set_logfile_path, METH_VARARGS,
-     "Set log file path"},
+    {"remove_resource", mobius::py::f_core_remove_resource, METH_O, "Remove resource"},
+    {"set_logfile_path", func_set_logfile_path, METH_VARARGS, "Set log file path"},
     {"subscribe", func_subscribe, METH_VARARGS, "Subscribe to event"},
     {"unsubscribe", func_unsubscribe, METH_VARARGS, "Unsubscribe from event"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
@@ -112,7 +103,7 @@ new_core_module ()
     module.add_type ("extension", mobius::py::get_core_extension_type ());
     module.add_type ("generator", mobius::py::get_core_generator_type ());
     module.add_type ("log", mobius::py::get_core_log_type ());
-    module.add_type ("resource", new_core_resource_type ());
+    module.add_type ("resource", mobius::py::get_core_resource_type ());
     module.add_type ("richtext", mobius::py::get_core_richtext_type ());
 
     // Build submodules

@@ -17,117 +17,90 @@
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @file resource.cc C++ API <i>mobius.core.resource</i> class wrapper
+// @file resource.cpp C++ API <i>mobius.core.resource</i> class wrapper
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "resource.hpp"
-#include <mobius/core/exception.inc>
 #include <pycallback.hpp>
-#include <pygil.hpp>
 #include <pyfunction.hpp>
+#include <pygil.hpp>
 #include <pylist.hpp>
 #include <pymobius.hpp>
 #include <pyobject.hpp>
-#include <stdexcept>
+#include <pycall.hpp>
 
+namespace mobius::py
+{
 namespace
 {
-// @brief Global pointer to hold the heap-allocated type
-static PyTypeObject *core_resource_type = nullptr;
-
-} // namespace
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>id</i> Attribute getter
 // @param self Object
 // @return <i>id</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_id (core_resource_o *self, void *)
+tp_getter_id (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_id ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (reinterpret_cast<core_resource_o *> (self)->obj, &mobius::core::resource::get_id);
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>description</i> Attribute getter
 // @param self Object
 // @return <i>description</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_description (core_resource_o *self, void *)
+tp_getter_description (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_description ()
-        );
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<core_resource_o *> (self)->obj,
+        &mobius::core::resource::get_description
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>value</i> Attribute getter
 // @param self Object
 // @return <i>value</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_value (core_resource_o *self, void *)
+tp_getter_value (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
     try
     {
-        ret = self->obj->get_value<mobius::py::pyobject> ().new_reference ();
+        return reinterpret_cast<core_resource_o *> (self)->obj->get_value<mobius::py::pyobject> ().new_reference ();
     }
     catch (const std::exception &e)
     {
         mobius::py::set_runtime_error (e.what ());
+        return nullptr;
     }
-
-    return ret;
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Getters and setters structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"id", (getter) tp_getter_id, (setter) 0, "ID", nullptr},
-    {"description", (getter) tp_getter_description, (setter) 0,
-     "Description", nullptr},
-    {"value", (getter) tp_getter_value, (setter) 0, "Value",
-     nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr} // sentinel
+    {"id", tp_getter_id, nullptr, "ID", nullptr},
+    {"description", tp_getter_description, nullptr, "Description", nullptr},
+    {"value", tp_getter_value, nullptr, "Value", nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr}, // sentinel
 };
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>resource</i> deallocator
 // @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
-tp_dealloc (core_resource_o *self)
+tp_dealloc (PyObject *self)
 {
-    PyTypeObject *tp = Py_TYPE (self);
-    delete self->obj;
-    tp->tp_free (reinterpret_cast<PyObject *> (self));
-    Py_DECREF (tp);
+    auto py_self = reinterpret_cast<core_resource_o *> (self);
+    delete py_self->obj;
+    py_self->obj = nullptr;
+
+    PyTypeObject *type = Py_TYPE (self);
+    type->tp_free (self);
+    Py_DECREF (type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -135,7 +108,7 @@ tp_dealloc (core_resource_o *self)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyType_Slot core_resource_slots[] = {
     {Py_tp_dealloc, reinterpret_cast<void *> (tp_dealloc)},
-    {Py_tp_doc, const_cast<char *> ("C++ extension class")},
+    {Py_tp_doc, const_cast<char *> ("\n--\n\nC++ Extension Class")},
     {Py_tp_getset, reinterpret_cast<void *> (tp_getset)},
     {0, nullptr} // Sentinel
 };
@@ -147,30 +120,26 @@ static PyType_Spec core_resource_spec = {
     .name = "mobius.core.resource",
     .basicsize = sizeof (core_resource_o),
     .itemsize = 0,
-    .flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_IMMUTABLETYPE,
+    .flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_IMMUTABLETYPE | Py_TPFLAGS_DISALLOW_INSTANTIATION,
     .slots = core_resource_slots,
 };
 
+} // namespace
+
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>mobius.core.resource</i> type
+// @brief Get the type object for core_resource
+// @return PyTypeObject pointer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject
-new_core_resource_type ()
+PyTypeObject *
+get_core_resource_type ()
 {
-    // If type is already created, return it
-    if (core_resource_type)
-        return mobius::py::pytypeobject (core_resource_type);
+    // @brief Pointer to hold the heap-allocated type
+    static PyTypeObject *core_resource_type = nullptr;
 
-    // Allocate type from spec
-    core_resource_type = reinterpret_cast<PyTypeObject *> (
-        PyType_FromSpec (&core_resource_spec)
-    );
+    if (!core_resource_type)
+        core_resource_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_resource_spec));
 
-    // Create type
-    mobius::py::pytypeobject type (core_resource_type);
-    type.create ();
-
-    return type;
+    return core_resource_type;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -181,12 +150,7 @@ new_core_resource_type ()
 bool
 pymobius_core_resource_check (PyObject *value)
 {
-    if (!core_resource_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("resource type is not initialized")
-         );
-
-    return mobius::py::isinstance (value, core_resource_type);
+    return mobius::py::isinstance (value, get_core_resource_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -195,31 +159,117 @@ pymobius_core_resource_check (PyObject *value)
 // @return New resource object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-pymobius_core_resource_to_pyobject (const mobius::core::resource& obj)
+to_pyobject (const mobius::core::resource &obj)
 {
-    if (!core_resource_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("resource type is not initialized")
-         );
-
-    return mobius::py::to_pyobject_nullable <core_resource_o> (obj, core_resource_type);
+    return mobius::py::to_pyobject_nullable<core_resource_o> (obj, get_core_resource_type ());
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>resource</i> C++ object from Python object
-// @param value Python value
-// @return Resource object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::core::resource
-pymobius_core_resource_from_pyobject (PyObject *value)
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <b>add_resource</b> function implementation
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *
+f_core_add_resource (PyObject *, PyObject *args)
 {
-    if (!core_resource_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("resource type is not initialized")
-         );
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_description = mobius::py::get_arg<std::string> (args, 1);
+        auto arg_value = mobius::py::pyobject (mobius::py::get_arg (args, 2), true);
 
-    return mobius::py::from_pyobject <core_resource_o> (value, core_resource_type);
+        return mobius::py::call_function (mobius::core::add_resource<PyObject *>, arg_id, arg_description, arg_value);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
 }
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <b>remove_resource</b> function implementation
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *
+f_core_remove_resource (PyObject *, PyObject *arg)
+{
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
+        return mobius::py::call_function (mobius::core::remove_resource, arg_id);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <b>has_resource</b> function implementation
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *
+f_core_has_resource (PyObject *, PyObject *arg)
+{
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
+        return mobius::py::call_function (mobius::core::has_resource, arg_id);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <b>get_resource</b> function implementation
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *
+f_core_get_resource (PyObject *, PyObject *arg)
+{
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
+        return mobius::py::call_function (mobius::core::get_resource, arg_id);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <b>get_resources</b> function implementation
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *
+f_core_get_resources (PyObject *, PyObject *arg)
+{
+    try
+    {
+        auto arg_group_id = mobius::py::get_arg<std::string> (arg);
+        return mobius::py::pylist_from_cpp_container (mobius::core::get_resources (arg_group_id));
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <b>get_resource_value</b> function implementation
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *
+f_core_get_resource_value (PyObject *, PyObject *arg)
+{
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
+        return mobius::core::get_resource_value<mobius::py::pyobject> (arg_id).new_reference ();
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+} // namespace mobius::py
 
 namespace
 {
@@ -239,10 +289,7 @@ class resource_added_callback
     {
         mobius::py::GIL_guard gil_guard;
 
-        f_ (
-            mobius::py::to_pyobject (id),
-            pymobius_core_resource_to_pyobject (r)
-        );
+        f_ (mobius::py::to_pyobject (id), mobius::py::to_pyobject (r));
     }
 
   private:

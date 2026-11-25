@@ -329,7 +329,7 @@ tp_dealloc (PyObject *self)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyType_Slot core_application_slots[] = {
     {Py_tp_dealloc, reinterpret_cast<void *> (tp_dealloc)},
-    {Py_tp_doc, const_cast<char *> ("Application")},
+    {Py_tp_doc, const_cast<char *> ("\n--\n\nApplication")},
     {Py_tp_new, reinterpret_cast<void *> (tp_new)},
     {Py_tp_getset, reinterpret_cast<void *> (tp_getset)},
     {Py_tp_methods, reinterpret_cast<void *> (tp_methods)},
