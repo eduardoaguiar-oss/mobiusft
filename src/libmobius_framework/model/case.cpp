@@ -21,10 +21,10 @@
 #include <mobius/core/io/path.hpp>
 #include <mobius/framework/model/case.hpp>
 #include <mobius/framework/model/item.hpp>
+#include <atomic>
 #include <mutex>
 #include <stdexcept>
 #include <sys/stat.h>
-#include <sys/types.h>
 #include <unordered_map>
 
 namespace mobius::framework::model
@@ -41,13 +41,17 @@ using uid_type = std::uint32_t;
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // Module data
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief data mutex
+
+// @brief Next case UID
+static std::atomic<uid_type> next_uid_ {1};
+
+// @brief Database connection for each case, stored thread-locally
+thread_local std::unordered_map<uid_type, mobius::core::database::database> databases_;
+
+// @brief Mutex for module data below
 static std::mutex mutex_;
 
-// @brief next case UID
-static uid_type next_uid_ = 1;
-
-// @brief opened cases
+// @brief Opened cases
 static std::unordered_map<uid_type, Case> cases_;
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -56,8 +60,8 @@ static std::unordered_map<uid_type, Case> cases_;
 static constexpr char DIR_SEPARATOR = '/';
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief create directory recursively
-// @param path directory path
+// @brief Create directory recursively
+// @param path Directory path
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
 make_directory (const std::string &path)
@@ -69,8 +73,7 @@ make_directory (const std::string &path)
             auto idx = path.rfind (DIR_SEPARATOR);
 
             if (idx == std::string::npos)
-                throw std::runtime_error (
-                    MOBIUS_EXCEPTION_MSG ("Cannot create directory"));
+                throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("Cannot create directory"));
 
             std::string head = path.substr (0, idx);
             make_directory (head);
@@ -115,7 +118,6 @@ class Case::impl
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     std::string get_path (const std::string &) const;
     std::string create_path (const std::string &) const;
-    mobius::core::database::connection new_connection ();
     mobius::core::database::transaction new_transaction ();
     mobius::core::database::database get_database () const;
     bool has_item_by_uid (std::int64_t) const;
@@ -150,8 +152,8 @@ class Case::impl
     // @brief base directory
     std::string base_dir_;
 
-    // @brief database connection pool
-    mobius::core::database::connection_pool pool_;
+    // @brief database file path
+    std::string database_path_;
 };
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -162,43 +164,47 @@ class Case::impl
 Case::impl::impl (const std::string &path, std::uint32_t uid)
     : uid_ (uid),
       base_dir_ (path),
-      pool_ (join_path (path, "case.sqlite"))
-
+      database_path_ (join_path (path, "case.sqlite"))
 {
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Create tables
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    auto db = pool_.get_database ();
+    auto db = get_database ();
     db.execute ("pragma foreign_keys=ON");
 
     auto transaction = db.new_transaction ();
     case_schema (db);
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // get root item UID, if any
+    // Get root item UID, if any
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    auto stmt = db.new_statement ("SELECT uid "
-                                  "FROM item "
-                                  "WHERE parent_uid IS NULL");
+    auto stmt = db.new_statement (
+        "SELECT uid "
+        "FROM item "
+        "WHERE parent_uid IS NULL"
+    );
 
     if (stmt.fetch_row ())
         root_item_uid_ = stmt.get_column_int64 (0);
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // otherwise, populate case and root item
+    // Otherwise, populate case and root item
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     else
     {
         // create case row
-        stmt = db.new_statement ("INSERT INTO 'case'"
-                                 "VALUES (1, DATETIME ('NOW'))");
+        stmt = db.new_statement (
+            "INSERT INTO 'case'"
+            "VALUES (1, DATETIME ('NOW'))"
+        );
 
         stmt.execute ();
 
-        // create root item
+        // Create root item
         stmt = db.new_statement (
             "INSERT INTO item "
-            "VALUES (NULL, NULL, 1, 'case', DATETIME ('NOW'))");
+            "VALUES (NULL, NULL, 1, 'case', DATETIME ('NOW'))"
+        );
 
         stmt.execute ();
 
@@ -236,49 +242,46 @@ Case::impl::create_path (const std::string &rpath) const
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief create new connection for case database
-// @return new connection object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::core::database::connection
-Case::impl::new_connection ()
-{
-    return pool_.acquire ();
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief create new transaction
 // @return new transaction object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 mobius::core::database::transaction
 Case::impl::new_transaction ()
 {
-    auto db = pool_.get_database ();
+    auto db = get_database ();
     return db.new_transaction ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief get database object
-// @return database object for current thread
+// @brief Get database object
+// @return Database object for current thread
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 mobius::core::database::database
 Case::impl::get_database () const
 {
-    return pool_.get_database ();
+    auto it = databases_.find (uid_);
+
+    if (it == databases_.end ())
+        it = databases_.emplace (uid_, mobius::core::database::database (database_path_)).first;
+
+    return it->second;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief get item by UID
-// @param uid item UID
-// @return item
+// @brief Get item by UID
+// @param uid Item UID
+// @return Item
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 bool
 Case::impl::has_item_by_uid (std::int64_t uid) const
 {
-    auto db = pool_.get_database ();
+    auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT 1 "
-                                  "FROM item "
-                                  "WHERE uid = ?");
+    auto stmt = db.new_statement (
+        "SELECT 1 "
+        "FROM item "
+        "WHERE uid = ?"
+    );
 
     stmt.bind (1, uid);
 
@@ -318,17 +321,7 @@ Case::create_path (const std::string &rpath) const
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief create new connection for case database
-// @return new connection object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::core::database::connection
-Case::new_connection ()
-{
-    return impl_->new_connection ();
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief create new transaction
+// @brief Create new transaction
 // @return new transaction object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 mobius::core::database::transaction
@@ -392,10 +385,12 @@ Case::get_passwords () const
 {
     auto db = impl_->get_database ();
 
-    auto stmt = db.new_statement ("SELECT item_uid, uid "
-                                  "FROM evidence "
-                                  "WHERE type = 'password' "
-                                  "ORDER BY item_uid");
+    auto stmt = db.new_statement (
+        "SELECT item_uid, uid "
+        "FROM evidence "
+        "WHERE type = 'password' "
+        "ORDER BY item_uid"
+    );
 
     std::vector<evidence> passwords;
     item i (*this, -1);
@@ -423,10 +418,12 @@ Case::get_password_hashes () const
 {
     auto db = impl_->get_database ();
 
-    auto stmt = db.new_statement ("SELECT item_uid, uid "
-                                  "FROM evidence "
-                                  "WHERE type = 'password_hash' "
-                                  "ORDER BY item_uid");
+    auto stmt = db.new_statement (
+        "SELECT item_uid, uid "
+        "FROM evidence "
+        "WHERE type = 'password_hash' "
+        "ORDER BY item_uid"
+    );
 
     std::vector<evidence> password_hashes;
     item i (*this, -1);
@@ -525,11 +522,10 @@ operator>= (const Case &a, const Case &b)
 Case
 new_case (const std::string &path)
 {
-    std::lock_guard<std::mutex> lock (mutex_);
+    Case c (path, next_uid_.fetch_add (1));
 
-    Case c (path, next_uid_);
+    std::lock_guard<std::mutex> lock (mutex_);
     cases_[c.get_uid ()] = c;
-    ++next_uid_;
 
     return c;
 }
@@ -542,11 +538,10 @@ new_case (const std::string &path)
 Case
 open_case (const std::string &path)
 {
-    std::lock_guard<std::mutex> lock (mutex_);
+    Case c (path, next_uid_.fetch_add (1));
 
-    Case c (path, next_uid_);
+    std::lock_guard<std::mutex> lock (mutex_);
     cases_[c.get_uid ()] = c;
-    ++next_uid_;
 
     return c;
 }
@@ -558,6 +553,8 @@ open_case (const std::string &path)
 void
 close_case (const Case &c)
 {
+    databases_.erase (c.get_uid ());
+
     std::lock_guard<std::mutex> lock (mutex_);
     cases_.erase (c.get_uid ());
 }

@@ -20,8 +20,8 @@
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include <mobius/core/database/connection_pool.hpp>
 #include <mobius/core/database/transaction.hpp>
-#include <mobius/framework/model/item.hpp>
 #include <mobius/framework/model/evidence.hpp>
+#include <mobius/framework/model/item.hpp>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -35,64 +35,61 @@ namespace mobius::framework::model
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 class Case
 {
-public:
-  // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  // Constructors
-  // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  Case () noexcept = default;
-  Case (const std::string&, std::uint32_t);
-  Case (Case&&) noexcept = default;
-  Case (const Case&) noexcept = default;
+  public:
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // Constructors
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    Case () noexcept = default;
+    Case (const std::string &, std::uint32_t);
+    Case (Case &&) noexcept = default;
+    Case (const Case &) noexcept = default;
 
-  // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  // Operators
-  // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  Case& operator= (const Case&) noexcept = default;
-  Case& operator= (Case&&) noexcept = default;
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // Operators
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    Case &operator= (const Case &) noexcept = default;
+    Case &operator= (Case &&) noexcept = default;
 
-  // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  // Function prototypes
-  // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-  std::string get_path (const std::string&) const;
-  std::string create_path (const std::string&) const;
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // Function prototypes
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    std::string get_path (const std::string &) const;
+    std::string create_path (const std::string &) const;
 
-  item get_item_by_uid (std::int64_t) const;
-  item get_root_item () const;
-  std::uint32_t get_uid () const;
+    item get_item_by_uid (std::int64_t) const;
+    item get_root_item () const;
+    std::uint32_t get_uid () const;
 
-  mobius::core::database::connection new_connection ();
-  mobius::core::database::transaction new_transaction ();
-  mobius::core::database::database get_database () const;
+    mobius::core::database::transaction new_transaction ();
+    mobius::core::database::database get_database () const;
 
-  std::vector <evidence> get_passwords () const;
-  std::vector <evidence> get_password_hashes () const;
+    std::vector<evidence> get_passwords () const;
+    std::vector<evidence> get_password_hashes () const;
 
-private:
-  // @brief implementation class forward declaration
-  class impl;
+  private:
+    // @brief implementation class forward declaration
+    class impl;
 
-  // @brief implementation pointer
-  std::shared_ptr <impl> impl_;
+    // @brief implementation pointer
+    std::shared_ptr<impl> impl_;
 };
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // Functions
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-bool operator== (const Case&, const Case&);
-bool operator!= (const Case&, const Case&);
-bool operator< (const Case&, const Case&);
-bool operator<= (const Case&, const Case&);
-bool operator> (const Case&, const Case&);
-bool operator>= (const Case&, const Case&);
+bool operator== (const Case &, const Case &);
+bool operator!= (const Case &, const Case &);
+bool operator< (const Case &, const Case &);
+bool operator<= (const Case &, const Case &);
+bool operator> (const Case &, const Case &);
+bool operator>= (const Case &, const Case &);
 
-Case new_case (const std::string& path);
-Case open_case (const std::string& path);
-void close_case (const Case&);
-std::vector <Case> get_cases ();
+Case new_case (const std::string &path);
+Case open_case (const std::string &path);
+void close_case (const Case &);
+std::vector<Case> get_cases ();
 int get_case_count ();
 
 } // namespace mobius::framework::model
 
 #endif
-
-
