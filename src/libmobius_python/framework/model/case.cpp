@@ -21,11 +21,9 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "case.hpp"
-#include "core/database/connection.hpp"
 #include "core/database/transaction.hpp"
 #include "evidence.hpp"
 #include "item.hpp"
-#include "module.hpp"
 #include <pylist.hpp>
 #include <pymobius.hpp>
 #include <pycall.hpp>
@@ -49,8 +47,7 @@ tp_getter_root_item (framework_model_case_o *self, void *)
 
     try
     {
-        ret = pymobius_framework_model_item_to_pyobject (
-            self->obj->get_root_item ());
+        ret = pymobius_framework_model_item_to_pyobject (self->obj->get_root_item ());
     }
     catch (const std::exception &e)
     {
@@ -86,10 +83,8 @@ tp_getter_uid (framework_model_case_o *self, void *)
 // @brief Getters and setters structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"root_item", (getter) tp_getter_root_item, (setter) 0,
-     "root item", nullptr},
-    {"uid", (getter) tp_getter_uid, (setter) 0, "case UID",
-     nullptr},
+    {"root_item", (getter) tp_getter_root_item, (setter) 0, "root item", nullptr},
+    {"uid", (getter) tp_getter_uid, (setter) 0, "case UID", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr} // sentinel
 };
 
@@ -120,8 +115,7 @@ tp_f_get_path (framework_model_case_o *self, PyObject *args)
 
     try
     {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_path (arg_rpath));
+        ret = mobius::py::to_pyobject (self->obj->get_path (arg_rpath));
     }
     catch (const std::exception &e)
     {
@@ -159,34 +153,7 @@ tp_f_create_path (framework_model_case_o *self, PyObject *args)
 
     try
     {
-        ret = mobius::py::to_pyobject (
-            self->obj->create_path (arg_rpath));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>new_connection</i> method implementation
-// @param self object
-// @param args argument list
-// @return new transaction object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_new_connection (framework_model_case_o *self, PyObject *)
-{
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_database_connection_to_pyobject (
-            self->obj->new_connection ());
+        ret = mobius::py::to_pyobject (self->obj->create_path (arg_rpath));
     }
     catch (const std::exception &e)
     {
@@ -236,8 +203,7 @@ tp_f_get_item_by_uid (framework_model_case_o *self, PyObject *args)
 
     try
     {
-        ret = pymobius_framework_model_item_to_pyobject (
-            self->obj->get_item_by_uid (arg_uid));
+        ret = pymobius_framework_model_item_to_pyobject (self->obj->get_item_by_uid (arg_uid));
     }
     catch (const std::exception &e)
     {
@@ -263,7 +229,8 @@ tp_f_get_passwords (framework_model_case_o *self, PyObject *)
     {
         ret = mobius::py::pylist_from_cpp_container (
             self->obj->get_passwords (),
-            pymobius_framework_model_evidence_to_pyobject);
+            pymobius_framework_model_evidence_to_pyobject
+        );
     }
     catch (const std::exception &e)
     {
@@ -288,7 +255,8 @@ tp_f_get_password_hashes (framework_model_case_o *self, PyObject *)
     {
         ret = mobius::py::pylist_from_cpp_container (
             self->obj->get_password_hashes (),
-            pymobius_framework_model_evidence_to_pyobject);
+            pymobius_framework_model_evidence_to_pyobject
+        );
     }
     catch (const std::exception &e)
     {
@@ -302,20 +270,12 @@ tp_f_get_password_hashes (framework_model_case_o *self, PyObject *)
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"get_path", (PyCFunction) tp_f_get_path, METH_VARARGS,
-     "get path inside case folder"},
-    {"create_path", (PyCFunction) tp_f_create_path, METH_VARARGS,
-     "create path inside case folder"},
-    {"new_connection", (PyCFunction) tp_f_new_connection, METH_VARARGS,
-     "create new connection to case database"},
-    {"new_transaction", (PyCFunction) tp_f_new_transaction,
-     METH_VARARGS, "create new transaction for case database"},
-    {"get_item_by_uid", (PyCFunction) tp_f_get_item_by_uid,
-     METH_VARARGS, "get item by UID"},
-    {"get_passwords", (PyCFunction) tp_f_get_passwords, METH_VARARGS,
-     "Get passwords"},
-    {"get_password_hashes", (PyCFunction) tp_f_get_password_hashes,
-     METH_VARARGS, "Get password hashes"},
+    {"get_path", (PyCFunction) tp_f_get_path, METH_VARARGS, "get path inside case folder"},
+    {"create_path", (PyCFunction) tp_f_create_path, METH_VARARGS, "create path inside case folder"},
+    {"new_transaction", (PyCFunction) tp_f_new_transaction, METH_VARARGS, "create new transaction for case database"},
+    {"get_item_by_uid", (PyCFunction) tp_f_get_item_by_uid, METH_VARARGS, "get item by UID"},
+    {"get_passwords", (PyCFunction) tp_f_get_passwords, METH_VARARGS, "Get passwords"},
+    {"get_password_hashes", (PyCFunction) tp_f_get_password_hashes, METH_VARARGS, "Get password hashes"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 
@@ -329,8 +289,7 @@ static PyMethodDef tp_methods[] = {
 static PyObject *
 tp_new (PyTypeObject *type, PyObject *, PyObject *)
 {
-    framework_model_case_o *self =
-        (framework_model_case_o *) type->tp_alloc (type, 0);
+    framework_model_case_o *self = (framework_model_case_o *) type->tp_alloc (type, 0);
 
     if (self)
         self->obj = new mobius::framework::model::Case ();
@@ -363,8 +322,7 @@ tp_richcompare (PyObject *py_a, PyObject *py_b, int op)
 {
     PyObject *ret = nullptr;
 
-    if (!pymobius_framework_model_case_check (py_a) ||
-        !pymobius_framework_model_case_check (py_b))
+    if (!pymobius_framework_model_case_check (py_a) || !pymobius_framework_model_case_check (py_b))
         ret = mobius::py::py_false ();
 
     else
@@ -375,29 +333,29 @@ tp_richcompare (PyObject *py_a, PyObject *py_b, int op)
 
         switch (op)
         {
-        case Py_EQ:
-            rc = (a == b);
-            break;
+            case Py_EQ:
+                rc = (a == b);
+                break;
 
-        case Py_NE:
-            rc = (a != b);
-            break;
+            case Py_NE:
+                rc = (a != b);
+                break;
 
-        case Py_LT:
-            rc = (a < b);
-            break;
+            case Py_LT:
+                rc = (a < b);
+                break;
 
-        case Py_LE:
-            rc = (a <= b);
-            break;
+            case Py_LE:
+                rc = (a <= b);
+                break;
 
-        case Py_GT:
-            rc = (a > b);
-            break;
+            case Py_GT:
+                rc = (a > b);
+                break;
 
-        case Py_GE:
-            rc = (a >= b);
-            break;
+            case Py_GE:
+                rc = (a >= b);
+                break;
         }
 
         ret = rc ? mobius::py::py_true () : mobius::py::py_false ();
@@ -441,9 +399,7 @@ new_framework_model_case_type ()
         return mobius::py::pytypeobject (framework_model_case_type);
 
     // Allocate type from spec
-    framework_model_case_type = reinterpret_cast<PyTypeObject *> (
-        PyType_FromSpec (&framework_model_case_spec)
-    );
+    framework_model_case_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&framework_model_case_spec));
 
     // Create type
     mobius::py::pytypeobject type (framework_model_case_type);
@@ -461,9 +417,7 @@ bool
 pymobius_framework_model_case_check (PyObject *value)
 {
     if (!framework_model_case_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("framework.model.case type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("framework.model.case type is not initialized"));
 
     return mobius::py::isinstance (value, framework_model_case_type);
 }
@@ -477,13 +431,9 @@ PyObject *
 pymobius_framework_model_case_to_pyobject (const mobius::framework::model::Case &obj)
 {
     if (!framework_model_case_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("framework.model.case type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("framework.model.case type is not initialized"));
 
-    return mobius::py::to_pyobject<framework_model_case_o> (
-        obj, framework_model_case_type
-    );
+    return mobius::py::to_pyobject<framework_model_case_o> (obj, framework_model_case_type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -495,11 +445,7 @@ mobius::framework::model::Case
 pymobius_framework_model_case_from_pyobject (PyObject *value)
 {
     if (!framework_model_case_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("framework.model.case type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("framework.model.case type is not initialized"));
 
-    return mobius::py::from_pyobject<framework_model_case_o> (
-        value, framework_model_case_type
-    );
+    return mobius::py::from_pyobject<framework_model_case_o> (value, framework_model_case_type);
 }

@@ -7,6 +7,8 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Improve core.log class following new coding standard
 	* libmobius_python: Improve core.resource class following new coding standard
 	* libmobius_python: Improve core.richtext class following new coding standard
+	* libmobius_python: Remove framework.model.Case.new_connection method
+	* libmobius_python: Remove framework.model.item.new_connection method
 
 Mobius Forensic Toolkit 2.31
 	* datasource-vfs: Remove thread_guard usage
