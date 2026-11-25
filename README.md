@@ -1,7 +1,7 @@
 ---
 title: Mobius Forensic Toolkit
 description: "Open-source forensic framework and tools written in C++/Python"
-version: "2.31"
+version: "2.32"
 ---
 
 # Mobius Forensic Toolkit
