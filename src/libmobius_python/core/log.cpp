@@ -21,17 +21,15 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "log.hpp"
-#include <mobius/core/exception.inc>
+#include <pycall.hpp>
 #include <pylist.hpp>
 #include <pymobius.hpp>
-#include <stdexcept>
 #include "api_dataholder.hpp"
 
+namespace mobius::py
+{
 namespace
 {
-// @brief Global pointer to hold the heap-allocated type
-static PyTypeObject *core_log_type = nullptr;
-
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Create dataholder from event object
 // @param event Event object
@@ -55,247 +53,164 @@ _event_as_dataholder (const mobius::core::event &event)
     return reinterpret_cast<PyObject *> (pyobj);
 }
 
-} // namespace
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>error</i> method implementation
 // @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_error (core_log_o *self, PyObject *args)
+tp_f_error (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_text;
-
     try
     {
-        arg_text = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<core_log_o *> (self)->obj,
+            &mobius::core::log::error,
+            mobius::py::get_line_number (),
+            arg_text
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->error (mobius::py::get_line_number (), arg_text);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>warning</i> method implementation
 // @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_warning (core_log_o *self, PyObject *args)
+tp_f_warning (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_text;
-
     try
     {
-        arg_text = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<core_log_o *> (self)->obj,
+            &mobius::core::log::warning,
+            mobius::py::get_line_number (),
+            arg_text
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->warning (mobius::py::get_line_number (), arg_text);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>info</i> method implementation
 // @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_info (core_log_o *self, PyObject *args)
+tp_f_info (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_text;
-
     try
     {
-        arg_text = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<core_log_o *> (self)->obj,
+            &mobius::core::log::info,
+            mobius::py::get_line_number (),
+            arg_text
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->info (mobius::py::get_line_number (), arg_text);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>development</i> method implementation
 // @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_development (core_log_o *self, PyObject *args)
+tp_f_development (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_text;
-
     try
     {
-        arg_text = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<core_log_o *> (self)->obj,
+            &mobius::core::log::development,
+            mobius::py::get_line_number (),
+            arg_text
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->development (mobius::py::get_line_number (), arg_text);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>debug</i> method implementation
 // @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_debug (core_log_o *self, PyObject *args)
+tp_f_debug (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_text;
-
     try
     {
-        arg_text = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<core_log_o *> (self)->obj,
+            &mobius::core::log::debug,
+            mobius::py::get_line_number (),
+            arg_text
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->debug (mobius::py::get_line_number (), arg_text);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>has_errors</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_has_errors (core_log_o *self, PyObject *)
+tp_f_has_errors (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->has_errors ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method (reinterpret_cast<core_log_o *> (self)->obj, &mobius::core::log::has_errors);
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>set_debug</i> method implementation
 // @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_set_debug (core_log_o *self, PyObject *args)
+tp_f_set_debug (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    bool arg_flag;
-
     try
     {
-        arg_flag = mobius::py::get_arg<bool> (args, 0);
+        auto arg_flag = mobius::py::get_arg<bool> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<core_log_o *> (self)->obj,
+            &mobius::core::log::set_debug,
+            arg_flag
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->set_debug (arg_flag);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -305,13 +220,16 @@ tp_f_set_debug (core_log_o *self, PyObject *args)
 // @return category list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_events (core_log_o *self, PyObject *)
+tp_f_get_events (PyObject *self, PyObject *)
 {
     PyObject *ret = nullptr;
 
     try
     {
-        ret = mobius::py::pylist_from_cpp_container (self->obj->get_events (), _event_as_dataholder);
+        ret = mobius::py::pylist_from_cpp_container (
+            reinterpret_cast<core_log_o *> (self)->obj->get_events (),
+            _event_as_dataholder
+        );
     }
     catch (const std::exception &e)
     {
@@ -321,19 +239,19 @@ tp_f_get_events (core_log_o *self, PyObject *)
     return ret;
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"error", (PyCFunction) tp_f_error, METH_VARARGS, "Add error event"},
-    {"warning", (PyCFunction) tp_f_warning, METH_VARARGS, "Add warning event"},
-    {"info", (PyCFunction) tp_f_info, METH_VARARGS, "Add info event"},
-    {"development", (PyCFunction) tp_f_development, METH_VARARGS, "Add development event"},
-    {"debug", (PyCFunction) tp_f_debug, METH_VARARGS, "Add debug event"},
-    {"has_errors", (PyCFunction) tp_f_has_errors, METH_VARARGS, "Check if an error occurred"},
-    {"set_debug", (PyCFunction) tp_f_set_debug, METH_VARARGS, "Set debug mode on/off"},
-    {"get_events", (PyCFunction) tp_f_get_events, METH_VARARGS, "Get events"},
-    {nullptr, nullptr, 0, nullptr} // sentinel
+    {"error", tp_f_error, METH_O, "error(text)\n--\n\nAdd error event"},
+    {"warning", tp_f_warning, METH_O, "warning(text)\n--\n\nAdd warning event"},
+    {"info", tp_f_info, METH_O, "info(text)\n--\n\nAdd info event"},
+    {"development", tp_f_development, METH_O, "development(text)\n--\n\nAdd development event"},
+    {"debug", tp_f_debug, METH_O, "debug(text)\n--\n\nAdd debug event"},
+    {"has_errors", tp_f_has_errors, METH_NOARGS, "has_errors()\n--\n\nCheck if an error has occurred"},
+    {"set_debug", tp_f_set_debug, METH_O, "set_debug(flag)\n--\n\nSet debug flag"},
+    {"get_events", tp_f_get_events, METH_NOARGS, "get_events()\n--\n\nGet events"},
+    {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -366,17 +284,20 @@ tp_new (PyTypeObject *type, PyObject *, PyObject *)
     return reinterpret_cast<PyObject *> (ret);
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>log</i> deallocator
 // @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
-tp_dealloc (core_log_o *self)
+tp_dealloc (PyObject *self)
 {
-    PyTypeObject *tp = Py_TYPE (self);
-    delete self->obj;
-    tp->tp_free (reinterpret_cast<PyObject *> (self));
-    Py_DECREF (tp);
+    auto py_self = reinterpret_cast<core_log_o *> (self);
+    delete py_self->obj;
+    py_self->obj = nullptr;
+
+    PyTypeObject *type = Py_TYPE (self);
+    type->tp_free (self);
+    Py_DECREF (type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -384,7 +305,7 @@ tp_dealloc (core_log_o *self)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyType_Slot core_log_slots[] = {
     {Py_tp_dealloc, reinterpret_cast<void *> (tp_dealloc)},
-    {Py_tp_doc, const_cast<char *> ("Event log class")},
+    {Py_tp_doc, const_cast<char *> ("mobius.core.log()\n\n--\n\nLog class")},
     {Py_tp_new, reinterpret_cast<void *> (tp_new)},
     {Py_tp_methods, reinterpret_cast<void *> (tp_methods)},
     {0, nullptr} // Sentinel
@@ -401,24 +322,22 @@ static PyType_Spec core_log_spec = {
     .slots = core_log_slots,
 };
 
+} // namespace
+
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>mobius.core.event.log</i> type
+// @brief Get the type object for core_log
+// @return PyTypeObject pointer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject
-new_core_log_type ()
+PyTypeObject *
+get_core_log_type ()
 {
-    // If type is already created, return it
-    if (core_log_type)
-        return mobius::py::pytypeobject (core_log_type);
+    // @brief Pointer to hold the heap-allocated type
+    static PyTypeObject *core_log_type = nullptr;
 
-    // Allocate type from spec
-    core_log_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_log_spec));
+    if (!core_log_type)
+        core_log_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_log_spec));
 
-    // Create type
-    mobius::py::pytypeobject type (core_log_type);
-    type.create ();
-
-    return type;
+    return core_log_type;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -429,10 +348,7 @@ new_core_log_type ()
 bool
 pymobius_core_log_check (PyObject *value)
 {
-    if (!core_log_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("log type is not initialized"));
-
-    return mobius::py::isinstance (value, core_log_type);
+    return mobius::py::isinstance (value, get_core_log_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -441,24 +357,9 @@ pymobius_core_log_check (PyObject *value)
 // @return New log object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-pymobius_core_log_to_pyobject (const mobius::core::log &obj)
+to_pyobject (const mobius::core::log &obj)
 {
-    if (!core_log_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("log type is not initialized"));
-
-    return mobius::py::to_pyobject<core_log_o> (obj, core_log_type);
+    return mobius::py::to_pyobject<core_log_o> (obj, get_core_log_type ());
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>log</i> C++ object from Python object
-// @param value Python value
-// @return Log object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::core::log
-pymobius_core_log_from_pyobject (PyObject *value)
-{
-    if (!core_log_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("log type is not initialized"));
-
-    return mobius::py::from_pyobject<core_log_o> (value, core_log_type);
-}
+} // namespace mobius::py
