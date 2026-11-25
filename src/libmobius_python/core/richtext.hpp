@@ -18,27 +18,40 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-#include <Python.h>
-#include <pytypeobject.hpp>
+#include <pymobius.hpp>
 #include <mobius/core/richtext.hpp>
 
+namespace mobius::py
+{
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Data structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 typedef struct
 {
-    PyObject_HEAD
+    PyObject_HEAD // Python object header
     mobius::core::richtext *obj;
 } core_richtext_o;
 
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// Prototypes
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyTypeObject *get_core_richtext_type ();
+bool pymobius_core_richtext_check (PyObject *);
+PyObject *to_pyobject (const mobius::core::richtext&);
+mobius::core::richtext pymobius_core_richtext_from_python (PyObject *);
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// Functions
+// @brief Create mobius::core::richtext from PyObject
+// @param value Python Object
+// @return mobius::core::richtext object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject new_core_richtext_type ();
-bool pymobius_core_richtext_check (PyObject *);
-PyObject *pymobius_core_richtext_to_pyobject (const mobius::core::richtext&);
-mobius::core::richtext pymobius_core_richtext_from_pyobject (PyObject *);
-mobius::core::richtext pymobius_core_richtext_from_python (PyObject *);
+template <>
+inline mobius::core::richtext
+from_pyobject<mobius::core::richtext> (PyObject *value)
+{
+    return mobius::py::from_pyobject<core_richtext_o> (value, get_core_richtext_type ());
+}
+
+} // namespace mobius::py
 
 #endif

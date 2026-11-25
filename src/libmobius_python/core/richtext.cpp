@@ -21,183 +21,110 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "richtext.hpp"
-#include <mobius/core/exception.inc>
-#include <stdexcept>
 #include "pod/data.hpp"
 #include "pod/map.hpp"
 #include <pylist.hpp>
 #include <pymobius.hpp>
 #include <pycall.hpp>
 
+namespace mobius::py
+{
 namespace
 {
-// @brief Global pointer to hold the heap-allocated type
-static PyTypeObject *core_richtext_type = nullptr;
-
-} // namespace
-
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>clear</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_clear (core_richtext_o *self, PyObject *)
+tp_f_clear (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->clear ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::clear);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>size</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return None
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_size (core_richtext_o *self, PyObject *)
+tp_f_size (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = PyLong_FromSize_t (self->obj->size ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::size);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>get_segments</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return None
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_segments (core_richtext_o *self, PyObject *)
+tp_f_get_segments (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    auto t = [] (const mobius::core::richtext::segment &s)
-    { return std::make_pair (s.type, s.metadata); };
+    auto t = [] (const mobius::core::richtext::segment &s) { return std::make_pair (s.type, s.metadata); };
 
     try
     {
-        ret = mobius::py::pylist_from_cpp_pair_transform (
-            self->obj->get_segments (), [] (auto f)
-            {   
-                return mobius::py::to_pyobject (f);
-            },
-            pymobius_core_pod_map_to_python, t
+        return mobius::py::pylist_from_cpp_pair_transform (
+            reinterpret_cast<core_richtext_o *> (self)->obj->get_segments (),
+            [] (auto f) { return mobius::py::to_pyobject (f); },
+            pymobius_core_pod_map_to_python,
+            t
         );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_runtime_error (e.what ());
+        return nullptr;
     }
-
-    // Return value
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>begin_bold</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_begin_bold (core_richtext_o *self, PyObject *)
+tp_f_begin_bold (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->begin_bold ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (
+        reinterpret_cast<core_richtext_o *> (self)->obj,
+        &mobius::core::richtext::begin_bold
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>begin_italic</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_begin_italic (core_richtext_o *self, PyObject *)
+tp_f_begin_italic (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->begin_italic ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (
+        reinterpret_cast<core_richtext_o *> (self)->obj,
+        &mobius::core::richtext::begin_italic
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>begin_link</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_begin_link (core_richtext_o *self, PyObject *args)
+tp_f_begin_link (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_url;
-
     try
     {
-        arg_url = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_url = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<core_richtext_o *> (self)->obj,
+            &mobius::core::richtext::begin_link,
+            arg_url
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->begin_link (arg_url);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -206,487 +133,278 @@ tp_f_begin_link (core_richtext_o *self, PyObject *args)
 // @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_begin_message_bubble (core_richtext_o *self, PyObject *args)
+tp_f_begin_message_bubble (PyObject *self, PyObject *args)
 {
-    // Parse input args
-    std::string arg_timestamp;
-    std::string arg_author;
-
     try
     {
-        arg_timestamp = mobius::py::get_arg<std::string> (args, 0);
-        arg_author = mobius::py::get_arg<std::string> (args, 1);
+        auto arg_timestamp = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_author = mobius::py::get_arg<std::string> (args, 1);
+
+        return mobius::py::call_method (
+            reinterpret_cast<core_richtext_o *> (self)->obj,
+            &mobius::core::richtext::begin_message_bubble,
+            arg_timestamp,
+            arg_author
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->begin_message_bubble (arg_timestamp, arg_author);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>begin_strikethrough</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_begin_strikethrough (core_richtext_o *self, PyObject *)
+tp_f_begin_strikethrough (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->begin_strikethrough ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (
+        reinterpret_cast<core_richtext_o *> (self)->obj,
+        &mobius::core::richtext::begin_strikethrough
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>begin_underline</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_begin_underline (core_richtext_o *self, PyObject *)
+tp_f_begin_underline (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->begin_underline ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (
+        reinterpret_cast<core_richtext_o *> (self)->obj,
+        &mobius::core::richtext::begin_underline
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>end_bold</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_end_bold (core_richtext_o *self, PyObject *)
+tp_f_end_bold (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->end_bold ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::end_bold);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>end_italic</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_end_italic (core_richtext_o *self, PyObject *)
+tp_f_end_italic (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->end_italic ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (
+        reinterpret_cast<core_richtext_o *> (self)->obj,
+        &mobius::core::richtext::end_italic
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>end_link</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_end_link (core_richtext_o *self, PyObject *)
+tp_f_end_link (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->end_link ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::end_link);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>end_message_bubble</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_end_message_bubble (core_richtext_o *self, PyObject *)
+tp_f_end_message_bubble (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->end_message_bubble ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (
+        reinterpret_cast<core_richtext_o *> (self)->obj,
+        &mobius::core::richtext::end_message_bubble
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>end_strikethrough</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_end_strikethrough (core_richtext_o *self, PyObject *)
+tp_f_end_strikethrough (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->end_strikethrough ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (
+        reinterpret_cast<core_richtext_o *> (self)->obj,
+        &mobius::core::richtext::end_strikethrough
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>end_underline</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_end_underline (core_richtext_o *self, PyObject *)
+tp_f_end_underline (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->end_underline ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (
+        reinterpret_cast<core_richtext_o *> (self)->obj,
+        &mobius::core::richtext::end_underline
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>add_text</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_add_text (core_richtext_o *self, PyObject *args)
+tp_f_add_text (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_text;
-
     try
     {
-        arg_text = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<core_richtext_o *> (self)->obj,
+            &mobius::core::richtext::add_text,
+            arg_text
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->add_text (arg_text);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>add_system_text</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_add_system_text (core_richtext_o *self, PyObject *args)
+tp_f_add_system_text (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_text;
-
     try
     {
-        arg_text = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<core_richtext_o *> (self)->obj,
+            &mobius::core::richtext::add_system_text,
+            arg_text
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->add_system_text (arg_text);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>add_newline</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_add_newline (core_richtext_o *self, PyObject *)
+tp_f_add_newline (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        self->obj->add_newline ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method (
+        reinterpret_cast<core_richtext_o *> (self)->obj,
+        &mobius::core::richtext::add_newline
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>add_emoji</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_add_emoji (core_richtext_o *self, PyObject *args)
+tp_f_add_emoji (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_id;
-
     try
     {
-        arg_id = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<core_richtext_o *> (self)->obj,
+            &mobius::core::richtext::add_emoji,
+            arg_id
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->add_emoji (arg_id);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>add_flag</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_add_flag (core_richtext_o *self, PyObject *args)
+tp_f_add_flag (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_id;
-
     try
     {
-        arg_id = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<core_richtext_o *> (self)->obj,
+            &mobius::core::richtext::add_flag,
+            arg_id
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->add_flag (arg_id);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>to_html</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return HTML markup text
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_to_html (core_richtext_o *self, PyObject *)
+tp_f_to_html (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->to_html ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::to_html);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>to_markdown</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return MarkDown markup text
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_to_markdown (core_richtext_o *self, PyObject *)
+tp_f_to_markdown (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->to_markdown ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<core_richtext_o *> (self)->obj,
+        &mobius::core::richtext::to_markdown
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>to_latex</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return LaTeX markup text
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_to_latex (core_richtext_o *self, PyObject *)
+tp_f_to_latex (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->to_latex ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::to_latex);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>to_pango</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return Pango markup text
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_to_pango (core_richtext_o *self, PyObject *)
+tp_f_to_pango (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->to_pango ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::to_pango);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -696,56 +414,43 @@ tp_f_to_pango (core_richtext_o *self, PyObject *)
 // @return POD representation
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_to_pod (core_richtext_o *self, PyObject *)
+tp_f_to_pod (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (self->obj, &mobius::core::richtext::to_pod);
+    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::to_pod);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"clear", (PyCFunction) tp_f_clear, METH_VARARGS, "Clear content"},
-    {"size", (PyCFunction) tp_f_size, METH_VARARGS, "Get size"},
-    {"get_segments", (PyCFunction) tp_f_get_segments, METH_VARARGS,
-     "Get segments"},
-    {"begin_bold", (PyCFunction) tp_f_begin_bold, METH_VARARGS, "Begin bold"},
-    {"begin_italic", (PyCFunction) tp_f_begin_italic, METH_VARARGS,
-     "Begin italic"},
-    {"begin_link", (PyCFunction) tp_f_begin_link, METH_VARARGS, "Begin link"},
-    {"begin_message_bubble", (PyCFunction) tp_f_begin_message_bubble,
-     METH_VARARGS, "Add reply"},
-    {"begin_strikethrough", (PyCFunction) tp_f_begin_strikethrough,
-     METH_VARARGS, "Begin strikethrough"},
-    {"begin_underline", (PyCFunction) tp_f_begin_underline, METH_VARARGS,
-     "Begin underline"},
-    {"end_bold", (PyCFunction) tp_f_end_bold, METH_VARARGS, "End bold text"},
-    {"end_italic", (PyCFunction) tp_f_end_italic, METH_VARARGS,
-     "End italic text"},
-    {"end_link", (PyCFunction) tp_f_end_link, METH_VARARGS, "End link"},
-    {"end_message_bubble", (PyCFunction) tp_f_end_message_bubble, METH_VARARGS,
-     "End message bubble"},
-    {"end_strikethrough", (PyCFunction) tp_f_end_strikethrough, METH_VARARGS,
-     "End strikethrough"},
-    {"end_underline", (PyCFunction) tp_f_end_underline, METH_VARARGS,
-     "End underline"},
-    {"add_text", (PyCFunction) tp_f_add_text, METH_VARARGS, "Add normal text"},
-    {"add_system_text", (PyCFunction) tp_f_add_system_text, METH_VARARGS,
-     "Add system text"},
-    {"add_newline", (PyCFunction) tp_f_add_newline, METH_VARARGS,
-     "Add newline"},
-    {"add_emoji", (PyCFunction) tp_f_add_emoji, METH_VARARGS, "Add emoji char"},
-    {"add_flag", (PyCFunction) tp_f_add_flag, METH_VARARGS, "Add flag char"},
-    {"to_html", (PyCFunction) tp_f_to_html, METH_VARARGS,
-     "Convert richtext to HTML"},
-    {"to_markdown", (PyCFunction) tp_f_to_markdown, METH_VARARGS,
-     "Convert richtext to Markdown"},
-    {"to_latex", (PyCFunction) tp_f_to_latex, METH_VARARGS,
-     "Convert richtext to LaTeX"},
-    {"to_pango", (PyCFunction) tp_f_to_pango, METH_VARARGS,
-     "Convert richtext to Pango"},
-    {"to_pod", (PyCFunction) tp_f_to_pod, METH_VARARGS,
-     "Convert richtext to POD"},
+    {"add_emoji", tp_f_add_emoji, METH_O, "add_emoji(id)\n--\n\nAdd emoji char"},
+    {"add_flag", tp_f_add_flag, METH_O, "add_flag(id)\n--\n\nAdd flag char"},
+    {"add_newline", tp_f_add_newline, METH_NOARGS, "add_newline()\n--\n\nAdd newline"},
+    {"add_system_text", tp_f_add_system_text, METH_O, "add_system_text(text)\n--\n\nAdd system text"},
+    {"add_text", tp_f_add_text, METH_O, "add_text(text)\n--\n\nAdd normal text"},
+    {"clear", tp_f_clear, METH_NOARGS, "clear()\n--\n\nClear content"},
+    {"begin_bold", tp_f_begin_bold, METH_NOARGS, "begin_bold()\n--\n\nBegin bold"},
+    {"begin_italic", tp_f_begin_italic, METH_NOARGS, "begin_italic()\n--\n\nBegin italic"},
+    {"begin_link", tp_f_begin_link, METH_O, "begin_link(url)\n--\n\nBegin link"},
+    {"begin_message_bubble",
+     tp_f_begin_message_bubble,
+     METH_VARARGS,
+     "begin_message_bubble(timestamp,author)\n--\n\nAdd reply"},
+    {"begin_strikethrough", tp_f_begin_strikethrough, METH_NOARGS, "begin_strikethrough()\n--\n\nBegin strikethrough"},
+    {"begin_underline", tp_f_begin_underline, METH_NOARGS, "begin_underline()\n--\n\nBegin underline"},
+    {"end_bold", tp_f_end_bold, METH_NOARGS, "end_bold()\n--\n\nEnd bold text"},
+    {"end_italic", tp_f_end_italic, METH_NOARGS, "end_italic()\n--\n\nEnd italic text"},
+    {"end_link", tp_f_end_link, METH_NOARGS, "end_link()\n--\n\nEnd link"},
+    {"end_message_bubble", tp_f_end_message_bubble, METH_NOARGS, "end_message_bubble()\n--\n\nEnd message bubble"},
+    {"end_strikethrough", tp_f_end_strikethrough, METH_NOARGS, "end_strikethrough()\n--\n\nEnd strikethrough"},
+    {"end_underline", tp_f_end_underline, METH_NOARGS, "end_underline()\n--\n\nEnd underline"},
+    {"get_segments", tp_f_get_segments, METH_NOARGS, "get_segments()\n--\n\nGet segments"},
+    {"size", tp_f_size, METH_NOARGS, "size()\n--\n\nGet size"},
+    {"to_html", tp_f_to_html, METH_NOARGS, "to_html()\n--\n\nConvert richtext to HTML"},
+    {"to_markdown", tp_f_to_markdown, METH_NOARGS, "to_markdown()\n--\n\nConvert richtext to Markdown"},
+    {"to_latex", tp_f_to_latex, METH_NOARGS, "to_latex()\n--\n\nConvert richtext to LaTeX"},
+    {"to_pango", tp_f_to_pango, METH_NOARGS, "to_pango()\n--\n\nConvert richtext to Pango"},
+    {"to_pod", tp_f_to_pod, METH_NOARGS, "to_pod()\n--\n\nConvert richtext to POD"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 
@@ -766,13 +471,9 @@ tp_new (PyTypeObject *, PyObject *args, PyObject *)
         mobius::core::richtext rt;
 
         if (mobius::py::get_arg_size (args) > 0)
-        {
-            rt = pymobius_core_richtext_from_python (
-                mobius::py::get_arg (args, 0)
-            );
-        }
+            rt = pymobius_core_richtext_from_python (mobius::py::get_arg (args, 0));
 
-        ret = pymobius_core_richtext_to_pyobject (rt);
+        ret = to_pyobject (rt);
     }
     catch (const std::exception &e)
     {
@@ -787,12 +488,15 @@ tp_new (PyTypeObject *, PyObject *args, PyObject *)
 // @param self Object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
-tp_dealloc (core_richtext_o *self)
+tp_dealloc (PyObject *self)
 {
-    PyTypeObject *tp = Py_TYPE (self);
-    delete self->obj;
-    tp->tp_free (reinterpret_cast<PyObject *> (self));
-    Py_DECREF (tp);
+    auto py_self = reinterpret_cast<core_richtext_o *> (self);
+    delete py_self->obj;
+    py_self->obj = nullptr;
+
+    PyTypeObject *type = Py_TYPE (self);
+    type->tp_free (self);
+    Py_DECREF (type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -800,7 +504,7 @@ tp_dealloc (core_richtext_o *self)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyType_Slot core_richtext_slots[] = {
     {Py_tp_dealloc, reinterpret_cast<void *> (tp_dealloc)},
-    {Py_tp_doc, const_cast<char *> ("RichText class")},
+    {Py_tp_doc, const_cast<char *> ("mobius.core.richtext()\n\n--\n\nRichText class")},
     {Py_tp_new, reinterpret_cast<void *> (tp_new)},
     {Py_tp_methods, reinterpret_cast<void *> (tp_methods)},
     {0, nullptr} // Sentinel
@@ -817,26 +521,22 @@ static PyType_Spec core_richtext_spec = {
     .slots = core_richtext_slots,
 };
 
+} // namespace
+
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>mobius.core.richtext</i> type
+// @brief Get the type object for core_richtext
+// @return PyTypeObject pointer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject
-new_core_richtext_type ()
+PyTypeObject *
+get_core_richtext_type ()
 {
-    // If type is already created, return it
-    if (core_richtext_type)
-        return mobius::py::pytypeobject (core_richtext_type);
+    // @brief Pointer to hold the heap-allocated type
+    static PyTypeObject *core_richtext_type = nullptr;
 
-    // Allocate type from spec
-    core_richtext_type = reinterpret_cast<PyTypeObject *> (
-        PyType_FromSpec (&core_richtext_spec)
-    );
+    if (!core_richtext_type)
+        core_richtext_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_richtext_spec));
 
-    // Create type
-    mobius::py::pytypeobject type (core_richtext_type);
-    type.create ();
-
-    return type;
+    return core_richtext_type;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -847,12 +547,7 @@ new_core_richtext_type ()
 bool
 pymobius_core_richtext_check (PyObject *value)
 {
-    if (!core_richtext_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("richtext type is not initialized")
-         );
-
-    return mobius::py::isinstance (value, core_richtext_type);
+    return mobius::py::isinstance (value, get_core_richtext_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -861,14 +556,9 @@ pymobius_core_richtext_check (PyObject *value)
 // @return New richtext object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-pymobius_core_richtext_to_pyobject (const mobius::core::richtext& obj)
+to_pyobject (const mobius::core::richtext &obj)
 {
-    if (!core_richtext_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("richtext type is not initialized")
-         );
-
-    return mobius::py::to_pyobject <core_richtext_o> (obj, core_richtext_type);
+    return mobius::py::to_pyobject_nullable<core_richtext_o> (obj, get_core_richtext_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -879,12 +569,7 @@ pymobius_core_richtext_to_pyobject (const mobius::core::richtext& obj)
 mobius::core::richtext
 pymobius_core_richtext_from_pyobject (PyObject *value)
 {
-    if (!core_richtext_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("richtext type is not initialized")
-         );
-
-    return mobius::py::from_pyobject <core_richtext_o> (value, core_richtext_type);
+    return mobius::py::from_pyobject<core_richtext_o> (value, get_core_richtext_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -898,3 +583,5 @@ pymobius_core_richtext_from_python (PyObject *value)
     auto data = mobius::py::from_pyobject<mobius::core::pod::data> (value);
     return mobius::core::richtext (std::vector<mobius::core::pod::map> (data));
 }
+
+} // namespace mobius::py

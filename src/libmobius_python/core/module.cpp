@@ -113,7 +113,7 @@ new_core_module ()
     module.add_type ("generator", mobius::py::get_core_generator_type ());
     module.add_type ("log", new_core_log_type ());
     module.add_type ("resource", new_core_resource_type ());
-    module.add_type ("richtext", new_core_richtext_type ());
+    module.add_type ("richtext", mobius::py::get_core_richtext_type ());
 
     // Build submodules
     module.add_submodule ("crypt", new_core_crypt_module ());
