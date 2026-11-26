@@ -22,7 +22,6 @@
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "module.hpp"
 #include <pymobius.hpp>
-#include "connection.hpp"
 #include "transaction.hpp"
 
 namespace
@@ -54,7 +53,6 @@ new_core_database_module ()
     mobius::py::pymodule module (&module_def);
 
     // Add types
-    module.add_type ("connection", new_core_database_connection_type ());
     module.add_type ("transaction", mobius::py::get_core_database_transaction_type ());
 
     // Return module

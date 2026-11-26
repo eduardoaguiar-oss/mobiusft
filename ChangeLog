@@ -12,6 +12,7 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Improve core.richtext class following new coding standard
 	* libmobius_python: Remove framework.model.Case.new_connection method
 	* libmobius_python: Remove framework.model.item.new_connection method
+	* libmobius_python: Remove core.database.connection class
 	* pymobius: Remove calls to case.new_connection in ant.evidence class
 
 Mobius Forensic Toolkit 2.31
