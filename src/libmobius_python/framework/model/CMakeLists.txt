@@ -31,7 +31,6 @@ add_library(mobius_python_framework_model STATIC
     case.cpp
     event.cpp
     evidence.cpp
-    func_case.cpp
     item.cpp
 )
 

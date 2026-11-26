@@ -18,27 +18,50 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <http://www.gnu.org/licenses/>.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+#include <pymobius.hpp>
 #include <mobius/framework/model/case.hpp>
-#include <Python.h>
-#include <pytypeobject.hpp>
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+namespace mobius::py
+{
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Data structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 typedef struct
 {
-    PyObject_HEAD mobius::framework::model::Case *obj;
+    PyObject_HEAD // Python object header
+    mobius::framework::model::Case *obj;
 } framework_model_case_o;
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// Helper functions
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject new_framework_model_case_type ();
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// Prototypes
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyTypeObject *get_framework_model_case_type ();
 bool pymobius_framework_model_case_check (PyObject *);
-PyObject *pymobius_framework_model_case_to_pyobject (
-    const mobius::framework::model::Case &
+PyObject *to_pyobject (const mobius::framework::model::Case&);
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Create mobius::framework::model::Case from PyObject
+// @param value Python Object
+// @return mobius::framework::model::Case object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+template <>
+inline mobius::framework::model::Case
+from_pyobject<mobius::framework::model::Case> (PyObject *value)
+{
+    return mobius::py::from_pyobject<framework_model_case_o> (value, get_framework_model_case_type ()
 );
-mobius::framework::model::Case
-pymobius_framework_model_case_from_pyobject (PyObject *);
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// Function prototypes
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *f_framework_model_new_case (PyObject *, PyObject *);
+PyObject *f_framework_model_open_case (PyObject *, PyObject *);
+PyObject *f_framework_model_close_case (PyObject *, PyObject *);
+PyObject *f_framework_model_get_cases (PyObject *, PyObject *);
+PyObject *f_framework_model_get_case_count (PyObject *, PyObject *);
+
+
+} // namespace mobius::py
 
 #endif
