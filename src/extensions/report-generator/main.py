@@ -561,9 +561,6 @@ class ReportGeneratorView(object):
     # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     def __generate_report_thread(self, model):
         try:
-            # Multithreading guard to ensure thread safety when accessing Mobius core resources
-            connection = model.case.new_connection()
-
             # Generate report using generator
             self.__set_status("Generating report...")
             generator = model.generator
