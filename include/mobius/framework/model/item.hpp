@@ -19,7 +19,6 @@
 // along with this program. If not, see <http://www.gnu.org/licenses/>.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include <mobius/core/bytearray.hpp>
-#include <mobius/core/database/connection.hpp>
 #include <mobius/core/database/database.hpp>
 #include <mobius/core/datasource/datasource.hpp>
 #include <mobius/core/pod/data.hpp>

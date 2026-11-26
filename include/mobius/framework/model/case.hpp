@@ -18,7 +18,6 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <http://www.gnu.org/licenses/>.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-#include <mobius/core/database/connection_pool.hpp>
 #include <mobius/core/database/transaction.hpp>
 #include <mobius/framework/model/evidence.hpp>
 #include <mobius/framework/model/item.hpp>
