@@ -167,17 +167,10 @@ tp_f_get_item_by_uid (PyObject *self, PyObject *arg)
 static PyObject *
 tp_f_get_passwords (PyObject *self, PyObject *)
 {
-    try
-    {
-        return mobius::py::pylist_from_cpp_container (
-            reinterpret_cast<framework_model_case_o *> (self)->obj->get_passwords ()
-        );
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_case_o *> (self)->obj,
+        &mobius::framework::model::Case::get_passwords
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

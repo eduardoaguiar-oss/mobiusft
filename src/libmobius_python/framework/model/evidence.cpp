@@ -26,10 +26,10 @@
 #include "case.hpp"
 #include "core/pod/data.hpp"
 #include "item.hpp"
-#include <pycall.hpp>
 #include <pydict.hpp>
 #include <pylist.hpp>
 #include <pyset.hpp>
+#include <pycall.hpp>
 
 namespace mobius::py
 {
@@ -169,17 +169,10 @@ tp_f_get_attribute (PyObject *self, PyObject *arg)
 static PyObject *
 tp_f_get_attributes (PyObject *self, PyObject *)
 {
-    try
-    {
-        return mobius::py::pydict_from_cpp_container (
-            reinterpret_cast<framework_model_evidence_o *> (self)->obj->get_attributes ()
-        );
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_evidence_o *> (self)->obj,
+        &mobius::framework::model::evidence::get_attributes
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -216,17 +209,10 @@ tp_f_get_hash (PyObject *self, PyObject *arg)
 static PyObject *
 tp_f_get_hashes (PyObject *self, PyObject *)
 {
-    try
-    {
-        return mobius::py::pydict_from_cpp_container (
-            reinterpret_cast<framework_model_evidence_o *> (self)->obj->get_hashes ()
-        );
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_evidence_o *> (self)->obj,
+        &mobius::framework::model::evidence::get_hashes
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

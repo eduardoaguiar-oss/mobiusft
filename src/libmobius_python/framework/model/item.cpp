@@ -186,17 +186,10 @@ tp_f_count_evidences (PyObject *self, PyObject *args)
 static PyObject *
 tp_f_count_evidences_grouped (PyObject *self, PyObject *)
 {
-    try
-    {
-        return mobius::py::pydict_from_cpp_container (
-            reinterpret_cast<framework_model_item_o *> (self)->obj->count_evidences_grouped ()
-        );
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::count_evidences_grouped
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -288,17 +281,10 @@ tp_f_get_attribute (PyObject *self, PyObject *arg)
 static PyObject *
 tp_f_get_attributes (PyObject *self, PyObject *)
 {
-    try
-    {
-        return mobius::py::pydict_from_cpp_container (
-            reinterpret_cast<framework_model_item_o *> (self)->obj->get_attributes ()
-        );
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::get_attributes
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
