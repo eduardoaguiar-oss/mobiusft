@@ -181,28 +181,6 @@ tp_f_get_passwords (PyObject *self, PyObject *)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_password_hashes</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return Password hashes
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_password_hashes (PyObject *self, PyObject *)
-{
-    try
-    {
-        return mobius::py::pylist_from_cpp_container (
-            reinterpret_cast<framework_model_case_o *> (self)->obj->get_password_hashes ()
-        );
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
@@ -211,7 +189,6 @@ static PyMethodDef tp_methods[] = {
     {"new_transaction", tp_f_new_transaction, METH_NOARGS, "new_transaction()\n--\n\ncreate new database transaction"},
     {"get_item_by_uid", tp_f_get_item_by_uid, METH_O, "get_item_by_uid(uid)\n--\n\nget item by UID"},
     {"get_passwords", tp_f_get_passwords, METH_NOARGS, "get_passwords()\n--\n\nGet passwords"},
-    {"get_password_hashes", tp_f_get_password_hashes, METH_NOARGS, "get_password_hashes()\n--\n\nGet password hashes"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 
@@ -394,9 +371,6 @@ f_framework_model_open_case (PyObject *, PyObject *arg)
 PyObject *
 f_framework_model_close_case (PyObject *, PyObject *arg)
 {
-    // parse input args
-    mobius::framework::model::Case arg_case;
-
     try
     {
         auto arg_case = mobius::py::get_arg<mobius::framework::model::Case> (arg);
@@ -416,15 +390,7 @@ f_framework_model_close_case (PyObject *, PyObject *arg)
 PyObject *
 f_framework_model_get_cases (PyObject *, PyObject *)
 {
-    try
-    {
-        return mobius::py::pylist_from_cpp_container (mobius::framework::model::get_cases ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
+    return mobius::py::call_function (mobius::framework::model::get_cases);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

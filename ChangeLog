@@ -21,6 +21,7 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Improve framework.model.evidence class following new coding standard
 	* libmobius_python: Improve framework.model.item class following new coding standard
 	* libmobius_python: Add new template function to_pyobject<const std::vector<T>&)
+	* libmobius_python: Remove framework.model.case.get_password_hashes function
 	* pymobius: Remove calls to case.new_connection in ant.evidence class
 
 Mobius Forensic Toolkit 2.31
