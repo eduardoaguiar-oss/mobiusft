@@ -15,7 +15,6 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <http://www.gnu.org/licenses/>.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-#include <cstddef>
 #include <mobius/core/datetime/datetime.hpp>
 #include <mobius/core/exception.inc>
 #include <mobius/core/io/file.hpp>
@@ -26,6 +25,7 @@
 #include <mobius/framework/model/event.hpp>
 #include <mobius/framework/model/evidence.hpp>
 #include <mobius/framework/model/item.hpp>
+#include <cstddef>
 #include <stdexcept>
 #include <unordered_map>
 
@@ -50,8 +50,8 @@ namespace
 constexpr std::uint64_t ATTRIBUTE_FILE_THRESHOLD = 33554432; // 32 MiB
 
 const mobius::core::bytearray ATTRIBUTE_FILE_ID = {
-    0xde, 0xea, 0xbe, 0xef, 0xc0, 0xc0, 0xa0, 'M',
-    'O',  'B',  'I',  'U',  'S',  'P',  'O',  'D'};
+    0xde, 0xea, 0xbe, 0xef, 0xc0, 0xc0, 0xa0, 'M', 'O', 'B', 'I', 'U', 'S', 'P', 'O', 'D'
+};
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Expand value mask, using item attributes
@@ -60,8 +60,7 @@ const mobius::core::bytearray ATTRIBUTE_FILE_ID = {
 // @return expanded string value
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 std::string
-expand_value_mask (const std::string &value_mask,
-                   const mobius::framework::model::item &item)
+expand_value_mask (const std::string &value_mask, const mobius::framework::model::item &item)
 {
     std::size_t len = value_mask.length ();
     std::size_t pos = 0;
@@ -92,8 +91,7 @@ expand_value_mask (const std::string &value_mask,
 
             else
             {
-                std::string var =
-                    value_mask.substr (start_pos + 2, end_pos - start_pos - 2);
+                std::string var = value_mask.substr (start_pos + 2, end_pos - start_pos - 2);
                 auto value = item.get_attribute (var);
 
                 if (!value.is_null ())
@@ -115,29 +113,28 @@ expand_value_mask (const std::string &value_mask,
 class item::impl
 {
   public:
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Constructors
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     impl (const impl &) = delete;
     impl (impl &&) = delete;
     explicit impl (const Case &);
     impl (const Case &, uid_type);
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Operators
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     impl &operator= (const impl &) = delete;
     impl &operator= (impl &&) = delete;
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // function prototypes
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     bool has_attribute (const std::string &) const;
     mobius::core::pod::data get_attribute (const std::string &) const;
     void set_attribute (const std::string &, const mobius::core::pod::data &);
     void remove_attribute (const std::string &);
-    std::unordered_map<std::string, mobius::core::pod::data>
-    get_attributes () const;
+    std::unordered_map<std::string, mobius::core::pod::data> get_attributes () const;
 
     bool has_datasource () const;
     mobius::core::datasource::datasource get_datasource () const;
@@ -154,20 +151,20 @@ class item::impl
     std::string get_data_path (const std::string &) const;
     std::string create_data_path (const std::string &) const;
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // @brief Get uid
     // @return uid
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     uid_type
     get_uid () const
     {
         return uid_;
     }
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // @brief Get category
     // @return category
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     std::string
     get_category () const
     {
@@ -175,20 +172,20 @@ class item::impl
         return category_;
     }
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // @brief Get case
     // @return case
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     Case
     get_case () const
     {
         return case_;
     }
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // @brief Get database
     // @return database
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     mobius::core::database::database
     get_database () const
     {
@@ -211,13 +208,12 @@ class item::impl
     // @brief Datasource object
     mutable mobius::core::datasource::datasource datasource_;
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Helper functions
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     void _load_data () const;
     int _reserve_index (int) const;
-    void _save_attribute_file (const std::string &,
-                               const mobius::core::bytearray &);
+    void _save_attribute_file (const std::string &, const mobius::core::bytearray &);
     mobius::core::bytearray _load_attribute_file (const std::string &) const;
     void _remove_attribute_file (const std::string &);
     mobius::core::io::file _get_attribute_file (const std::string &) const;
@@ -283,21 +279,23 @@ item::impl::create_data_path (const std::string &rpath) const
 bool
 item::impl::has_attribute (const std::string &id) const
 {
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Build query
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = get_database ();
-    auto stmt = db.new_statement ("SELECT 1 "
-                                  "FROM attribute "
-                                  "WHERE item_uid = ? "
-                                  "AND id = ?");
+    auto stmt = db.new_statement (
+        "SELECT 1 "
+        "FROM attribute "
+        "WHERE item_uid = ? "
+        "AND id = ?"
+    );
 
     stmt.bind (1, uid_);
     stmt.bind (2, id);
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Return result
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     return bool (stmt.fetch_row ());
 }
 
@@ -311,21 +309,23 @@ item::impl::get_attribute (const std::string &id) const
 {
     mobius::core::pod::data value;
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Build query
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = get_database ();
-    auto stmt = db.new_statement ("SELECT value "
-                                  "FROM attribute "
-                                  "WHERE item_uid = ? "
-                                  "AND id = ?");
+    auto stmt = db.new_statement (
+        "SELECT value "
+        "FROM attribute "
+        "WHERE item_uid = ? "
+        "AND id = ?"
+    );
 
     stmt.bind (1, uid_);
     stmt.bind (2, id);
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Return result
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     if (stmt.fetch_row ())
     {
         auto bytes = stmt.get_column_bytearray (0);
@@ -345,20 +345,19 @@ item::impl::get_attribute (const std::string &id) const
 // @param value Attribute value
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 void
-item::impl::set_attribute (const std::string &id,
-                           const mobius::core::pod::data &value)
+item::impl::set_attribute (const std::string &id, const mobius::core::pod::data &value)
 {
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Remove old attribute file, if any
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto f = _get_attribute_file (id);
 
     if (f.exists ())
         f.remove ();
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Serialize value and check if size is greater than threshold
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     mobius::core::bytearray bytes = mobius::core::pod::serialize (value);
 
     if (bytes.size () > ATTRIBUTE_FILE_THRESHOLD)
@@ -367,18 +366,20 @@ item::impl::set_attribute (const std::string &id,
         bytes = ATTRIBUTE_FILE_ID;
     }
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Add to database
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = get_database ();
     mobius::core::database::statement stmt;
 
     if (has_attribute (id))
     {
-        stmt = db.new_statement ("UPDATE attribute "
-                                 "SET value = ? "
-                                 "WHERE item_uid = ? "
-                                 "AND id = ?");
+        stmt = db.new_statement (
+            "UPDATE attribute "
+            "SET value = ? "
+            "WHERE item_uid = ? "
+            "AND id = ?"
+        );
 
         stmt.bind (1, bytes);
         stmt.bind (2, uid_);
@@ -387,8 +388,10 @@ item::impl::set_attribute (const std::string &id,
 
     else
     {
-        stmt = db.new_statement ("INSERT INTO attribute "
-                                 "VALUES (NULL, ?, ?, ?)");
+        stmt = db.new_statement (
+            "INSERT INTO attribute "
+            "VALUES (NULL, ?, ?, ?)"
+        );
 
         stmt.bind (1, uid_);
         stmt.bind (2, id);
@@ -407,21 +410,23 @@ item::impl::set_attribute (const std::string &id,
 void
 item::impl::remove_attribute (const std::string &id)
 {
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Remove from database
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = get_database ();
-    auto stmt = db.new_statement ("DELETE FROM attribute "
-                                  "WHERE item_uid = ? "
-                                  "AND id = ?");
+    auto stmt = db.new_statement (
+        "DELETE FROM attribute "
+        "WHERE item_uid = ? "
+        "AND id = ?"
+    );
 
     stmt.bind (1, get_uid ());
     stmt.bind (2, id);
     stmt.execute ();
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Remove attribute file, if any
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     _remove_attribute_file (id);
 
     add_event ("attribute '" + id + "' removed");
@@ -435,19 +440,21 @@ item::impl::get_attributes () const
 {
     std::unordered_map<std::string, mobius::core::pod::data> attributes;
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Build query
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = get_database ();
-    auto stmt = db.new_statement ("SELECT id, value "
-                                  "FROM attribute "
-                                  "WHERE item_uid = ?");
+    auto stmt = db.new_statement (
+        "SELECT id, value "
+        "FROM attribute "
+        "WHERE item_uid = ?"
+    );
 
     stmt.bind (1, uid_);
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Fetch rows
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     while (stmt.fetch_row ())
     {
         auto id = stmt.get_column_string (0);
@@ -470,20 +477,22 @@ item::impl::get_attributes () const
 bool
 item::impl::has_datasource () const
 {
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Build query
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT 1 "
-                                  "FROM datasource "
-                                  "WHERE item_uid = ?");
+    auto stmt = db.new_statement (
+        "SELECT 1 "
+        "FROM datasource "
+        "WHERE item_uid = ?"
+    );
 
     stmt.bind (1, uid_);
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Return result
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     return stmt.fetch_row ();
 }
 
@@ -494,20 +503,22 @@ item::impl::has_datasource () const
 mobius::core::datasource::datasource
 item::impl::get_datasource () const
 {
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Build query
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT revision, state "
-                                  "FROM datasource "
-                                  "WHERE item_uid = ?");
+    auto stmt = db.new_statement (
+        "SELECT revision, state "
+        "FROM datasource "
+        "WHERE item_uid = ?"
+    );
 
     stmt.bind (1, uid_);
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Return result
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     if (stmt.fetch_row ())
     {
         auto revision = stmt.get_column_int64 (0);
@@ -528,31 +539,34 @@ item::impl::get_datasource () const
 // @param datasource Datasource object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 void
-item::impl::set_datasource (
-    const mobius::core::datasource::datasource &datasource)
+item::impl::set_datasource (const mobius::core::datasource::datasource &datasource)
 {
     auto db = get_database ();
     auto state = datasource.get_state ();
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // Try to update VFS
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    auto stmt = db.new_statement ("UPDATE datasource "
-                                  "SET state = ?, "
-                                  "revision = revision + 1 "
-                                  "WHERE item_uid = ?");
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    auto stmt = db.new_statement (
+        "UPDATE datasource "
+        "SET state = ?, "
+        "revision = revision + 1 "
+        "WHERE item_uid = ?"
+    );
 
     stmt.bind (1, state);
     stmt.bind (2, uid_);
     stmt.execute ();
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // If there is no row affected by UPDATE, INSERT data
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     if (!db.get_changes ())
     {
-        stmt = db.new_statement ("INSERT INTO datasource "
-                                 "VALUES (?, ?, 1)");
+        stmt = db.new_statement (
+            "INSERT INTO datasource "
+            "VALUES (?, ?, 1)"
+        );
 
         stmt.bind (1, uid_);
         stmt.bind (2, state);
@@ -573,8 +587,10 @@ item::impl::remove_datasource ()
 {
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("DELETE FROM datasource "
-                                  "WHERE item_uid = ?");
+    auto stmt = db.new_statement (
+        "DELETE FROM datasource "
+        "WHERE item_uid = ?"
+    );
 
     stmt.bind (1, get_uid ());
     stmt.execute ();
@@ -599,25 +615,27 @@ item::impl::new_child (const std::string &category, int idx)
 
     auto db = case_.get_database ();
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // get item index
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     idx = _reserve_index (idx);
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // create item
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    auto stmt = db.new_statement ("INSERT INTO item "
-                                  "VALUES (NULL, ?, ?, ?, DATETIME ('NOW'))");
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    auto stmt = db.new_statement (
+        "INSERT INTO item "
+        "VALUES (NULL, ?, ?, ?, DATETIME ('NOW'))"
+    );
 
     stmt.bind (1, uid_);
     stmt.bind (2, idx);
     stmt.bind (3, category);
     stmt.execute ();
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // return item
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto uid = db.get_last_insert_row_id ();
     auto i = item (case_, uid);
 
@@ -636,17 +654,18 @@ item::impl::remove ()
         throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("invalid item"));
 
     if (uid_ == 1)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("cannot remove root item"));
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("cannot remove root item"));
 
     auto db = case_.get_database ();
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // get item index
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    auto stmt = db.new_statement ("SELECT idx, parent_uid "
-                                  "FROM item "
-                                  "WHERE uid = ?");
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    auto stmt = db.new_statement (
+        "SELECT idx, parent_uid "
+        "FROM item "
+        "WHERE uid = ?"
+    );
 
     stmt.bind (1, uid_);
 
@@ -659,17 +678,21 @@ item::impl::remove ()
         auto parent_uid = stmt.get_column_int64 (1);
 
         // delete item
-        auto stmt = db.new_statement ("DELETE FROM item "
-                                      "WHERE uid = ?");
+        auto stmt = db.new_statement (
+            "DELETE FROM item "
+            "WHERE uid = ?"
+        );
 
         stmt.bind (1, uid_);
         stmt.execute ();
 
         // update idx for remaining items
-        stmt = db.new_statement ("UPDATE item "
-                                 "SET idx = idx - 1 "
-                                 "WHERE parent_uid = ? "
-                                 "AND idx > ?");
+        stmt = db.new_statement (
+            "UPDATE item "
+            "SET idx = idx - 1 "
+            "WHERE parent_uid = ? "
+            "AND idx > ?"
+        );
 
         stmt.bind (1, parent_uid);
         stmt.bind (2, idx);
@@ -704,21 +727,21 @@ item::impl::move (int idx, const item &parent)
         throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("invalid item"));
 
     if (uid_ == 1)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("cannot move root item"));
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("cannot move root item"));
 
     if (!parent)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("new parent cannot be null"));
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("new parent cannot be null"));
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // get current idx and parent
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = case_.get_database ();
 
-    auto stmt = db.new_statement ("SELECT idx, parent_uid "
-                                  "FROM item "
-                                  "WHERE uid = ?");
+    auto stmt = db.new_statement (
+        "SELECT idx, parent_uid "
+        "FROM item "
+        "WHERE uid = ?"
+    );
 
     stmt.bind (1, uid_);
 
@@ -736,10 +759,12 @@ item::impl::move (int idx, const item &parent)
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // set item's idx and parent
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    stmt = db.new_statement ("UPDATE item "
-                             "SET parent_uid = ?, "
-                             "idx = ? "
-                             "WHERE uid = ?");
+    stmt = db.new_statement (
+        "UPDATE item "
+        "SET parent_uid = ?, "
+        "idx = ? "
+        "WHERE uid = ?"
+    );
 
     stmt.bind (1, parent.get_uid ());
     stmt.bind (2, idx);
@@ -749,10 +774,12 @@ item::impl::move (int idx, const item &parent)
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     // close slot on old parent
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    stmt = db.new_statement ("UPDATE item "
-                             "SET idx = idx - 1 "
-                             "WHERE parent_uid = ? "
-                             "AND idx > ?");
+    stmt = db.new_statement (
+        "UPDATE item "
+        "SET idx = idx - 1 "
+        "WHERE parent_uid = ? "
+        "AND idx > ?"
+    );
 
     stmt.bind (1, old_parent_uid);
     stmt.bind (2, old_idx);
@@ -768,9 +795,10 @@ item::impl::add_event (const std::string &text)
 {
     auto db = get_database ();
 
-    mobius::core::database::statement stmt =
-        db.new_statement ("INSERT INTO event "
-                          "VALUES (NULL, ?, ?, ?)");
+    mobius::core::database::statement stmt = db.new_statement (
+        "INSERT INTO event "
+        "VALUES (NULL, ?, ?, ?)"
+    );
 
     stmt.bind (1, uid_);
     stmt.bind (2, mobius::core::datetime::now ());
@@ -790,9 +818,11 @@ item::impl::get_events () const
 
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT timestamp, text "
-                                  "FROM event "
-                                  "WHERE item_uid = ?");
+    auto stmt = db.new_statement (
+        "SELECT timestamp, text "
+        "FROM event "
+        "WHERE item_uid = ?"
+    );
 
     stmt.bind (1, uid_);
 
@@ -814,9 +844,11 @@ item::impl::_load_data () const
 {
     auto db = case_.get_database ();
 
-    auto stmt = db.new_statement ("SELECT category "
-                                  "FROM item "
-                                  "WHERE uid = ?");
+    auto stmt = db.new_statement (
+        "SELECT category "
+        "FROM item "
+        "WHERE uid = ?"
+    );
 
     stmt.bind (1, uid_);
 
@@ -840,9 +872,11 @@ item::impl::_reserve_index (int idx) const
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = case_.get_database ();
 
-    auto stmt = db.new_statement ("SELECT MAX (idx) "
-                                  "FROM item "
-                                  "WHERE parent_uid = ?");
+    auto stmt = db.new_statement (
+        "SELECT MAX (idx) "
+        "FROM item "
+        "WHERE parent_uid = ?"
+    );
 
     stmt.bind (1, uid_);
 
@@ -862,10 +896,12 @@ item::impl::_reserve_index (int idx) const
 
     else
     {
-        auto stmt = db.new_statement ("UPDATE item "
-                                      "SET idx = idx + 1 "
-                                      "WHERE parent_uid = ? "
-                                      "AND idx >= ?");
+        auto stmt = db.new_statement (
+            "UPDATE item "
+            "SET idx = idx + 1 "
+            "WHERE parent_uid = ? "
+            "AND idx >= ?"
+        );
 
         stmt.bind (1, uid_);
         stmt.bind (2, idx);
@@ -905,8 +941,7 @@ item::impl::_create_attribute_file (const std::string &id) const
 // @param bytes Attribute data serialized
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 void
-item::impl::_save_attribute_file (const std::string &id,
-                                  const mobius::core::bytearray &bytes)
+item::impl::_save_attribute_file (const std::string &id, const mobius::core::bytearray &bytes)
 {
     auto f = _create_attribute_file (id);
     auto writer = f.new_writer ();
@@ -1035,8 +1070,7 @@ item::get_attribute (const std::string &id) const
 // @param value attribute value
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 void
-item::set_attribute (const std::string &id,
-                     const mobius::core::pod::data &value)
+item::set_attribute (const std::string &id, const mobius::core::pod::data &value)
 {
     if (!impl_)
         throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("invalid item"));
@@ -1153,9 +1187,11 @@ item::get_child_count () const
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = impl_->get_database ();
 
-    auto stmt = db.new_statement ("SELECT count (*) "
-                                  "FROM item "
-                                  "WHERE parent_uid = ?");
+    auto stmt = db.new_statement (
+        "SELECT count (*) "
+        "FROM item "
+        "WHERE parent_uid = ?"
+    );
 
     stmt.bind (1, impl_->get_uid ());
 
@@ -1185,10 +1221,12 @@ item::get_children () const
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = impl_->get_database ();
 
-    auto stmt = db.new_statement ("SELECT uid "
-                                  "FROM item "
-                                  "WHERE parent_uid = ? "
-                                  "ORDER BY idx");
+    auto stmt = db.new_statement (
+        "SELECT uid "
+        "FROM item "
+        "WHERE parent_uid = ? "
+        "ORDER BY idx"
+    );
 
     stmt.bind (1, impl_->get_uid ());
 
@@ -1222,9 +1260,11 @@ item::get_parent () const
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = impl_->get_database ();
 
-    auto stmt = db.new_statement ("SELECT parent_uid "
-                                  "FROM item "
-                                  "WHERE uid = ?");
+    auto stmt = db.new_statement (
+        "SELECT parent_uid "
+        "FROM item "
+        "WHERE uid = ?"
+    );
 
     stmt.bind (1, impl_->get_uid ());
 
@@ -1351,8 +1391,10 @@ item::new_evidence (const std::string &type)
 
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("INSERT INTO evidence "
-                                  "VALUES (NULL, ?, ?)");
+    auto stmt = db.new_statement (
+        "INSERT INTO evidence "
+        "VALUES (NULL, ?, ?)"
+    );
 
     stmt.bind (1, get_uid ());
     stmt.bind (2, type);
@@ -1391,9 +1433,11 @@ item::get_evidences () const
 
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT uid, type "
-                                  "FROM evidence "
-                                  "WHERE item_uid = ?");
+    auto stmt = db.new_statement (
+        "SELECT uid, type "
+        "FROM evidence "
+        "WHERE item_uid = ?"
+    );
 
     stmt.bind (1, get_uid ());
 
@@ -1422,10 +1466,12 @@ item::get_evidences (const std::string &type) const
 
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT uid "
-                                  "FROM evidence "
-                                  "WHERE item_uid = ? "
-                                  "AND type = ?");
+    auto stmt = db.new_statement (
+        "SELECT uid "
+        "FROM evidence "
+        "WHERE item_uid = ? "
+        "AND type = ?"
+    );
 
     stmt.bind (1, get_uid ());
     stmt.bind (2, type);
@@ -1453,9 +1499,11 @@ item::remove_evidences (const std::string &type)
 
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("DELETE FROM evidence "
-                                  "WHERE item_uid = ? "
-                                  "AND type = ?");
+    auto stmt = db.new_statement (
+        "DELETE FROM evidence "
+        "WHERE item_uid = ? "
+        "AND type = ?"
+    );
 
     stmt.bind (1, get_uid ());
     stmt.bind (2, type);
@@ -1473,8 +1521,10 @@ item::remove_evidences ()
 
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("DELETE FROM evidence "
-                                  "WHERE item_uid = ?");
+    auto stmt = db.new_statement (
+        "DELETE FROM evidence "
+        "WHERE item_uid = ?"
+    );
 
     stmt.bind (1, get_uid ());
     stmt.execute ();
@@ -1492,10 +1542,12 @@ item::count_evidences (const std::string &type) const
 
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT count (*) "
-                                  "FROM evidence "
-                                  "WHERE item_uid = ? "
-                                  "AND type = ?");
+    auto stmt = db.new_statement (
+        "SELECT count (*) "
+        "FROM evidence "
+        "WHERE item_uid = ? "
+        "AND type = ?"
+    );
 
     stmt.bind (1, get_uid ());
     stmt.bind (2, type);
@@ -1525,9 +1577,11 @@ item::count_evidences () const
 
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT count (*) "
-                                  "FROM evidence "
-                                  "WHERE item_uid = ?");
+    auto stmt = db.new_statement (
+        "SELECT count (*) "
+        "FROM evidence "
+        "WHERE item_uid = ?"
+    );
 
     stmt.bind (1, get_uid ());
 
@@ -1558,11 +1612,13 @@ item::count_evidences_grouped () const
 
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT type, count (*) "
-                                  "FROM evidence "
-                                  "WHERE item_uid = ? "
-                                  "GROUP BY type "
-                                  "ORDER BY type");
+    auto stmt = db.new_statement (
+        "SELECT type, count (*) "
+        "FROM evidence "
+        "WHERE item_uid = ? "
+        "GROUP BY type "
+        "ORDER BY type"
+    );
 
     stmt.bind (1, get_uid ());
 
@@ -1695,8 +1751,7 @@ namespace std
 // std::hash specialization for mobius::model::item
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 size_t
-std::hash<mobius::framework::model::item>::operator() (
-    const mobius::framework::model::item &item) const
+std::hash<mobius::framework::model::item>::operator() (const mobius::framework::model::item &item) const
 {
     constexpr std::uint64_t MUL = 0x9e3779b97f4a7c15ull; // 2^64/phi
     auto item_uid = item.get_uid ();

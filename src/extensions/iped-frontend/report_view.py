@@ -613,7 +613,6 @@ class ReportView(object):
     # @brief Report generation thread
     # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     def __generate_report_thread(self, option):
-        connection = option.case.new_connection()
 
         # remove previous report folder and .log
         if os.path.exists(option.report_log_path):

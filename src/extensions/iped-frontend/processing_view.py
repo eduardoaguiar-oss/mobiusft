@@ -18,6 +18,7 @@
 import os
 import os.path
 import shutil
+import subprocess
 import tempfile
 import threading
 
@@ -387,7 +388,6 @@ class ProcessingView(object):
     # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     def __processing_thread(self, option):
         case = option.itemlist[0].case
-        connection = case.new_connection()
 
         # process items
         for item in option.itemlist:
@@ -436,7 +436,7 @@ class ProcessingView(object):
 
             # run
             self.__control.set_status(f'Processing item {item.uid:04d} - {item.name}...')
-            os.system(cmd)
+            subprocess.run(cmd, shell=True)
             self.__control.set_status(f'Item {item.uid:04d} processed.')
 
         # update panel
@@ -458,7 +458,6 @@ class ProcessingView(object):
     def __opening_thread(self, itemlist):
         item = itemlist[0]
         case = item.case
-        connection = case.new_connection()
 
         # get iped-search-app.jar path
         search_app_path = get_iped_search_app_path(item)
@@ -486,7 +485,7 @@ class ProcessingView(object):
 
         # run command
         mobius.core.logf('INF ' + cmd)
-        os.system(cmd)
+        subprocess.run(cmd, shell=True)
 
         # remove tmpfile, if necessary
         if tmpfile:
