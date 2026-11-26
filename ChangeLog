@@ -18,6 +18,7 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Improve framework.model.ant class following new coding standard
 	* libmobius_python: Improve framework.model.case class following new coding standard
 	* libmobius_python: Improve framework.model.event class following new coding standard
+	* libmobius_python: Improve framework.model.evidence class following new coding standard
 	* pymobius: Remove calls to case.new_connection in ant.evidence class
 
 Mobius Forensic Toolkit 2.31
