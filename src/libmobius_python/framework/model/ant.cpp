@@ -22,156 +22,108 @@
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "ant.hpp"
 #include "item.hpp"
-#include "module.hpp"
-#include <pymobius.hpp>
+#include <pycall.hpp>
 
+namespace mobius::py
+{
 namespace
 {
-// @brief Global pointer to hold the heap-allocated type
-static PyTypeObject *framework_model_ant_type = nullptr;
-
-} // namespace
-
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>item</i> Attribute getter
 // @param self Object
 // @return <i>item</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_item (framework_model_ant_o *self, void *)
+tp_getter_item (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret =
-            pymobius_framework_model_item_to_pyobject (self->obj->get_item ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_ant_o *> (self)->obj,
+        &mobius::framework::model::ant::get_item
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>id</i> Attribute getter
 // @param self Object
 // @return <i>id</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_id (framework_model_ant_o *self, void *)
+tp_getter_id (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_id ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_ant_o *> (self)->obj,
+        &mobius::framework::model::ant::get_id
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>name</i> Attribute getter
 // @param self Object
 // @return <i>name</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_name (framework_model_ant_o *self, void *)
+tp_getter_name (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_name ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_ant_o *> (self)->obj,
+        &mobius::framework::model::ant::get_name
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>version</i> Attribute getter
 // @param self Object
 // @return <i>version</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_version (framework_model_ant_o *self, void *)
+tp_getter_version (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_version ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_ant_o *> (self)->obj,
+        &mobius::framework::model::ant::get_version
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>last_execution_time</i> Attribute getter
 // @param self Object
 // @return <i>last_execution_time</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_last_execution_time (framework_model_ant_o *self, void *)
+tp_getter_last_execution_time (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_last_execution_time ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_ant_o *> (self)->obj,
+        &mobius::framework::model::ant::get_last_execution_time
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Getters and setters structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"item", (getter) tp_getter_item, (setter) 0, "Case item",
-     nullptr},
-    {"id", (getter) tp_getter_id, (setter) 0, "ANT ID",
-     nullptr},
-    {"name", (getter) tp_getter_name, (setter) 0, "Name",
-     nullptr},
-    {"version", (getter) tp_getter_version, (setter) 0,
-     "Version", nullptr},
-    {"last_execution_time", (getter) tp_getter_last_execution_time,
-     (setter) 0, "Last execution date/time", nullptr},
+    {"item", tp_getter_item, nullptr, "Case item", nullptr},
+    {"id", tp_getter_id, nullptr, "ANT ID", nullptr},
+    {"name", tp_getter_name, nullptr, "Name", nullptr},
+    {"version", tp_getter_version, nullptr, "Version", nullptr},
+    {"last_execution_time", tp_getter_last_execution_time, nullptr, "Last execution date/time", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr} // sentinel
 };
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>ant</i> deallocator
 // @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
-tp_dealloc (framework_model_ant_o *self)
+tp_dealloc (PyObject *self)
 {
-    PyTypeObject *tp = Py_TYPE (self);
-    delete self->obj;
-    tp->tp_free (reinterpret_cast<PyObject *> (self));
-    Py_DECREF (tp);
+    auto py_self = reinterpret_cast<framework_model_ant_o *> (self);
+    delete py_self->obj;
+    py_self->obj = nullptr;
+
+    PyTypeObject *type = Py_TYPE (self);
+    type->tp_free (self);
+    Py_DECREF (type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -179,7 +131,7 @@ tp_dealloc (framework_model_ant_o *self)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyType_Slot framework_model_ant_slots[] = {
     {Py_tp_dealloc, reinterpret_cast<void *> (tp_dealloc)},
-    {Py_tp_doc, const_cast<char *> ("framework.model.ant class")},
+    {Py_tp_doc, const_cast<char *> ("mobius.framework.model.ant(i,uid)\n\n--\n\nANT executed")},
     {Py_tp_getset, reinterpret_cast<void *> (tp_getset)},
     {0, nullptr} // Sentinel
 };
@@ -191,80 +143,48 @@ static PyType_Spec framework_model_ant_spec = {
     .name = "mobius.framework.model.ant",
     .basicsize = sizeof (framework_model_ant_o),
     .itemsize = 0,
-    .flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_IMMUTABLETYPE,
+    .flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_IMMUTABLETYPE | Py_TPFLAGS_DISALLOW_INSTANTIATION,
     .slots = framework_model_ant_slots,
 };
 
+} // namespace
+
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>mobius.framework.model.ant</i> type
+// @brief Get the type object for framework_model_ant
+// @return PyTypeObject pointer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject
-new_framework_model_ant_type ()
+PyTypeObject *
+get_framework_model_ant_type ()
 {
-    // If type is already created, return it
-    if (framework_model_ant_type)
-        return mobius::py::pytypeobject (framework_model_ant_type);
+    // @brief Pointer to hold the heap-allocated type
+    static PyTypeObject *framework_model_ant_type = nullptr;
 
-    // Allocate type from spec
-    framework_model_ant_type = reinterpret_cast<PyTypeObject *> (
-        PyType_FromSpec (&framework_model_ant_spec)
-    );
+    if (!framework_model_ant_type)
+        framework_model_ant_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&framework_model_ant_spec));
 
-    // Create type
-    mobius::py::pytypeobject type (framework_model_ant_type);
-    type.create ();
-
-    return type;
+    return framework_model_ant_type;
 }
-    
+
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Check if value is an instance of <i>framework.model.ant</i>
+// @brief Check if value is an instance of <i>ant</i>
 // @param value Python value
 // @return true/false
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 bool
 pymobius_framework_model_ant_check (PyObject *value)
 {
-    if (!framework_model_ant_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("framework.model.ant type is not initialized")
-        );
-
-    return mobius::py::isinstance (value, framework_model_ant_type);
+    return mobius::py::isinstance (value, get_framework_model_ant_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>framework.model.ant</i> Python object from C++ object
+// @brief Create <i>ant</i> Python object from C++ object
 // @param obj C++ object
-// @return New framework.model.ant object
+// @return New ant object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-pymobius_framework_model_ant_to_pyobject (const mobius::framework::model::ant &obj)
+to_pyobject (const mobius::framework::model::ant& obj)
 {
-    if (!framework_model_ant_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("framework.model.ant type is not initialized")
-        );
-
-    return mobius::py::to_pyobject_nullable<framework_model_ant_o> (
-        obj, framework_model_ant_type
-    );
+    return mobius::py::to_pyobject_nullable <framework_model_ant_o> (obj, get_framework_model_ant_type ());
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>framework.model.ant</i> C++ object from Python object
-// @param value Python value
-// @return framework.model.ant object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::framework::model::ant
-pymobius_framework_model_ant_from_pyobject (PyObject *value)
-{
-    if (!framework_model_ant_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("framework.model.ant type is not initialized")
-        );
-
-    return mobius::py::from_pyobject<framework_model_ant_o> (
-        value, framework_model_ant_type
-    );
-}
+} // namespace mobius::py
