@@ -49,7 +49,7 @@ to_pyobject (const std::vector<T> &v)
             return nullptr;
         }
 
-        PyList_SET_ITEM (ret, static_cast<Py_ssize_t> (i), py_item);
+            PyList_SET_ITEM (ret, static_cast<Py_ssize_t> (i), py_item);
     }
 
     return ret;
@@ -64,10 +64,11 @@ template <typename C>
 PyObject *
 pylist_from_cpp_container (const C &container)
 {
-    PyObject *ret = PyList_New (0);
-
+    PyObject *ret = PyList_New (static_cast<Py_ssize_t> (container.size ()));
     if (!ret)
         return nullptr;
+
+    std::size_t i = 0;
 
     for (const auto &item : container)
     {
@@ -79,8 +80,8 @@ pylist_from_cpp_container (const C &container)
             return nullptr;
         }
 
-        PyList_Append (ret, py_item);
-        Py_DECREF (py_item);
+        PyList_SET_ITEM (ret, static_cast<Py_ssize_t> (i), py_item);
+        ++i;
     }
 
     return ret;
