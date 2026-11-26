@@ -27,6 +27,35 @@
 namespace mobius::py
 {
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Create new Python list from C++ vector
+// @param v C++ vector of type T
+// @return Python list
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+template <typename T>
+PyObject *
+to_pyobject (const std::vector<T> &v)
+{
+    PyObject *ret = PyList_New (static_cast<Py_ssize_t> (v.size ()));
+    if (!ret)
+        return nullptr;
+
+    for (std::size_t i = 0; i < v.size (); ++i)
+    {
+        PyObject *py_item = to_pyobject (v[i]);
+
+        if (!py_item)
+        {
+            Py_CLEAR (ret);
+            return nullptr;
+        }
+
+        PyList_SET_ITEM (ret, static_cast<Py_ssize_t> (i), py_item);
+    }
+
+    return ret;
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Create new Python list from C++ container
 // @param container C++ container
 // @return Python list
@@ -147,42 +176,6 @@ pylist_from_cpp_pair_container (const C &container)
 
         PyTuple_SetItem (py_item, 0, to_pyobject (p.first));
         PyTuple_SetItem (py_item, 1, to_pyobject (p.second));
-
-        PyList_Append (ret, py_item);
-        Py_DECREF (py_item);
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create new Python list from C++ pair container
-// @param container C++ container
-// @param pyf1 Function to convert first value
-// @param pyf2 Function to convert second value
-// @return Python list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-template <typename C, typename F1, typename F2>
-PyObject *
-pylist_from_cpp_pair_container (const C &container, F1 pyf1, F2 pyf2)
-{
-    PyObject *ret = PyList_New (0);
-
-    if (!ret)
-        return nullptr;
-
-    for (const auto &p : container)
-    {
-        PyObject *py_item = PyTuple_New (2);
-
-        if (!py_item)
-        {
-            Py_CLEAR (ret);
-            return nullptr;
-        }
-
-        PyTuple_SetItem (py_item, 0, pyf1 (p.first));
-        PyTuple_SetItem (py_item, 1, pyf2 (p.second));
 
         PyList_Append (ret, py_item);
         Py_DECREF (py_item);
