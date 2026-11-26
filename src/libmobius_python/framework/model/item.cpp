@@ -23,11 +23,11 @@
 #include "item.hpp"
 #include "ant.hpp"
 #include "case.hpp"
-#include "event.hpp"
-#include "evidence.hpp"
 #include "core/database/transaction.hpp"
 #include "core/datasource/datasource.hpp"
 #include "core/pod/data.hpp"
+#include "event.hpp"
+#include "evidence.hpp"
 #include <functional>
 #include <pycallback.hpp>
 #include <pydict.hpp>
@@ -38,847 +38,84 @@
 #include <pyobject.hpp>
 #include <pycall.hpp>
 
+namespace mobius::py
+{
 namespace
 {
-// @brief Global pointer to hold the heap-allocated type
-static PyTypeObject *framework_model_item_type = nullptr;
-
-} // namespace
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>uid</i> attribute getter
-// @param self object
-// @return <i>uid</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_uid (framework_model_item_o *self, void *)
-{
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_uid ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>category</i> attribute getter
-// @param self object
-// @return <i>category</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_category (framework_model_item_o *self, void *)
-{
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_category ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>case</i> attribute getter
-// @param self object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>case</i> Attribute getter
+// @param self Object
 // @return <i>case</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_case (framework_model_item_o *self, void *)
+tp_getter_case (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_framework_model_case_to_pyobject (self->obj->get_case ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::get_case
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>category</i> Attribute getter
+// @param self Object
+// @return <i>category</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_getter_category (PyObject *self, void *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::get_category
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>uid</i> Attribute getter
+// @param self Object
+// @return <i>uid</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_getter_uid (PyObject *self, void *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::get_uid
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Getters and setters structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"case", (getter) tp_getter_case, nullptr, "Case object", nullptr},
-    {"category", (getter) tp_getter_category, nullptr, "Category", nullptr},
-    {"uid", (getter) tp_getter_uid, nullptr, "Unique ID", nullptr},
+    {"case", tp_getter_case, nullptr, "Case object", nullptr},
+    {"category", tp_getter_category, nullptr, "Category", nullptr},
+    {"uid", tp_getter_uid, nullptr, "Unique ID", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}, // sentinel
 };
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_child_count</i> method implementation
-// @param self object
-// @param args argument list
-// @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>add_event</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_child_count (framework_model_item_o *self, PyObject *)
+tp_f_add_event (PyObject *self, PyObject *arg)
 {
-    // execute C++ code
-    PyObject *ret = nullptr;
-
     try
     {
-        ret = mobius::py::to_pyobject (self->obj->get_child_count ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
 
-    // return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_children</i> method implementation
-// @param self object
-// @param args argument list
-// @return children
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_children (framework_model_item_o *self, PyObject *)
-{
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::pylist_from_cpp_container (
-            self->obj->get_children (),
-            pymobius_framework_model_item_to_pyobject
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::add_event,
+            arg_text
         );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_parent</i> method implementation
-// @param self object
-// @param args argument list
-// @return parent, if exists
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_parent (framework_model_item_o *self, PyObject *)
-{
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_framework_model_item_to_pyobject (self->obj->get_parent ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>new_child</i> method implementation
-// @param self object
-// @param args argument list
-// @return new item
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_new_child (framework_model_item_o *self, PyObject *args)
-{
-    // parse input args
-    std::string arg_category;
-    int arg_idx;
-
-    try
-    {
-        arg_category = mobius::py::get_arg<std::string> (args, 0);
-        arg_idx = mobius::py::get_arg<std::int32_t> (args, 1, -1);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_framework_model_item_to_pyobject (self->obj->new_child (arg_category, arg_idx));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>remove</i> method implementation
-// @param self object
-// @param args argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_remove (framework_model_item_o *self, PyObject *)
-{
-    PyObject *ret = nullptr;
-
-    try
-    {
-        self->obj->remove ();
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>move</i> method implementation
-// @param self object
-// @param args argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_move (framework_model_item_o *self, PyObject *args)
-{
-    // parse input args
-    int arg_idx;
-    mobius::framework::model::item arg_parent;
-
-    try
-    {
-        arg_idx = mobius::py::get_arg<std::int32_t> (args, 0);
-        arg_parent = mobius::py::get_arg_as_cpp (args, 1, pymobius_framework_model_item_from_pyobject);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        self->obj->move (arg_idx, arg_parent);
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>expand_masks</i> method implementation
-// @param self object
-// @param args argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_expand_masks (framework_model_item_o *self, PyObject *)
-{
-    PyObject *ret = nullptr;
-
-    try
-    {
-        self->obj->expand_masks ();
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_data_path</i> method implementation
-// @param self object
-// @param args argument list
-// @return full path
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_data_path (framework_model_item_o *self, PyObject *args)
-{
-    // parse input args
-    std::string arg_rpath;
-
-    try
-    {
-        arg_rpath = mobius::py::get_arg<std::string> (args, 0);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_data_path (arg_rpath));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>create_data_path</i> method implementation
-// @param self object
-// @param args argument list
-// @return full path
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_create_data_path (framework_model_item_o *self, PyObject *args)
-{
-    // parse input args
-    std::string arg_rpath;
-
-    try
-    {
-        arg_rpath = mobius::py::get_arg<std::string> (args, 0);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->create_data_path (arg_rpath));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>has_attribute</i> method implementation
-// @param self object
-// @param args argument list
-// @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_has_attribute (framework_model_item_o *self, PyObject *args)
-{
-    // parse input args
-    std::string arg_id;
-
-    try
-    {
-        arg_id = mobius::py::get_arg<std::string> (args, 0);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->has_attribute (arg_id));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_attribute</i> method implementation
-// @param self object
-// @param args argument list
-// @return attribute value
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_attribute (framework_model_item_o *self, PyObject *args)
-{
-    // parse input args
-    std::string arg_id;
-
-    try
-    {
-        arg_id = mobius::py::get_arg<std::string> (args, 0);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_attribute (arg_id));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>set_attribute</i> method implementation
-// @param self object
-// @param args argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_set_attribute (framework_model_item_o *self, PyObject *args)
-{
-    // parse input args
-    std::string arg_id;
-    mobius::core::pod::data arg_value;
-
-    try
-    {
-        arg_id = mobius::py::get_arg<std::string> (args, 0);
-        arg_value = mobius::py::get_arg<mobius::core::pod::data> (args, 1);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        self->obj->set_attribute (arg_id, arg_value);
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>remove_attribute</i> method implementation
-// @param self object
-// @param args argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_remove_attribute (framework_model_item_o *self, PyObject *args)
-{
-    // parse input args
-    std::string arg_id;
-
-    try
-    {
-        arg_id = mobius::py::get_arg<std::string> (args, 0);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        self->obj->remove_attribute (arg_id);
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_attributes</i> method implementation
-// @param self object
-// @param args argument list
-// @return map containing attributes' IDs and values
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_attributes (framework_model_item_o *self, PyObject *)
-{
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::pydict_from_cpp_container (self->obj->get_attributes ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>has_datasource</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_has_datasource (framework_model_item_o *self, PyObject *)
-{
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->has_datasource ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_datasource</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return Datasource object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_datasource (framework_model_item_o *self, PyObject *)
-{
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_datasource_datasource_to_pyobject (self->obj->get_datasource ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>set_datasource</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_set_datasource (framework_model_item_o *self, PyObject *args)
-{
-    // Parse input args
-    mobius::core::datasource::datasource arg_datasource;
-
-    try
-    {
-        arg_datasource = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_datasource_datasource_from_pyobject);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->set_datasource (arg_datasource);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>remove_datasource</i> method implementation
-// @param self object
-// @param args argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_remove_datasource (framework_model_item_o *self, PyObject *)
-{
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        self->obj->remove_datasource ();
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>has_ant</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_has_ant (framework_model_item_o *self, PyObject *args)
-{
-    // parse input args
-    std::string arg_id;
-
-    try
-    {
-        arg_id = mobius::py::get_arg<std::string> (args, 0);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->has_ant (arg_id));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>set_ant</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_set_ant (framework_model_item_o *self, PyObject *args)
-{
-    // parse input args
-    std::string arg_id;
-    std::string arg_name;
-    std::string arg_version;
-
-    try
-    {
-        arg_id = mobius::py::get_arg<std::string> (args, 0);
-        arg_name = mobius::py::get_arg<std::string> (args, 1);
-        arg_version = mobius::py::get_arg<std::string> (args, 2);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        self->obj->set_ant (arg_id, arg_name, arg_version);
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>reset_ant</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_reset_ant (framework_model_item_o *self, PyObject *args)
-{
-    // parse input args
-    std::string arg_id;
-
-    try
-    {
-        arg_id = mobius::py::get_arg<std::string> (args, 0);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        self->obj->reset_ant (arg_id);
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>remove_ants</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_remove_ants (framework_model_item_o *self, PyObject *)
-{
-    PyObject *ret = nullptr;
-
-    try
-    {
-        self->obj->remove_ants ();
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_ants</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return Executed ANTs
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_ants (framework_model_item_o *self, PyObject *)
-{
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::pylist_from_cpp_container (self->obj->get_ants (), pymobius_framework_model_ant_to_pyobject);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>new_evidence</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return New evidence object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_new_evidence (framework_model_item_o *self, PyObject *args)
-{
-    // Parse input args
-    std::string arg_type;
-
-    try
-    {
-        arg_type = mobius::py::get_arg<std::string> (args, 0);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_framework_model_evidence_to_pyobject (self->obj->new_evidence (arg_type));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -888,36 +125,269 @@ tp_f_new_evidence (framework_model_item_o *self, PyObject *args)
 // @return New evidence object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_add_evidence (framework_model_item_o *self, PyObject *args)
+tp_f_add_evidence (PyObject *self, PyObject *args)
 {
-    // Parse input args
-    mobius::framework::model::evidence arg_evidence;
-
     try
     {
-        arg_evidence = mobius::py::get_arg_as_cpp (args, 0, pymobius_framework_model_evidence_from_pyobject);
+        auto arg_evidence = mobius::py::get_arg<mobius::framework::model::evidence> (args, 0);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::add_evidence,
+            arg_evidence
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
+}
 
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>count_evidences</i> method implementation
+// @param self Object
+// @param args Argument list
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_count_evidences (PyObject *self, PyObject *args)
+{
     try
     {
-        self->obj->add_evidence (arg_evidence);
-        ret = mobius::py::pynone ();
+        auto arg_type = mobius::py::get_arg<std::string> (args, 0, std::string ());
+
+        if (arg_type.empty ())
+            return mobius::py::call_method (
+                reinterpret_cast<framework_model_item_o *> (self)->obj,
+                static_cast<std::int64_t (mobius::framework::model::item::*) () const> (
+                    &mobius::framework::model::item::count_evidences
+                )
+            );
+
+        else
+            return mobius::py::call_method (
+                reinterpret_cast<framework_model_item_o *> (self)->obj,
+                static_cast<std::int64_t (mobius::framework::model::item::*) (const std::string &) const> (
+                    &mobius::framework::model::item::count_evidences
+                ),
+                arg_type
+            );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>count_evidences_grouped</i> method implementation
+// @param self Object
+// @param args Argument list
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_count_evidences_grouped (PyObject *self, PyObject *)
+{
+    try
+    {
+        return mobius::py::pydict_from_cpp_container (
+            reinterpret_cast<framework_model_item_o *> (self)->obj->count_evidences_grouped ()
+        );
     }
     catch (const std::exception &e)
     {
         mobius::py::set_runtime_error (e.what ());
+        return nullptr;
     }
+}
 
-    // Return value
-    return ret;
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>create_data_path</i> method implementation
+// @param self Object
+// @param arg Argument
+// @return full path
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_create_data_path (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_rpath = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::create_data_path,
+            arg_rpath
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>expand_masks</i> method implementation
+// @param self object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_expand_masks (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::expand_masks
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_ants</i> method implementation
+// @param self Object
+// @param args Argument list
+// @return Executed ANTs
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_ants (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::get_ants
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_attribute</i> method implementation
+// @param self Object
+// @param arg Argument
+// @return attribute value
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_attribute (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            static_cast<mobius::core::pod::data (mobius::framework::model::item::*) (const std::string &) const> (
+                &mobius::framework::model::item::get_attribute
+            ),
+            arg_id
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_attributes</i> method implementation
+// @param self object
+// @param args argument list
+// @return map containing attributes' IDs and values
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_attributes (PyObject *self, PyObject *)
+{
+    try
+    {
+        return mobius::py::pydict_from_cpp_container (
+            reinterpret_cast<framework_model_item_o *> (self)->obj->get_attributes ()
+        );
+    }
+    catch (const std::exception &e)
+    {
+        mobius::py::set_runtime_error (e.what ());
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_child_count</i> method implementation
+// @param self Object
+// @return children count
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_child_count (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::get_child_count
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_children</i> method implementation
+// @param self Object
+// @return children
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_children (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::get_children
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_data_path</i> method implementation
+// @param self Object
+// @param arg Argument
+// @return full path
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_data_path (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_rpath = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::get_data_path,
+            arg_rpath
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_datasource</i> method implementation
+// @param self Object
+// @param args Argument list
+// @return Datasource object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_datasource (PyObject *self, PyObject *)
+{
+    try
+    {
+        return pymobius_core_datasource_datasource_to_pyobject (
+            reinterpret_cast<framework_model_item_o *> (self)->obj->get_datasource ()
+        );
+    }
+    catch (const std::exception &e)
+    {
+        mobius::py::set_runtime_error (e.what ());
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_events</i> method implementation
+// @param self Object
+// @return Events
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_events (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::get_events
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -927,207 +397,188 @@ tp_f_add_evidence (framework_model_item_o *self, PyObject *args)
 // @return None
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_evidences (framework_model_item_o *self, PyObject *args)
+tp_f_get_evidences (PyObject *self, PyObject *args)
 {
-    // Parse input args
-    std::string arg_type;
-
     try
     {
-        arg_type = mobius::py::get_arg<std::string> (args, 0, std::string ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
+        auto arg_type = mobius::py::get_arg<std::string> (args, 0, std::string ());
 
-    PyObject *ret = nullptr;
-
-    try
-    {
         if (arg_type.empty ())
-            ret = mobius::py::pylist_from_cpp_container (
-                self->obj->get_evidences (),
-                pymobius_framework_model_evidence_to_pyobject
+            return mobius::py::call_method (
+                reinterpret_cast<framework_model_item_o *> (self)->obj,
+                static_cast<std::vector<mobius::framework::model::evidence> (mobius::framework::model::item::*) ()
+                                const> (&mobius::framework::model::item::get_evidences)
             );
+
         else
-            ret = mobius::py::pylist_from_cpp_container (
-                self->obj->get_evidences (arg_type),
-                pymobius_framework_model_evidence_to_pyobject
+            return mobius::py::call_method (
+                reinterpret_cast<framework_model_item_o *> (self)->obj,
+                static_cast<std::vector<mobius::framework::model::evidence> (mobius::framework::model::item::*) (
+                    const std::string &
+                ) const> (&mobius::framework::model::item::get_evidences),
+                arg_type
             );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>remove_evidences</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_remove_evidences (framework_model_item_o *self, PyObject *args)
-{
-    // parse input args
-    std::string arg_type;
-
-    try
-    {
-        arg_type = mobius::py::get_arg<std::string> (args, 0, std::string ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    PyObject *ret = nullptr;
-
-    try
-    {
-        if (arg_type.empty ())
-            self->obj->remove_evidences ();
-
-        else
-            self->obj->remove_evidences (arg_type);
-
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>count_evidences</i> method implementation
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_parent</i> method implementation
 // @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @return parent, if exists
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_count_evidences (framework_model_item_o *self, PyObject *args)
+tp_f_get_parent (PyObject *self, PyObject *)
 {
-    // parse input args
-    std::string arg_type;
-
-    try
-    {
-        arg_type = mobius::py::get_arg<std::string> (args, 0, std::string ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    PyObject *ret = nullptr;
-
-    try
-    {
-        if (arg_type.empty ())
-        {
-            ret = mobius::py::to_pyobject (self->obj->count_evidences ());
-        }
-        else
-            ret = mobius::py::to_pyobject (self->obj->count_evidences (arg_type));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::get_parent
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>count_evidences_grouped</i> method implementation
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>has_ant</i> method implementation
 // @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @param arg Argument
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_count_evidences_grouped (framework_model_item_o *self, PyObject *)
+tp_f_has_ant (PyObject *self, PyObject *arg)
 {
-    PyObject *ret = nullptr;
-
     try
     {
-        ret = mobius::py::pydict_from_cpp_container (self->obj->count_evidences_grouped ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
 
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>add_event</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_add_event (framework_model_item_o *self, PyObject *args)
-{
-    // Parse input args
-    std::string arg_text;
-
-    try
-    {
-        arg_text = mobius::py::get_arg<std::string> (args, 0);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->add_event (arg_text);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_events</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return Events
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_events (framework_model_item_o *self, PyObject *)
-{
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::pylist_from_cpp_container (
-            self->obj->get_events (),
-            pymobius_framework_model_event_to_pyobject
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::has_ant,
+            arg_id
         );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_runtime_error (e.what ());
+        return nullptr;
     }
+}
 
-    return ret;
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>has_attribute</i> method implementation
+// @param self Object
+// @param arg Argument
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_has_attribute (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::has_attribute,
+            arg_id
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>has_datasource</i> method implementation
+// @param self Object
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_has_datasource (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::has_datasource
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>move</i> method implementation
+// @param self Object
+// @param args Argument list
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_move (PyObject *self, PyObject *args)
+{
+    try
+    {
+        auto arg_idx = mobius::py::get_arg<std::int32_t> (args, 0);
+        auto arg_parent = mobius::py::get_arg<mobius::framework::model::item> (args, 1);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::move,
+            arg_idx,
+            arg_parent
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>new_child</i> method implementation
+// @param self Object
+// @param args Argument list
+// @return new item
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_new_child (PyObject *self, PyObject *args)
+{
+    try
+    {
+        auto arg_category = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_idx = mobius::py::get_arg<std::int32_t> (args, 1, -1);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::new_child,
+            arg_category,
+            arg_idx
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>new_evidence</i> method implementation
+// @param self Object
+// @param args Argument list
+// @return New evidence object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_new_evidence (PyObject *self, PyObject *args)
+{
+    try
+    {
+        auto arg_type = mobius::py::get_arg<std::string> (args, 0);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::new_evidence,
+            arg_type
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -1137,82 +588,280 @@ tp_f_get_events (framework_model_item_o *self, PyObject *)
 // @return new transaction object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_new_transaction (framework_model_item_o *self, PyObject *)
+tp_f_new_transaction (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (self->obj, &mobius::framework::model::item::new_transaction);
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::new_transaction
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>remove</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_remove (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::remove
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>remove_ants</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_remove_ants (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::remove_ants
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>remove_attribute</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_remove_attribute (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::remove_attribute,
+            arg_id
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>remove_datasource</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_remove_datasource (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method (
+        reinterpret_cast<framework_model_item_o *> (self)->obj,
+        &mobius::framework::model::item::remove_datasource
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Methods structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyMethodDef tp_methods[] = {
-    {"get_child_count", (PyCFunction) tp_f_get_child_count, METH_VARARGS, "Get number of child items"},
-    {"get_children", (PyCFunction) tp_f_get_children, METH_VARARGS, "Get children items"},
-    {"get_parent", (PyCFunction) tp_f_get_parent, METH_VARARGS, "Get parent item"},
-    {"new_child", (PyCFunction) tp_f_new_child, METH_VARARGS, "Create new child item"},
-    {"remove", (PyCFunction) tp_f_remove, METH_VARARGS, "Remove item"},
-    {"move", (PyCFunction) tp_f_move, METH_VARARGS, "Move item"},
-    {"expand_masks", (PyCFunction) tp_f_expand_masks, METH_VARARGS, "Expand value masks using item's attributes"},
-    {"get_data_path", (PyCFunction) tp_f_get_data_path, METH_VARARGS, "Get item data path"},
-    {"create_data_path", (PyCFunction) tp_f_create_data_path, METH_VARARGS, "Create item data path"},
-    {"has_attribute", (PyCFunction) tp_f_has_attribute, METH_VARARGS, "Check if attribute exists"},
-    {"get_attribute", (PyCFunction) tp_f_get_attribute, METH_VARARGS, "Get attribute value"},
-    {"set_attribute", (PyCFunction) tp_f_set_attribute, METH_VARARGS, "Set attribute value"},
-    {"remove_attribute", (PyCFunction) tp_f_remove_attribute, METH_VARARGS, "Remove attribute"},
-    {"get_attributes", (PyCFunction) tp_f_get_attributes, METH_VARARGS, "Get attributes"},
-    {"has_datasource", (PyCFunction) tp_f_has_datasource, METH_VARARGS, "Check if item has datasource"},
-    {"get_datasource", (PyCFunction) tp_f_get_datasource, METH_VARARGS, "Get datasource"},
-    {"set_datasource", (PyCFunction) tp_f_set_datasource, METH_VARARGS, "Set datasource"},
-    {"remove_datasource", (PyCFunction) tp_f_remove_datasource, METH_VARARGS, "Remove datasource"},
-    {"has_ant", (PyCFunction) tp_f_has_ant, METH_VARARGS, "Check if ANT has been executed"},
-    {"set_ant", (PyCFunction) tp_f_set_ant, METH_VARARGS, "Set ANT"},
-    {"reset_ant", (PyCFunction) tp_f_reset_ant, METH_VARARGS, "Reset ANT"},
-    {"remove_ants", (PyCFunction) tp_f_remove_ants, METH_VARARGS, "Remove ANTs"},
-    {"get_ants", (PyCFunction) tp_f_get_ants, METH_VARARGS, "Get ANTs"},
-    {"new_evidence", (PyCFunction) tp_f_new_evidence, METH_VARARGS, "Create new evidence"},
-    {"add_evidence", (PyCFunction) tp_f_add_evidence, METH_VARARGS, "Add evidence"},
-    {"get_evidences", (PyCFunction) tp_f_get_evidences, METH_VARARGS, "Get evidences by type"},
-    {"remove_evidences", (PyCFunction) tp_f_remove_evidences, METH_VARARGS, "Remove evidences of a given type"},
-    {"count_evidences", (PyCFunction) tp_f_count_evidences, METH_VARARGS, "Count evidences of a given type"},
-    {"count_evidences_grouped",
-     (PyCFunction) tp_f_count_evidences_grouped,
-     METH_VARARGS,
-     "Count evidences grouped by type"},
-    {"new_transaction", (PyCFunction) tp_f_new_transaction, METH_VARARGS, "Create new transaction for case database"},
-    {"add_event", (PyCFunction) tp_f_add_event, METH_VARARGS, "Add event"},
-    {"get_events", (PyCFunction) tp_f_get_events, METH_VARARGS, "Get events"},
-    {nullptr, nullptr, 0, nullptr} // sentinel
-};
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>item</i> constructor
-// @param type type object
-// @param args argument list
-// @param kwds keywords dict
-// @return new <i>item</i> object
+// @brief <i>remove_evidences</i> method implementation
+// @param self Object
+// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_new (PyTypeObject *type, PyObject *, PyObject *)
+tp_f_remove_evidences (PyObject *self, PyObject *args)
 {
-    framework_model_item_o *self = (framework_model_item_o *) type->tp_alloc (type, 0);
+    try
+    {
+        auto arg_type = mobius::py::get_arg<std::string> (args, 0, std::string ());
 
-    if (self)
-        self->obj = new mobius::framework::model::item ();
+        if (arg_type.empty ())
+            return mobius::py::call_method (
+                reinterpret_cast<framework_model_item_o *> (self)->obj,
+                static_cast<void (mobius::framework::model::item::*) ()> (
+                    &mobius::framework::model::item::remove_evidences
+                )
+            );
 
-    return (PyObject *) self;
+        else
+            return mobius::py::call_method (
+                reinterpret_cast<framework_model_item_o *> (self)->obj,
+                static_cast<void (mobius::framework::model::item::*) (const std::string &)> (
+                    &mobius::framework::model::item::remove_evidences
+                ),
+                arg_type
+            );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>reset_ant</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_reset_ant (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::reset_ant,
+            arg_id
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>set_ant</i> method implementation
+// @param self Object
+// @param args Argument list
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_set_ant (PyObject *self, PyObject *args)
+{
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_name = mobius::py::get_arg<std::string> (args, 1);
+        auto arg_version = mobius::py::get_arg<std::string> (args, 2);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::set_ant,
+            arg_id,
+            arg_name,
+            arg_version
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>set_attribute</i> method implementation
+// @param self Object
+// @param args Argument list
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_set_attribute (PyObject *self, PyObject *args)
+{
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_value = mobius::py::get_arg<mobius::core::pod::data> (args, 1);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::set_attribute,
+            arg_id,
+            arg_value
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>item</i> deallocator
-// @param self object
+// @brief <i>set_datasource</i> method implementation
+// @param self Object
+// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static void
-tp_dealloc (framework_model_item_o *self)
+static PyObject *
+tp_f_set_datasource (PyObject *self, PyObject *args)
 {
-    PyTypeObject *tp = Py_TYPE (self);
-    delete self->obj;
-    tp->tp_free (reinterpret_cast<PyObject *> (self));
-    Py_DECREF (tp);
+    try
+    {
+        auto arg_datasource = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_datasource_datasource_from_pyobject);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_item_o *> (self)->obj,
+            &mobius::framework::model::item::set_datasource,
+            arg_datasource
+        );
+    }
+    catch (const std::exception &e)
+    {
+        mobius::py::set_invalid_type_error (e.what ());
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Methods structure
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyMethodDef tp_methods[] = {
+    {"add_event", tp_f_add_event, METH_O, "add_event(text)\n--\n\nAdd event"},
+    {"add_evidence", tp_f_add_evidence, METH_O, "add_evidence(e)\n--\n\nAdd evidence"},
+    {"count_evidences", tp_f_count_evidences, METH_NOARGS, "count_evidences()\n--\n\nCount all evidences"},
+    {"count_evidences", tp_f_count_evidences, METH_O, "count_evidences(type)\n--\n\nCount evidences by type"},
+    {"count_evidences_grouped",
+     tp_f_count_evidences_grouped,
+     METH_NOARGS,
+     "count_evidences_grouped()\n--\n\nCount evidences grouped by type"},
+    {"create_data_path",
+     tp_f_create_data_path,
+     METH_O,
+     "create_data_path(rpath)\n--\n\ncreate path inside item data folder"},
+    {"expand_masks", tp_f_expand_masks, METH_NOARGS, "expand_masks()\n--\n\nexpand attributes masks"},
+    {"get_ants", tp_f_get_ants, METH_NOARGS, "get_ants()\n--\n\nGet ANTs"},
+    {"get_attribute", tp_f_get_attribute, METH_O, "get_attribute(id)\n--\n\nget attribute value"},
+    {"get_attributes", tp_f_get_attributes, METH_NOARGS, "get_attributes()\n--\n\nget attributes"},
+    {"get_child_count", tp_f_get_child_count, METH_NOARGS, "get_child_count()\n--\n\nGet childre count"},
+    {"get_children", tp_f_get_children, METH_NOARGS, "get_children()\n--\n\nGet children"},
+    {"get_data_path", tp_f_get_data_path, METH_O, "get_data_path(rpath)\n--\n\nget path inside item data folder"},
+    {"get_datasource", tp_f_get_datasource, METH_NOARGS, "get_datasource()\n--\n\nget datasource"},
+    {"get_events", tp_f_get_events, METH_NOARGS, "get_events()\n--\n\nGet events"},
+    {"get_evidences", tp_f_get_evidences, METH_NOARGS, "get_evidences()\n--\n\nGet evidences"},
+    {"get_evidences", tp_f_get_evidences, METH_O, "get_evidences(type)\n--\n\nGet evidences by type"},
+    {"get_parent", tp_f_get_parent, METH_NOARGS, "get_parent()\n--\n\nGet parent"},
+    {"has_ant", tp_f_has_ant, METH_O, "has_ant(id)\n--\n\nCheck if ANT has been executed"},
+    {"has_attribute", tp_f_has_attribute, METH_O, "has_attribute(id)\n--\n\ncheck if attribute exists"},
+    {"has_datasource", tp_f_has_datasource, METH_NOARGS, "has_datasource()\n--\n\ncheck if item has datasource"},
+    {"move", tp_f_move, METH_VARARGS, "move(idx,parent)\n--\n\nMove item"},
+    {"new_child", tp_f_new_child, METH_VARARGS, "new_child(category,idx)\n--\n\nCreate new child"},
+    {"new_evidence", tp_f_new_evidence, METH_O, "new_evidence(type)\n--\n\nCreate new evidence"},
+    {"new_transaction",
+     tp_f_new_transaction,
+     METH_NOARGS,
+     "new_transaction()\n--\n\ncreate new transaction for case database"},
+    {"remove", tp_f_remove, METH_NOARGS, "remove()\n--\n\nRemove item"},
+    {"remove_ants", tp_f_remove_ants, METH_NOARGS, "remove_ants()\n--\n\nRemove ANTs"},
+    {"remove_attribute", tp_f_remove_attribute, METH_O, "remove_attribute(id)\n--\n\nremove attribute"},
+    {"remove_datasource", tp_f_remove_datasource, METH_NOARGS, "remove_datasource()\n--\n\nremove datasource"},
+    {"remove_evidences", tp_f_remove_evidences, METH_NOARGS, "remove_evidences()\n--\n\nRemove all evidences"},
+    {"remove_evidences", tp_f_remove_evidences, METH_O, "remove_evidences(type)\n--\n\nRemove evidences by type"},
+    {"reset_ant", tp_f_reset_ant, METH_O, "reset_ant(id)\n--\n\nReset ANT"},
+    {"set_ant", tp_f_set_ant, METH_VARARGS, "set_ant(id,name,version)\n--\n\nSet ANT"},
+    {"set_attribute", tp_f_set_attribute, METH_VARARGS, "set_attribute(id,value)\n--\n\nset attribute value"},
+    {"set_datasource", tp_f_set_datasource, METH_O, "set_datasource(datasource)\n--\n\nset datasource"},
+    {nullptr, nullptr, 0, nullptr}, // sentinel
+};
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>item</i> deallocator
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static void
+tp_dealloc (PyObject *self)
+{
+    auto py_self = reinterpret_cast<framework_model_item_o *> (self);
+    delete py_self->obj;
+    py_self->obj = nullptr;
+
+    PyTypeObject *type = Py_TYPE (self);
+    type->tp_free (self);
+    Py_DECREF (type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -1369,19 +1018,22 @@ tp_richcompare (PyObject *py_a, PyObject *py_b, int op)
 // @return Item hash
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static Py_hash_t
-tp_hash (framework_model_item_o *self)
+tp_hash (PyObject *self)
 {
     // As negative value indicates error, return non-negative value
-    return std::abs (static_cast<Py_hash_t> (std::hash<mobius::framework::model::item> {}(*(self->obj))));
+    return std::abs (
+        static_cast<Py_hash_t> (
+            std::hash<mobius::framework::model::item> {}(*(reinterpret_cast<framework_model_item_o *> (self)->obj))
+        )
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Type Slots
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyType_Slot framework_model_item_slots[] = {
-    {Py_tp_new, reinterpret_cast<void *> (tp_new)},
     {Py_tp_dealloc, reinterpret_cast<void *> (tp_dealloc)},
-    {Py_tp_doc, const_cast<char *> ("framework.model.item class")},
+    {Py_tp_doc, const_cast<char *> ("mobius.framework.model.item(c,uid)\n\n--\n\nitem class")},
     {Py_tp_getset, reinterpret_cast<void *> (tp_getset)},
     {Py_tp_getattro, reinterpret_cast<void *> (tp_getattro)},
     {Py_tp_hash, reinterpret_cast<void *> (tp_hash)},
@@ -1398,71 +1050,51 @@ static PyType_Spec framework_model_item_spec = {
     .name = "mobius.framework.model.item",
     .basicsize = sizeof (framework_model_item_o),
     .itemsize = 0,
-    .flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_IMMUTABLETYPE,
+    .flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_IMMUTABLETYPE | Py_TPFLAGS_DISALLOW_INSTANTIATION,
     .slots = framework_model_item_slots,
 };
 
+} // namespace
+
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>mobius.framework.model.item</i> type
+// @brief Get the type object for framework_model_item
+// @return PyTypeObject pointer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject
-new_framework_model_item_type ()
+PyTypeObject *
+get_framework_model_item_type ()
 {
-    // If type is already created, return it
-    if (framework_model_item_type)
-        return mobius::py::pytypeobject (framework_model_item_type);
+    // @brief Pointer to hold the heap-allocated type
+    static PyTypeObject *framework_model_item_type = nullptr;
 
-    // Allocate type from spec
-    framework_model_item_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&framework_model_item_spec));
+    if (!framework_model_item_type)
+        framework_model_item_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&framework_model_item_spec));
 
-    // Create type
-    mobius::py::pytypeobject type (framework_model_item_type);
-    type.create ();
-
-    return type;
+    return framework_model_item_type;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Check if value is an instance of <i>framework.model.item</i>
+// @brief Check if value is an instance of <i>item</i>
 // @param value Python value
 // @return true/false
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 bool
 pymobius_framework_model_item_check (PyObject *value)
 {
-    if (!framework_model_item_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("framework.model.item type is not initialized"));
-
-    return mobius::py::isinstance (value, framework_model_item_type);
+    return mobius::py::isinstance (value, get_framework_model_item_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>framework.model.item</i> Python object from C++ object
+// @brief Create <i>item</i> Python object from C++ object
 // @param obj C++ object
-// @return New framework.model.item object
+// @return New item object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-pymobius_framework_model_item_to_pyobject (const mobius::framework::model::item &obj)
+to_pyobject (const mobius::framework::model::item &obj)
 {
-    if (!framework_model_item_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("framework.model.item type is not initialized"));
-
-    return mobius::py::to_pyobject_nullable<framework_model_item_o> (obj, framework_model_item_type);
+    return mobius::py::to_pyobject_nullable<framework_model_item_o> (obj, get_framework_model_item_type ());
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>framework.model.item</i> C++ object from Python object
-// @param value Python value
-// @return framework.model.item object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::framework::model::item
-pymobius_framework_model_item_from_pyobject (PyObject *value)
-{
-    if (!framework_model_item_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("framework.model.item type is not initialized"));
-
-    return mobius::py::from_pyobject<framework_model_item_o> (value, framework_model_item_type);
-}
+} // namespace mobius::py
 
 namespace
 {
@@ -1487,7 +1119,7 @@ class attribute_modified_callback
     {
         mobius::py::GIL_guard gil_guard;
 
-        f_ (pymobius_framework_model_item_to_pyobject (item),
+        f_ (mobius::py::to_pyobject (item),
             mobius::py::to_pyobject (id),
             mobius::py::to_pyobject (old_value),
             mobius::py::to_pyobject (new_value));
@@ -1517,9 +1149,7 @@ class attribute_removed_callback
     {
         mobius::py::GIL_guard gil_guard;
 
-        f_ (pymobius_framework_model_item_to_pyobject (item),
-            mobius::py::to_pyobject (id),
-            mobius::py::to_pyobject (old_value));
+        f_ (mobius::py::to_pyobject (item), mobius::py::to_pyobject (id), mobius::py::to_pyobject (old_value));
     }
 
   private:
@@ -1544,8 +1174,7 @@ class datasource_modified_callback
     {
         mobius::py::GIL_guard gil_guard;
 
-        f_ (pymobius_framework_model_item_to_pyobject (item),
-            pymobius_core_datasource_datasource_to_pyobject (datasource));
+        f_ (mobius::py::to_pyobject (item), pymobius_core_datasource_datasource_to_pyobject (datasource));
     }
 
   private:
@@ -1570,7 +1199,7 @@ class datasource_removed_callback
     {
         mobius::py::GIL_guard gil_guard;
 
-        f_ (pymobius_framework_model_item_to_pyobject (item));
+        f_ (mobius::py::to_pyobject (item));
     }
 
   private:

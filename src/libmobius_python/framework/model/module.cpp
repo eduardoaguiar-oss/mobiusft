@@ -21,21 +21,12 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "module.hpp"
+#include <pymobius.hpp>
 #include "ant.hpp"
 #include "case.hpp"
 #include "event.hpp"
 #include "evidence.hpp"
 #include "item.hpp"
-#include <pymobius.hpp>
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// Functions prototypes
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-PyObject *func_model_new_case (PyObject *, PyObject *);
-PyObject *func_model_open_case (PyObject *, PyObject *);
-PyObject *func_model_close_case (PyObject *, PyObject *);
-PyObject *func_model_get_cases (PyObject *, PyObject *);
-PyObject *func_model_get_case_count (PyObject *, PyObject *);
 
 namespace
 {
@@ -43,12 +34,11 @@ namespace
 // @brief Module methods
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef module_methods[] = {
-    {"new_case", func_model_new_case, METH_VARARGS, "Create new case"},
-    {"open_case", func_model_open_case, METH_VARARGS, "Open case"},
-    {"close_case", func_model_close_case, METH_VARARGS, "Close case"},
-    {"get_cases", func_model_get_cases, METH_VARARGS, "Get open cases"},
-    {"get_case_count", func_model_get_case_count, METH_VARARGS,
-     "Get number of open cases"},
+    {"new_case", mobius::py::f_framework_model_new_case, METH_O, "new_case(path)\n--\n\nCreate new case"},
+    {"open_case", mobius::py::f_framework_model_open_case, METH_O, "open_case(path)\n--\n\nOpen case"},
+    {"close_case", mobius::py::f_framework_model_close_case, METH_O, "close_case(c)\n--\n\nClose case"},
+    {"get_cases", mobius::py::f_framework_model_get_cases, METH_NOARGS, "get_cases()\n--\n\nGet open cases"},
+    {"get_case_count", mobius::py::f_framework_model_get_case_count, METH_NOARGS, "get_case_count()\n--\n\nGet number of open cases"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 
@@ -64,7 +54,8 @@ static PyModuleDef module_def = {
     nullptr,
     nullptr,
     nullptr,
-    nullptr};
+    nullptr
+};
 
 } // namespace
 
@@ -78,11 +69,11 @@ new_framework_model_module ()
     mobius::py::pymodule module (&module_def);
 
     // Add types
-    module.add_type ("ant", new_framework_model_ant_type ());
-    module.add_type ("case", new_framework_model_case_type ());
-    module.add_type ("event", new_framework_model_event_type ());
-    module.add_type ("evidence", new_framework_model_evidence_type ());
-    module.add_type ("item", new_framework_model_item_type ());
+    module.add_type ("ant", mobius::py::get_framework_model_ant_type ());
+    module.add_type ("case", mobius::py::get_framework_model_case_type ());
+    module.add_type ("event", mobius::py::get_framework_model_event_type ());
+    module.add_type ("evidence", mobius::py::get_framework_model_evidence_type ());
+    module.add_type ("item", mobius::py::get_framework_model_item_type ());
 
     // Return module
     return module;
