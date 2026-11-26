@@ -410,39 +410,6 @@ Case::get_passwords () const
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Get password hashes
-// @return Password hashes
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-std::vector<evidence>
-Case::get_password_hashes () const
-{
-    auto db = impl_->get_database ();
-
-    auto stmt = db.new_statement (
-        "SELECT item_uid, uid "
-        "FROM evidence "
-        "WHERE type = 'password_hash' "
-        "ORDER BY item_uid"
-    );
-
-    std::vector<evidence> password_hashes;
-    item i (*this, -1);
-
-    while (stmt.fetch_row ())
-    {
-        auto item_uid = stmt.get_column_int64 (0);
-        auto uid = stmt.get_column_int64 (1);
-
-        if (i.get_uid () != item_uid)
-            i = item (*this, item_uid);
-
-        password_hashes.emplace_back (i, uid, "password_hash");
-    }
-
-    return password_hashes;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Check if two cases are equal
 // @param a case a
 // @param b case b

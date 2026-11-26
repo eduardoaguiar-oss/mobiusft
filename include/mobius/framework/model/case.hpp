@@ -63,7 +63,6 @@ class Case
     mobius::core::database::database get_database () const;
 
     std::vector<evidence> get_passwords () const;
-    std::vector<evidence> get_password_hashes () const;
 
   private:
     // @brief implementation class forward declaration
