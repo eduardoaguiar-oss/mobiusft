@@ -484,10 +484,7 @@ class ProcessingView(object):
     # @param item The evidence item to be updated.
     # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     def __thread_update(self, ant, item):
-        connection = item.new_connection()
-
         ant.update()
-
         GLib.idle_add(self.__thread_end, item)
 
     # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

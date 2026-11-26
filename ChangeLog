@@ -1,4 +1,5 @@
 Mobius Forensic Toolkit 2.32
+	* evidence-viewer: Remove calls to case.new_connection
 	* iped-frontend: Remove calls to case.new_connection
 	* libmobius_framework: Improve case database handling with one connection per thread
 	* libmobius_framework: Remove model::Case::new_connection method
