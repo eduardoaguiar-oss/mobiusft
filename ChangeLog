@@ -31,6 +31,8 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Add new template function generic_setter
 	* libmobius_python: Align call_method function signature with Python C API default conventions
 	* libmobius_python: Align call_method_nogil function signature with Python C API default conventions
+	* libmobius_python: Improve framework.attribute class following new coding standard
+	* libmobius_python: Improve framework.category class following new coding standard
 	* pymobius: Remove calls to case.new_connection in ant.evidence class
 
 Mobius Forensic Toolkit 2.31
