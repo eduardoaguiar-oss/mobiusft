@@ -34,17 +34,6 @@ namespace mobius::py
 namespace
 {
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>id</i> Attribute getter
-// @param self Object
-// @return <i>id</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_id (PyObject *self, void *)
-{
-    return mobius::py::call_method (reinterpret_cast<core_resource_o *> (self)->obj, &mobius::core::resource::get_id);
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>description</i> Attribute getter
 // @param self Object
 // @return <i>description</i> attribute
@@ -52,9 +41,21 @@ tp_getter_id (PyObject *self, void *)
 static PyObject *
 tp_getter_description (PyObject *self, void *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<core_resource_o *> (self)->obj,
-        &mobius::core::resource::get_description
+    return mobius::py::generic_getter<core_resource_o> (
+        self, &mobius::core::resource::get_description
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>id</i> Attribute getter
+// @param self Object
+// @return <i>id</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_getter_id (PyObject *self, void *)
+{
+    return mobius::py::generic_getter<core_resource_o> (
+        self, &mobius::core::resource::get_id
     );
 }
 
@@ -81,8 +82,8 @@ tp_getter_value (PyObject *self, void *)
 // @brief Getters and setters structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"id", tp_getter_id, nullptr, "ID", nullptr},
     {"description", tp_getter_description, nullptr, "Description", nullptr},
+    {"id", tp_getter_id, nullptr, "ID", nullptr},
     {"value", tp_getter_value, nullptr, "Value", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}, // sentinel
 };

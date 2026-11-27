@@ -45,8 +45,7 @@ static PyTypeObject *core_vfs_block_type = nullptr;
 static PyObject *
 tp_getter_uid (PyObject *self, void *)
 {
-    auto obj = reinterpret_cast<core_vfs_block_o *> (self)->obj;
-    return mobius::py::generic_getter (obj, &mobius::core::vfs::block::get_uid);
+    return mobius::py::generic_getter<core_vfs_block_o> (self, &mobius::core::vfs::block::get_uid);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -57,8 +56,7 @@ tp_getter_uid (PyObject *self, void *)
 static PyObject *
 tp_getter_type (PyObject *self, void *)
 {
-    auto obj = reinterpret_cast<core_vfs_block_o *> (self)->obj;
-    return mobius::py::generic_getter (obj, &mobius::core::vfs::block::get_type);
+    return mobius::py::generic_getter<core_vfs_block_o> (self, &mobius::core::vfs::block::get_type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -69,8 +67,7 @@ tp_getter_type (PyObject *self, void *)
 static PyObject *
 tp_getter_size (PyObject *self, void *)
 {
-    auto obj = reinterpret_cast<core_vfs_block_o *> (self)->obj;
-    return mobius::py::generic_getter (obj, &mobius::core::vfs::block::get_size);
+    return mobius::py::generic_getter<core_vfs_block_o> (self, &mobius::core::vfs::block::get_size);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -82,13 +79,10 @@ tp_getter_size (PyObject *self, void *)
 static int
 tp_setter_uid (PyObject *self, PyObject *value, void *)
 {
-    auto obj = reinterpret_cast<core_vfs_block_o *> (self)->obj;
-
-    return mobius::py::generic_setter<std::uint32_t> (
-        obj,
+    return mobius::py::generic_setter<core_vfs_block_o> (
+        self,
         &mobius::core::vfs::block::set_uid,
-        value,
-        mobius::py::pylong_check
+        value
     );
 }
 
@@ -133,23 +127,17 @@ tp_f_get_state (core_vfs_block_o *self, PyObject *)
 // @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_add_parent (core_vfs_block_o *self, PyObject *args)
+tp_f_add_parent (PyObject *self, PyObject *args)
 {
-    // Parse input args
-    mobius::core::vfs::block arg_parent;
-
     try
     {
-        arg_parent = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_vfs_block_from_pyobject);
+        auto arg_parent = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_vfs_block_from_pyobject);
+        return mobius::py::call_method<core_vfs_block_o> (self, &mobius::core::vfs::block::add_parent, arg_parent);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    return mobius::py::call_method (self->obj, &mobius::core::vfs::block::add_parent, arg_parent);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -180,23 +168,17 @@ tp_f_get_parents (core_vfs_block_o *self, PyObject *)
 // @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_add_child (core_vfs_block_o *self, PyObject *args)
+tp_f_add_child (PyObject *self, PyObject *args)
 {
-    // Parse input args
-    mobius::core::vfs::block arg_parent;
-
     try
     {
-        arg_parent = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_vfs_block_from_pyobject);
+        auto arg_parent = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_vfs_block_from_pyobject);
+        return mobius::py::call_method<core_vfs_block_o> (self, &mobius::core::vfs::block::add_child, arg_parent);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    return mobius::py::call_method (self->obj, &mobius::core::vfs::block::add_child, arg_parent);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -227,65 +209,48 @@ tp_f_get_children (core_vfs_block_o *self, PyObject *)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>has_attribute</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // @return true/false
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_has_attribute (core_vfs_block_o *self, PyObject *args)
+tp_f_has_attribute (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_name;
-
     try
     {
-        arg_name = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_name = mobius::py::get_arg<std::string> (arg);
+        return mobius::py::call_method<core_vfs_block_o> (self, &mobius::core::vfs::block::has_attribute, arg_name);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    return mobius::py::call_method (self->obj, &mobius::core::vfs::block::has_attribute, arg_name);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>get_attribute</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // @return Data object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_attribute (core_vfs_block_o *self, PyObject *args)
+tp_f_get_attribute (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_name;
-
     try
     {
-        arg_name = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_name = mobius::py::get_arg<std::string> (arg);
+        
+        return mobius::py::call_method<core_vfs_block_o> (
+            self,
+            static_cast<mobius::core::pod::data (mobius::core::vfs::block::*) (const std::string &) const> (
+                &mobius::core::vfs::block::get_attribute
+            ),
+            arg_name
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_attribute (arg_name));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -294,25 +259,19 @@ tp_f_get_attribute (core_vfs_block_o *self, PyObject *args)
 // @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_set_attribute (core_vfs_block_o *self, PyObject *args)
+tp_f_set_attribute (PyObject *self, PyObject *args)
 {
-    // Parse input args
-    std::string arg_name;
-    mobius::core::pod::data arg_value;
-
     try
     {
-        arg_name = mobius::py::get_arg<std::string> (args, 0);
-        arg_value = mobius::py::get_arg<mobius::core::pod::data> (args, 1);
+        auto arg_name = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_value = mobius::py::get_arg<mobius::core::pod::data> (args, 1);
+
+        return mobius::py::call_method<core_vfs_block_o> (self, &mobius::core::vfs::block::set_attribute, arg_name, arg_value);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    return mobius::py::call_method (self->obj, &mobius::core::vfs::block::set_attribute, arg_name, arg_value);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -347,34 +306,28 @@ tp_f_get_attributes (core_vfs_block_o *self, PyObject *)
 // @return None
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_is_handled (core_vfs_block_o *self, PyObject *)
+tp_f_is_handled (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (self->obj, &mobius::core::vfs::block::is_handled);
+    return mobius::py::call_method<core_vfs_block_o> (self, &mobius::core::vfs::block::is_handled);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>set_handled</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_set_handled (core_vfs_block_o *self, PyObject *args)
+tp_f_set_handled (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    bool arg_flag;
-
     try
     {
-        arg_flag = mobius::py::get_arg<bool> (args, 0);
+        auto arg_flag = mobius::py::get_arg<bool> (arg);
+        return mobius::py::call_method<core_vfs_block_o> (self, &mobius::core::vfs::block::set_handled, arg_flag);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    return mobius::py::call_method (self->obj, &mobius::core::vfs::block::set_handled, arg_flag);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -384,34 +337,28 @@ tp_f_set_handled (core_vfs_block_o *self, PyObject *args)
 // @return None
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_is_complete (core_vfs_block_o *self, PyObject *)
+tp_f_is_complete (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (self->obj, &mobius::core::vfs::block::is_complete);
+    return mobius::py::call_method<core_vfs_block_o> (self, &mobius::core::vfs::block::is_complete);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>set_complete</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_set_complete (core_vfs_block_o *self, PyObject *args)
+tp_f_set_complete (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    bool arg_flag;
-
     try
     {
-        arg_flag = mobius::py::get_arg<bool> (args, 0);
+        auto arg_flag = mobius::py::get_arg<bool> (arg);
+        return mobius::py::call_method<core_vfs_block_o> (self, &mobius::core::vfs::block::set_complete, arg_flag);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    return mobius::py::call_method (self->obj, &mobius::core::vfs::block::set_complete, arg_flag);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -421,34 +368,28 @@ tp_f_set_complete (core_vfs_block_o *self, PyObject *args)
 // @return None
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_is_available (core_vfs_block_o *self, PyObject *)
+tp_f_is_available (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (self->obj, &mobius::core::vfs::block::is_available);
+    return mobius::py::call_method<core_vfs_block_o> (self, &mobius::core::vfs::block::is_available);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>set_available</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_set_available (core_vfs_block_o *self, PyObject *args)
+tp_f_set_available (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    bool arg_flag;
-
     try
     {
-        arg_flag = mobius::py::get_arg<bool> (args, 0);
+        auto arg_flag = mobius::py::get_arg<bool> (arg);
+        return mobius::py::call_method<core_vfs_block_o> (self, &mobius::core::vfs::block::set_available, arg_flag);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    return mobius::py::call_method (self->obj, &mobius::core::vfs::block::set_available, arg_flag);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -523,20 +464,20 @@ tp_f_new_slice_block (core_vfs_block_o *self, PyObject *args)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
     {"get_state", (PyCFunction) tp_f_get_state, METH_VARARGS, "Get object state"},
-    {"add_parent", (PyCFunction) tp_f_add_parent, METH_VARARGS, "Add parent"},
+    {"add_parent", tp_f_add_parent, METH_VARARGS, "Add parent"},
     {"get_parents", (PyCFunction) tp_f_get_parents, METH_VARARGS, "Get parents"},
-    {"add_child", (PyCFunction) tp_f_add_child, METH_VARARGS, "Add child"},
+    {"add_child", tp_f_add_child, METH_VARARGS, "Add child"},
     {"get_children", (PyCFunction) tp_f_get_children, METH_VARARGS, "Get children"},
-    {"has_attribute", (PyCFunction) tp_f_has_attribute, METH_VARARGS, "Check if block has a given attribute"},
-    {"get_attribute", (PyCFunction) tp_f_get_attribute, METH_VARARGS, "Get attribute"},
-    {"set_attribute", (PyCFunction) tp_f_set_attribute, METH_VARARGS, "Set attribute"},
+    {"has_attribute", tp_f_has_attribute, METH_O, "Check if block has a given attribute"},
+    {"get_attribute", tp_f_get_attribute, METH_O, "Get attribute"},
+    {"set_attribute", tp_f_set_attribute, METH_VARARGS, "Set attribute"},
     {"get_attributes", (PyCFunction) tp_f_get_attributes, METH_VARARGS, "Get attributes"},
-    {"is_handled", (PyCFunction) tp_f_is_handled, METH_VARARGS, "Is block handled"},
-    {"set_handled", (PyCFunction) tp_f_set_handled, METH_VARARGS, "Set handled flag"},
-    {"is_complete", (PyCFunction) tp_f_is_complete, METH_VARARGS, "Is block complete"},
-    {"set_complete", (PyCFunction) tp_f_set_complete, METH_VARARGS, "Set complete flag"},
-    {"is_available", (PyCFunction) tp_f_is_available, METH_VARARGS, "Is block available"},
-    {"set_available", (PyCFunction) tp_f_set_available, METH_VARARGS, "Set available flag"},
+    {"is_handled", tp_f_is_handled, METH_NOARGS, "Is block handled"},
+    {"set_handled", tp_f_set_handled, METH_O, "Set handled flag"},
+    {"is_complete", tp_f_is_complete, METH_NOARGS, "Is block complete"},
+    {"set_complete", tp_f_set_complete, METH_O, "Set complete flag"},
+    {"is_available", tp_f_is_available, METH_NOARGS, "Is block available"},
+    {"set_available", tp_f_set_available, METH_O, "Set available flag"},
     {"new_reader", (PyCFunction) tp_f_new_reader, METH_VARARGS, "Create new reader"},
     {"new_slice_block", (PyCFunction) tp_f_new_slice_block, METH_VARARGS, "Create new slice block"},
     {nullptr, nullptr, 0, nullptr} // sentinel

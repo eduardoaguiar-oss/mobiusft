@@ -22,49 +22,94 @@
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "tempfile.hpp"
 #include <mobius/core/exception.inc>
-#include <pymobius.hpp>
-#include <pycall.hpp>
 #include <stdexcept>
 #include "core/io/reader.hpp"
 #include "core/io/writer.hpp"
+#include <pycall.hpp>
 
+namespace mobius::py
+{
 namespace
 {
-// @brief Global pointer to hold the heap-allocated type
-static PyTypeObject *core_io_tempfile_type = nullptr;
-
-} // namespace
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>path</i> Attribute getter
 // @param self Object
 // @return <i>path</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_path (core_io_tempfile_o *self, void *)
+tp_getter_path (PyObject *self, void *)
 {
-    return mobius::py::call_method (self->obj, &mobius::core::io::tempfile::get_path);
+    return mobius::py::generic_getter<core_io_tempfile_o> (
+        self, &mobius::core::io::tempfile::get_path
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>size</i> Attribute getter
 // @param self Object
 // @return <i>size</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_size (core_io_tempfile_o *self, void *)
+tp_getter_size (PyObject *self, void *)
 {
-    return mobius::py::call_method (self->obj, &mobius::core::io::tempfile::get_size);
+    return mobius::py::generic_getter<core_io_tempfile_o> (
+        self, &mobius::core::io::tempfile::get_size
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Getters and setters structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyGetSetDef tp_getset[] = {
-    {"path", reinterpret_cast<getter> (tp_getter_path), nullptr, "Tempfile path", nullptr},
-    {"size", reinterpret_cast<getter> (tp_getter_size), nullptr, "Tempfile size", nullptr},
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyGetSetDef tp_getset[] =
+{
+    {"path", tp_getter_path, nullptr, "Tempfile path", nullptr},
+    {"size", tp_getter_size, nullptr, "Tempfile size", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}, // sentinel
 };
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>copy_from</i> method implementation
+// @param self Object
+// @param args Argument list
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_copy_from (PyObject *self, PyObject *args)
+{
+    try
+    {
+        auto arg_reader = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_io_reader_from_pyobject);
+
+        return mobius::py::call_method<core_io_tempfile_o> (
+            self, &mobius::core::io::tempfile::copy_from, arg_reader
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>copy_to</i> method implementation
+// @param self Object
+// @param args Argument list
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_copy_to (PyObject *self, PyObject *args)
+{
+    try
+    {
+        auto arg_writer = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_io_writer_from_pyobject);
+
+        return mobius::py::call_method<core_io_tempfile_o> (
+            self, &mobius::core::io::tempfile::copy_to, arg_writer
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>new_reader</i> method implementation
@@ -73,14 +118,14 @@ static PyGetSetDef tp_getset[] = {
 // @return New reader
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_new_reader (core_io_tempfile_o *self, PyObject *)
+tp_f_new_reader (PyObject *self, PyObject *)
 {
     // Execute C++ function
     PyObject *ret = nullptr;
 
     try
     {
-        ret = pymobius_core_io_reader_to_pyobject (self->obj->new_reader ());
+        ret = pymobius_core_io_reader_to_pyobject (reinterpret_cast<core_io_tempfile_o *> (self)->obj->new_reader ());
     }
     catch (const std::exception &e)
     {
@@ -98,14 +143,14 @@ tp_f_new_reader (core_io_tempfile_o *self, PyObject *)
 // @return New writer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_new_writer (core_io_tempfile_o *self, PyObject *)
+tp_f_new_writer (PyObject *self, PyObject *)
 {
     // Execute C++ function
     PyObject *ret = nullptr;
 
     try
     {
-        ret = pymobius_core_io_writer_to_pyobject (self->obj->new_writer ());
+        ret = pymobius_core_io_writer_to_pyobject (reinterpret_cast<core_io_tempfile_o *> (self)->obj->new_writer ());
     }
     catch (const std::exception &e)
     {
@@ -117,75 +162,13 @@ tp_f_new_writer (core_io_tempfile_o *self, PyObject *)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>copy_from</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_copy_from (core_io_tempfile_o *self, PyObject *args)
-{
-    // Parse input args
-    mobius::core::io::reader arg_reader;
-
-    try
-    {
-        arg_reader = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_io_reader_from_pyobject);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // Execute C++ function
-    return mobius::py::call_method (self->obj, &mobius::core::io::tempfile::copy_from, arg_reader);
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>copy_to</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_copy_to (core_io_tempfile_o *self, PyObject *args)
-{
-    // Parse input args
-    mobius::core::io::writer arg_writer;
-
-    try
-    {
-        arg_writer = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_io_writer_from_pyobject);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // Execute C++ function
-    return mobius::py::call_method (self->obj, &mobius::core::io::tempfile::copy_to, arg_writer);
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"new_reader",
-     reinterpret_cast<PyCFunction> (tp_f_new_reader),
-     METH_NOARGS,
-     "new_reader()\n--\n\nCreate new reader"},
-    {"new_writer",
-     reinterpret_cast<PyCFunction> (tp_f_new_writer),
-     METH_NOARGS,
-     "new_writer()\n--\n\nCreate new writer"},
-    {"copy_from",
-     reinterpret_cast<PyCFunction> (tp_f_copy_from),
-     METH_VARARGS,
-     "copy_from(reader)\n--\n\nCopy content from reader"},
-    {"copy_to",
-     reinterpret_cast<PyCFunction> (tp_f_copy_to),
-     METH_VARARGS,
-     "copy_to(writer)\n--\n\nCopy content to writer"},
+    {"copy_from", tp_f_copy_from, METH_VARARGS, "copy_from(reader)\n--\n\nCopy content from reader"},
+    {"copy_to", tp_f_copy_to, METH_VARARGS, "copy_to(writer)\n--\n\nCopy content to writer"},
+    {"new_reader", tp_f_new_reader, METH_NOARGS, "new_reader()\n--\n\nCreate new reader"},
+    {"new_writer", tp_f_new_writer, METH_NOARGS, "new_writer()\n--\n\nCreate new writer"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 
@@ -218,17 +201,20 @@ tp_new (PyTypeObject *type, PyObject *, PyObject *)
     return reinterpret_cast<PyObject *> (ret);
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>tempfile</i> deallocator
 // @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
-tp_dealloc (core_io_tempfile_o *self)
+tp_dealloc (PyObject *self)
 {
-    PyTypeObject *tp = Py_TYPE (self);
-    delete self->obj;
-    tp->tp_free (reinterpret_cast<PyObject *> (self));
-    Py_DECREF (tp);
+    auto py_self = reinterpret_cast<core_io_tempfile_o *> (self);
+    delete py_self->obj;
+    py_self->obj = nullptr;
+
+    PyTypeObject *type = Py_TYPE (self);
+    type->tp_free (self);
+    Py_DECREF (type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -254,102 +240,62 @@ static PyType_Spec core_io_tempfile_spec = {
     .slots = core_io_tempfile_slots,
 };
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>mobius.core.io.tempfile</i> type
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject
-new_core_io_tempfile_type ()
-{
-    // If type is already created, return it
-    if (core_io_tempfile_type)
-        return mobius::py::pytypeobject (core_io_tempfile_type);
+} // namespace
 
-    // Allocate type from spec
-    core_io_tempfile_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_io_tempfile_spec));
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Get the type object for core_io_tempfile
+// @return PyTypeObject pointer
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyTypeObject *
+get_core_io_tempfile_type ()
+{
+    // @brief Pointer to hold the heap-allocated type
+    static PyTypeObject *core_io_tempfile_type = nullptr;
 
     if (!core_io_tempfile_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("Failed to create mobius.core.io.tempfile type"));
+        core_io_tempfile_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_io_tempfile_spec));
 
-    // Create type
-    mobius::py::pytypeobject type (core_io_tempfile_type);
-    type.create ();
-
-    return type;
+    return core_io_tempfile_type;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Check if value is an instance of <i>core.io.tempfile</i>
+// @brief Check if value is an instance of <i>tempfile</i>
 // @param value Python value
 // @return true/false
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 bool
 pymobius_core_io_tempfile_check (PyObject *value)
 {
-    if (!core_io_tempfile_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.io.tempfile type is not initialized"));
-
-    return mobius::py::isinstance (value, core_io_tempfile_type);
+    return mobius::py::isinstance (value, get_core_io_tempfile_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>core.io.tempfile</i> Python object from C++ object
+// @brief Create <i>tempfile</i> Python object from C++ object
 // @param obj C++ object
-// @return New core.io.tempfile object
+// @return New tempfile object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-pymobius_core_io_tempfile_to_pyobject (const mobius::core::io::tempfile &obj)
+to_pyobject (const mobius::core::io::tempfile& obj)
 {
-    if (!core_io_tempfile_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.io.tempfile type is not initialized"));
-
-    return mobius::py::to_pyobject<core_io_tempfile_o> (obj, core_io_tempfile_type);
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>core.io.tempfile</i> C++ object from Python object
-// @param value Python value
-// @return core.io.tempfile object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::core::io::tempfile
-pymobius_core_io_tempfile_from_pyobject (PyObject *value)
-{
-    if (!core_io_tempfile_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.io.tempfile type is not initialized"));
-
-    return mobius::py::from_pyobject<core_io_tempfile_o> (value, core_io_tempfile_type);
+    return mobius::py::to_pyobject <core_io_tempfile_o> (obj, get_core_io_tempfile_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Function set_tempdir_path
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_set_tempdir_path (PyObject *, PyObject *args)
+f_core_io_set_tempdir_path (PyObject *, PyObject *arg)
 {
-    // parse arguments
-    std::string arg_path;
-
     try
     {
-        arg_path = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_path = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_function (mobius::core::io::set_tempdir_path, arg_path);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        mobius::core::io::set_tempdir_path (arg_path);
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
 }
+
+} // namespace mobius::py

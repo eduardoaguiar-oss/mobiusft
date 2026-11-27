@@ -28,20 +28,6 @@ namespace mobius::py
 {
 namespace
 {
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>item</i> Attribute getter
-// @param self Object
-// @return <i>item</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_item (PyObject *self, void *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<framework_model_ant_o *> (self)->obj,
-        &mobius::framework::model::ant::get_item
-    );
-}
-
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>id</i> Attribute getter
 // @param self Object
@@ -50,37 +36,21 @@ tp_getter_item (PyObject *self, void *)
 static PyObject *
 tp_getter_id (PyObject *self, void *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<framework_model_ant_o *> (self)->obj,
-        &mobius::framework::model::ant::get_id
+    return mobius::py::generic_getter<framework_model_ant_o> (
+        self, &mobius::framework::model::ant::get_id
     );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>name</i> Attribute getter
+// @brief <i>item</i> Attribute getter
 // @param self Object
-// @return <i>name</i> attribute
+// @return <i>item</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_name (PyObject *self, void *)
+tp_getter_item (PyObject *self, void *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<framework_model_ant_o *> (self)->obj,
-        &mobius::framework::model::ant::get_name
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>version</i> Attribute getter
-// @param self Object
-// @return <i>version</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_version (PyObject *self, void *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<framework_model_ant_o *> (self)->obj,
-        &mobius::framework::model::ant::get_version
+    return mobius::py::generic_getter<framework_model_ant_o> (
+        self, &mobius::framework::model::ant::get_item
     );
 }
 
@@ -92,9 +62,34 @@ tp_getter_version (PyObject *self, void *)
 static PyObject *
 tp_getter_last_execution_time (PyObject *self, void *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<framework_model_ant_o *> (self)->obj,
-        &mobius::framework::model::ant::get_last_execution_time
+    return mobius::py::generic_getter<framework_model_ant_o> (
+        self, &mobius::framework::model::ant::get_last_execution_time
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>name</i> Attribute getter
+// @param self Object
+// @return <i>name</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_getter_name (PyObject *self, void *)
+{
+    return mobius::py::generic_getter<framework_model_ant_o> (
+        self, &mobius::framework::model::ant::get_name
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>version</i> Attribute getter
+// @param self Object
+// @return <i>version</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_getter_version (PyObject *self, void *)
+{
+    return mobius::py::generic_getter<framework_model_ant_o> (
+        self, &mobius::framework::model::ant::get_version
     );
 }
 
@@ -102,11 +97,11 @@ tp_getter_last_execution_time (PyObject *self, void *)
 // @brief Getters and setters structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"item", tp_getter_item, nullptr, "Case item", nullptr},
     {"id", tp_getter_id, nullptr, "ANT ID", nullptr},
+    {"item", tp_getter_item, nullptr, "Case item", nullptr},
+    {"last_execution_time", tp_getter_last_execution_time, nullptr, "Last execution date/time", nullptr},
     {"name", tp_getter_name, nullptr, "Name", nullptr},
     {"version", tp_getter_version, nullptr, "Version", nullptr},
-    {"last_execution_time", tp_getter_last_execution_time, nullptr, "Last execution date/time", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr} // sentinel
 };
 

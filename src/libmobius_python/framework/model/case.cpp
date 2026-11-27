@@ -40,9 +40,8 @@ namespace
 static PyObject *
 tp_getter_root_item (PyObject *self, void *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<framework_model_case_o *> (self)->obj,
-        &mobius::framework::model::Case::get_root_item
+    return mobius::py::generic_getter<framework_model_case_o> (
+        self, &mobius::framework::model::Case::get_root_item
     );
 }
 
@@ -54,9 +53,8 @@ tp_getter_root_item (PyObject *self, void *)
 static PyObject *
 tp_getter_uid (PyObject *self, void *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<framework_model_case_o *> (self)->obj,
-        &mobius::framework::model::Case::get_uid
+    return mobius::py::generic_getter<framework_model_case_o> (
+        self, &mobius::framework::model::Case::get_uid
     );
 }
 
@@ -68,31 +66,6 @@ static PyGetSetDef tp_getset[] = {
     {"uid", tp_getter_uid, nullptr, "case UID", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}, // sentinel
 };
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_path</i> method implementation
-// @param self Object
-// @param arg Argument
-// @return full path
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_path (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_rpath = mobius::py::get_arg<std::string> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<framework_model_case_o *> (self)->obj,
-            &mobius::framework::model::Case::get_path,
-            arg_rpath
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>create_path</i> method implementation
@@ -107,10 +80,67 @@ tp_f_create_path (PyObject *self, PyObject *arg)
     {
         auto arg_rpath = mobius::py::get_arg<std::string> (arg);
 
-        return mobius::py::call_method (
-            reinterpret_cast<framework_model_case_o *> (self)->obj,
-            &mobius::framework::model::Case::create_path,
-            arg_rpath
+        return mobius::py::call_method<framework_model_case_o> (
+            self, &mobius::framework::model::Case::create_path, arg_rpath
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_item_by_uid</i> method implementation
+// @param self Object
+// @param arg Argument
+// @return item
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_item_by_uid (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_uid = mobius::py::get_arg<std::int64_t> (arg);
+
+        return mobius::py::call_method<framework_model_case_o> (
+            self, &mobius::framework::model::Case::get_item_by_uid, arg_uid
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_passwords</i> method implementation
+// @param self Object
+// @return Passwords
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_passwords (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<framework_model_case_o> (
+        self, &mobius::framework::model::Case::get_passwords
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_path</i> method implementation
+// @param self Object
+// @param arg Argument
+// @return full path
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_path (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_rpath = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<framework_model_case_o> (
+            self, &mobius::framework::model::Case::get_path, arg_rpath
         );
     }
     catch (...)
@@ -127,49 +157,8 @@ tp_f_create_path (PyObject *self, PyObject *arg)
 static PyObject *
 tp_f_new_transaction (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<framework_model_case_o *> (self)->obj,
-        &mobius::framework::model::Case::new_transaction
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_item_by_uid</i> method implementation
-// @param self Object
-// @param arg Argument
-// @return item
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_item_by_uid (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_uid = mobius::py::get_arg<std::int64_t> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<framework_model_case_o *> (self)->obj,
-            &mobius::framework::model::Case::get_item_by_uid,
-            arg_uid
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_passwords</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return Passwords
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_passwords (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<framework_model_case_o *> (self)->obj,
-        &mobius::framework::model::Case::get_passwords
+    return mobius::py::call_method<framework_model_case_o> (
+        self, &mobius::framework::model::Case::new_transaction
     );
 }
 
@@ -177,11 +166,11 @@ tp_f_get_passwords (PyObject *self, PyObject *)
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"get_path", tp_f_get_path, METH_O, "get_path(rpath)\n--\n\nget path inside case folder"},
     {"create_path", tp_f_create_path, METH_O, "create_path(rpath)\n--\n\ncreate path inside case folder"},
-    {"new_transaction", tp_f_new_transaction, METH_NOARGS, "new_transaction()\n--\n\ncreate new database transaction"},
     {"get_item_by_uid", tp_f_get_item_by_uid, METH_O, "get_item_by_uid(uid)\n--\n\nget item by UID"},
     {"get_passwords", tp_f_get_passwords, METH_NOARGS, "get_passwords()\n--\n\nGet passwords"},
+    {"get_path", tp_f_get_path, METH_O, "get_path(rpath)\n--\n\nget path inside case folder"},
+    {"new_transaction", tp_f_new_transaction, METH_NOARGS, "new_transaction()\n--\n\ncreate new database transaction"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 

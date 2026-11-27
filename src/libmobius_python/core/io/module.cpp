@@ -54,7 +54,7 @@ static PyMethodDef module_methods[] = {
     {"new_path_from_win", func_new_path_from_win, METH_VARARGS, "Create path from Win path"},
     {"new_slice_reader", func_io_new_slice_reader, METH_VARARGS, "Create slice reader"},
     {"new_uri_from_path", func_new_uri_from_path, METH_VARARGS, "Create URI from path"},
-    {"set_tempdir_path", func_set_tempdir_path, METH_VARARGS, "Set temporary directory path"},
+    {"set_tempdir_path", mobius::py::f_core_io_set_tempdir_path, METH_O, "Set temporary directory path"},
     {"to_win_path", func_to_win_path, METH_VARARGS, "Convert path to Win path string"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
@@ -93,7 +93,7 @@ new_core_io_module ()
     module.add_type ("reader", new_core_io_reader_type ());
     module.add_type ("sequential_reader_adaptor", new_core_io_sequential_reader_adaptor_type ());
     module.add_type ("stream", new_core_io_stream_type ());
-    module.add_type ("tempfile", new_core_io_tempfile_type ());
+    module.add_type ("tempfile", mobius::py::get_core_io_tempfile_type ());
     module.add_type ("text_reader", new_core_io_text_reader_type ());
     module.add_type ("text_writer", new_core_io_text_writer_type ());
     module.add_type ("uri", new_core_io_uri_type ());

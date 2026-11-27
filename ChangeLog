@@ -27,6 +27,10 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Remove get_arg_as_cpp_vector function
 	* libmobius_python: Remove get_arg_as_cpp_map function
 	* libmobius_python: Remove pydict_to_cpp_container function
+	* libmobius_python: Add new template function generic_getter
+	* libmobius_python: Add new template function generic_setter
+	* libmobius_python: Align call_method function signature with Python C API default conventions
+	* libmobius_python: Align call_method_nogil function signature with Python C API default conventions
 	* pymobius: Remove calls to case.new_connection in ant.evidence class
 
 Mobius Forensic Toolkit 2.31

@@ -48,15 +48,15 @@ namespace
 // @brief Module methods
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef module_methods[] = {
-    {"get_category", func_framework_get_category, METH_VARARGS, "Get category"},
-    {"new_category", func_framework_new_category, METH_VARARGS, "Create new category"},
-    {"remove_category", func_framework_remove_category, METH_VARARGS, "Remove category"},
-    {"get_categories", func_framework_get_categories, METH_VARARGS, "Get all categories"},
-    {"remove_categories", func_framework_remove_categories, METH_VARARGS, "Remove all categories"},
+    {"get_category", mobius::py::f_framework_get_category, METH_O, "Get category"},
+    {"new_category", mobius::py::f_framework_new_category, METH_O, "Create new category"},
+    {"remove_category", mobius::py::f_framework_remove_category, METH_O, "Remove category"},
+    {"get_categories", mobius::py::f_framework_get_categories, METH_NOARGS, "Get all categories"},
+    {"remove_categories", mobius::py::f_framework_remove_categories, METH_NOARGS, "Remove all categories"},
     {"new_category_transaction",
-     func_framework_new_category_transaction,
-     METH_VARARGS,
-     "Create new transaction object to category database"},
+     mobius::py::f_framework_new_category_transaction,
+     METH_NOARGS,
+     "Create new transaction to category database"},
     {"has_config", func_framework_has_config, METH_VARARGS, "Check if config values exists"},
     {"set_config", func_framework_set_config, METH_VARARGS, "Set config value"},
     {"get_config", func_framework_get_config, METH_VARARGS, "Get config value"},
@@ -91,8 +91,8 @@ new_framework_module ()
     mobius::py::pymodule module (&module_def);
 
     // Add types
-    module.add_type ("attribute", new_framework_attribute_type ());
-    module.add_type ("category", new_framework_category_type ());
+    module.add_type ("attribute", mobius::py::get_framework_attribute_type ());
+    module.add_type ("category", mobius::py::get_framework_category_type ());
 
     // Add constants
     module.add_constant ("SCAN_TYPE_CANONICAL_FOLDERS", 1);

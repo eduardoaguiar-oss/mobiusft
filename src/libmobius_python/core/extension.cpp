@@ -28,48 +28,6 @@ namespace mobius::py
 namespace
 {
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>id</i> Attribute getter
-// @param self Object
-// @return <i>id</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_id (PyObject *self, void *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_extension_o *> (self)->obj,
-        &mobius::core::extension::get_id
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>name</i> Attribute getter
-// @param self Object
-// @return <i>name</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_name (PyObject *self, void *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_extension_o *> (self)->obj,
-        &mobius::core::extension::get_name
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>version</i> Attribute getter
-// @param self Object
-// @return <i>version</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_version (PyObject *self, void *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_extension_o *> (self)->obj,
-        &mobius::core::extension::get_version
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>authors</i> Attribute getter
 // @param self Object
 // @return <i>authors</i> attribute
@@ -77,9 +35,8 @@ tp_getter_version (PyObject *self, void *)
 static PyObject *
 tp_getter_authors (PyObject *self, void *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<core_extension_o *> (self)->obj,
-        &mobius::core::extension::get_authors
+    return mobius::py::generic_getter<core_extension_o> (
+        self, &mobius::core::extension::get_authors
     );
 }
 
@@ -91,9 +48,47 @@ tp_getter_authors (PyObject *self, void *)
 static PyObject *
 tp_getter_description (PyObject *self, void *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<core_extension_o *> (self)->obj,
-        &mobius::core::extension::get_description
+    return mobius::py::generic_getter<core_extension_o> (
+        self, &mobius::core::extension::get_description
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>id</i> Attribute getter
+// @param self Object
+// @return <i>id</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_getter_id (PyObject *self, void *)
+{
+    return mobius::py::generic_getter<core_extension_o> (
+        self, &mobius::core::extension::get_id
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>name</i> Attribute getter
+// @param self Object
+// @return <i>name</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_getter_name (PyObject *self, void *)
+{
+    return mobius::py::generic_getter<core_extension_o> (
+        self, &mobius::core::extension::get_name
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>version</i> Attribute getter
+// @param self Object
+// @return <i>version</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_getter_version (PyObject *self, void *)
+{
+    return mobius::py::generic_getter<core_extension_o> (
+        self, &mobius::core::extension::get_version
     );
 }
 
@@ -102,11 +97,11 @@ tp_getter_description (PyObject *self, void *)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] =
 {
+    {"authors", tp_getter_authors, nullptr, "Authors", nullptr},
+    {"description", tp_getter_description, nullptr, "Description", nullptr},
     {"id", tp_getter_id, nullptr, "ID", nullptr},
     {"name", tp_getter_name, nullptr, "Name", nullptr},
     {"version", tp_getter_version, nullptr, "Version", nullptr},
-    {"authors", tp_getter_authors, nullptr, "Authors", nullptr},
-    {"description", tp_getter_description, nullptr, "Description", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}, // sentinel
 };
 
@@ -117,9 +112,8 @@ static PyGetSetDef tp_getset[] =
 static PyObject *
 tp_f_install (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<core_extension_o *> (self)->obj,
-        &mobius::core::extension::install
+    return mobius::py::call_method<core_extension_o> (
+        self, &mobius::core::extension::install
     );
 }
 
@@ -130,9 +124,8 @@ tp_f_install (PyObject *self, PyObject *)
 static PyObject *
 tp_f_start (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<core_extension_o *> (self)->obj,
-        &mobius::core::extension::start
+    return mobius::py::call_method<core_extension_o> (
+        self, &mobius::core::extension::start
     );
 }
 
@@ -143,9 +136,8 @@ tp_f_start (PyObject *self, PyObject *)
 static PyObject *
 tp_f_stop (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<core_extension_o *> (self)->obj,
-        &mobius::core::extension::stop
+    return mobius::py::call_method<core_extension_o> (
+        self, &mobius::core::extension::stop
     );
 }
 
@@ -156,9 +148,8 @@ tp_f_stop (PyObject *self, PyObject *)
 static PyObject *
 tp_f_uninstall (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<core_extension_o *> (self)->obj,
-        &mobius::core::extension::uninstall
+    return mobius::py::call_method<core_extension_o> (
+        self, &mobius::core::extension::uninstall
     );
 }
 
@@ -167,9 +158,9 @@ tp_f_uninstall (PyObject *self, PyObject *)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] =
 {
+    {"install", tp_f_install, METH_NOARGS, "install()\n--\n\nInstall extension"},
     {"start", tp_f_start, METH_NOARGS, "start()\n--\n\nStart extension"},
     {"stop", tp_f_stop, METH_NOARGS, "stop()\n--\n\nStop extension"},
-    {"install", tp_f_install, METH_NOARGS, "install()\n--\n\nInstall extension"},
     {"uninstall", tp_f_uninstall, METH_NOARGS, "uninstall()\n--\n\nUninstall extension"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };

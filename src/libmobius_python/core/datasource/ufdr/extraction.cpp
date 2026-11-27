@@ -34,20 +34,9 @@
 // @return <i>id</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_id (core_datasource_ufdr_extraction_o *self, void *)
+tp_getter_id (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_id ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_datasource_ufdr_extraction_o> (self, &mobius::core::datasource::ufdr::extraction::get_id);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -58,17 +47,7 @@ tp_getter_id (core_datasource_ufdr_extraction_o *self, void *)
 static PyObject *
 tp_getter_type (PyObject *self, void *)
 {
-    try
-    {
-        return mobius::py::call_method (
-            reinterpret_cast<core_datasource_ufdr_extraction_o *> (self)->obj,
-            &mobius::core::datasource::ufdr::extraction::get_type
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
+    return mobius::py::generic_getter<core_datasource_ufdr_extraction_o> (self, &mobius::core::datasource::ufdr::extraction::get_type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -80,22 +59,7 @@ tp_getter_type (PyObject *self, void *)
 static int
 tp_setter_type (PyObject *self, PyObject *value, void *)
 {
-    try
-    {
-        auto arg_type = mobius::py::get_arg<std::string> (value);
-
-        mobius::py::call_method (
-            reinterpret_cast<core_datasource_ufdr_extraction_o *> (self)->obj,
-            &mobius::core::datasource::ufdr::extraction::set_type,
-            arg_type
-        );
-
-        return 0;
-    }
-    catch (...)
-    {
-        return -1;
-    }
+    return mobius::py::generic_setter<core_datasource_ufdr_extraction_o> (self, &mobius::core::datasource::ufdr::extraction::set_type, value);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -106,17 +70,7 @@ tp_setter_type (PyObject *self, PyObject *value, void *)
 static PyObject *
 tp_getter_name (PyObject *self, void *)
 {
-    try
-    {
-        return mobius::py::call_method (
-            reinterpret_cast<core_datasource_ufdr_extraction_o *> (self)->obj,
-            &mobius::core::datasource::ufdr::extraction::get_name
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
+    return mobius::py::generic_getter<core_datasource_ufdr_extraction_o> (self, &mobius::core::datasource::ufdr::extraction::get_name);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -128,22 +82,7 @@ tp_getter_name (PyObject *self, void *)
 static int
 tp_setter_name (PyObject *self, PyObject *value, void *)
 {
-    try
-    {
-        auto arg_name = mobius::py::get_arg<std::string> (value);
-
-        mobius::py::call_method (
-            reinterpret_cast<core_datasource_ufdr_extraction_o *> (self)->obj,
-            &mobius::core::datasource::ufdr::extraction::set_name,
-            arg_name
-        );
-
-        return 0;
-    }
-    catch (...)
-    {
-        return -1;
-    }
+    return mobius::py::generic_setter<core_datasource_ufdr_extraction_o> (self, &mobius::core::datasource::ufdr::extraction::set_name, value);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -154,17 +93,7 @@ tp_setter_name (PyObject *self, PyObject *value, void *)
 static PyObject *
 tp_getter_device_name (PyObject *self, void *)
 {
-    try
-    {
-        return mobius::py::call_method (
-            reinterpret_cast<core_datasource_ufdr_extraction_o *> (self)->obj,
-            &mobius::core::datasource::ufdr::extraction::get_device_name
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
+    return mobius::py::generic_getter<core_datasource_ufdr_extraction_o> (self, &mobius::core::datasource::ufdr::extraction::get_device_name);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -176,29 +105,14 @@ tp_getter_device_name (PyObject *self, void *)
 static int
 tp_setter_device_name (PyObject *self, PyObject *value, void *)
 {
-    try
-    {
-        auto arg_device_name = mobius::py::get_arg<std::string> (value);
-
-        mobius::py::call_method (
-            reinterpret_cast<core_datasource_ufdr_extraction_o *> (self)->obj,
-            &mobius::core::datasource::ufdr::extraction::set_device_name,
-            arg_device_name
-        );
-
-        return 0;
-    }
-    catch (...)
-    {
-        return -1;
-    }
+    return mobius::py::generic_setter<core_datasource_ufdr_extraction_o> (self, &mobius::core::datasource::ufdr::extraction::set_device_name, value);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Getters and setters structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"id", (getter) tp_getter_id, (setter) 0, "Extraction ID", nullptr},
+    {"id", tp_getter_id, nullptr, "Extraction ID", nullptr},
     {"type", tp_getter_type, tp_setter_type, "Extraction type", nullptr},
     {"name", tp_getter_name, tp_setter_name, "Extraction name", nullptr},
     {"device_name", tp_getter_device_name, tp_setter_device_name, "Device name", nullptr},

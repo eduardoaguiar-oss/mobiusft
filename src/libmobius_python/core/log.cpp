@@ -55,72 +55,19 @@ _event_as_dataholder (const mobius::core::event &event)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>error</i> method implementation
+// @brief <i>debug</i> method implementation
 // @param self Object
 // @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_error (PyObject *self, PyObject *arg)
+tp_f_debug (PyObject *self, PyObject *arg)
 {
     try
     {
         auto arg_text = mobius::py::get_arg<std::string> (arg);
 
-        return mobius::py::call_method (
-            reinterpret_cast<core_log_o *> (self)->obj,
-            &mobius::core::log::error,
-            mobius::py::get_line_number (),
-            arg_text
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>warning</i> method implementation
-// @param self Object
-// @param arg Argument
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_warning (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_text = mobius::py::get_arg<std::string> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_log_o *> (self)->obj,
-            &mobius::core::log::warning,
-            mobius::py::get_line_number (),
-            arg_text
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>info</i> method implementation
-// @param self Object
-// @param arg Argument
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_info (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_text = mobius::py::get_arg<std::string> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_log_o *> (self)->obj,
-            &mobius::core::log::info,
-            mobius::py::get_line_number (),
-            arg_text
+        return mobius::py::call_method<core_log_o> (
+            self, &mobius::core::log::debug, mobius::py::get_line_number (), arg_text
         );
     }
     catch (...)
@@ -141,11 +88,8 @@ tp_f_development (PyObject *self, PyObject *arg)
     {
         auto arg_text = mobius::py::get_arg<std::string> (arg);
 
-        return mobius::py::call_method (
-            reinterpret_cast<core_log_o *> (self)->obj,
-            &mobius::core::log::development,
-            mobius::py::get_line_number (),
-            arg_text
+        return mobius::py::call_method<core_log_o> (
+            self, &mobius::core::log::development, mobius::py::get_line_number (), arg_text
         );
     }
     catch (...)
@@ -155,57 +99,19 @@ tp_f_development (PyObject *self, PyObject *arg)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>debug</i> method implementation
+// @brief <i>error</i> method implementation
 // @param self Object
 // @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_debug (PyObject *self, PyObject *arg)
+tp_f_error (PyObject *self, PyObject *arg)
 {
     try
     {
         auto arg_text = mobius::py::get_arg<std::string> (arg);
 
-        return mobius::py::call_method (
-            reinterpret_cast<core_log_o *> (self)->obj,
-            &mobius::core::log::debug,
-            mobius::py::get_line_number (),
-            arg_text
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>has_errors</i> method implementation
-// @param self Object
-// @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_has_errors (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (reinterpret_cast<core_log_o *> (self)->obj, &mobius::core::log::has_errors);
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>set_debug</i> method implementation
-// @param self Object
-// @param arg Argument
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_set_debug (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_flag = mobius::py::get_arg<bool> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_log_o *> (self)->obj,
-            &mobius::core::log::set_debug,
-            arg_flag
+        return mobius::py::call_method<core_log_o> (
+            self, &mobius::core::log::error, mobius::py::get_line_number (), arg_text
         );
     }
     catch (...)
@@ -241,17 +147,96 @@ tp_f_get_events (PyObject *self, PyObject *)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>has_errors</i> method implementation
+// @param self Object
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_has_errors (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_log_o> (
+        self, &mobius::core::log::has_errors
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>info</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_info (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_log_o> (
+            self, &mobius::core::log::info, mobius::py::get_line_number (), arg_text
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>set_debug</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_set_debug (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_flag = mobius::py::get_arg<bool> (arg);
+
+        return mobius::py::call_method<core_log_o> (
+            self, &mobius::core::log::set_debug, arg_flag
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>warning</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_warning (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_log_o> (
+            self, &mobius::core::log::warning, mobius::py::get_line_number (), arg_text
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"error", tp_f_error, METH_O, "error(text)\n--\n\nAdd error event"},
-    {"warning", tp_f_warning, METH_O, "warning(text)\n--\n\nAdd warning event"},
-    {"info", tp_f_info, METH_O, "info(text)\n--\n\nAdd info event"},
-    {"development", tp_f_development, METH_O, "development(text)\n--\n\nAdd development event"},
     {"debug", tp_f_debug, METH_O, "debug(text)\n--\n\nAdd debug event"},
-    {"has_errors", tp_f_has_errors, METH_NOARGS, "has_errors()\n--\n\nCheck if an error has occurred"},
-    {"set_debug", tp_f_set_debug, METH_O, "set_debug(flag)\n--\n\nSet debug flag"},
+    {"development", tp_f_development, METH_O, "development(text)\n--\n\nAdd development event"},
+    {"error", tp_f_error, METH_O, "error(text)\n--\n\nAdd error event"},
     {"get_events", tp_f_get_events, METH_NOARGS, "get_events()\n--\n\nGet events"},
+    {"has_errors", tp_f_has_errors, METH_NOARGS, "has_errors()\n--\n\nCheck if an error occurred"},
+    {"info", tp_f_info, METH_O, "info(text)\n--\n\nAdd info event"},
+    {"set_debug", tp_f_set_debug, METH_O, "set_debug(flag)\n--\n\nSet debug flag"},
+    {"warning", tp_f_warning, METH_O, "warning(text)\n--\n\nAdd warning event"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 

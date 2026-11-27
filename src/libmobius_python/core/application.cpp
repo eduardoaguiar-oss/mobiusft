@@ -29,59 +29,55 @@ namespace mobius::py
 {
 namespace
 {
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>name</i> Attribute getter
-// @param self Object
-// @return <i>name</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_name (PyObject *self, void *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_application_o *> (self)->obj,
-        &mobius::core::application::get_name
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>version</i> Attribute getter
-// @param self Object
-// @return <i>version</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_version (PyObject *self, void *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_application_o *> (self)->obj,
-        &mobius::core::application::get_version
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>title</i> Attribute getter
-// @param self Object
-// @return <i>title</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_title (PyObject *self, void *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_application_o *> (self)->obj,
-        &mobius::core::application::get_title
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>copyright</i> Attribute getter
 // @param self Object
 // @return <i>copyright</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
 tp_getter_copyright (PyObject *self, void *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<core_application_o *> (self)->obj,
-        &mobius::core::application::get_copyright
+    return mobius::py::generic_getter<core_application_o> (
+        self, &mobius::core::application::get_copyright
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>name</i> Attribute getter
+// @param self Object
+// @return <i>name</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_getter_name (PyObject *self, void *)
+{
+    return mobius::py::generic_getter<core_application_o> (
+        self, &mobius::core::application::get_name
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>title</i> Attribute getter
+// @param self Object
+// @return <i>title</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_getter_title (PyObject *self, void *)
+{
+    return mobius::py::generic_getter<core_application_o> (
+        self, &mobius::core::application::get_title
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>version</i> Attribute getter
+// @param self Object
+// @return <i>version</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_getter_version (PyObject *self, void *)
+{
+    return mobius::py::generic_getter<core_application_o> (
+        self, &mobius::core::application::get_version
     );
 }
 
@@ -89,12 +85,128 @@ tp_getter_copyright (PyObject *self, void *)
 // @brief Getters and setters structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"name", tp_getter_name, nullptr, "application name", nullptr},
-    {"version", tp_getter_version, nullptr, "application version", nullptr},
-    {"title", tp_getter_title, nullptr, "application title", nullptr},
     {"copyright", tp_getter_copyright, nullptr, "application copyright notice", nullptr},
+    {"name", tp_getter_name, nullptr, "application name", nullptr},
+    {"title", tp_getter_title, nullptr, "application title", nullptr},
+    {"version", tp_getter_version, nullptr, "application version", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr}, // sentinel
 };
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_cache_path</i> method implementation
+// @param self Object
+// @param arg Argument
+// @return Path relative to application cache path
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_cache_path (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_rpath = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_application_o> (
+            self, &mobius::core::application::get_cache_path, arg_rpath
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_config_path</i> method implementation
+// @param self Object
+// @param arg Argument
+// @return Path relative to application config path
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_config_path (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_rpath = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_application_o> (
+            self, &mobius::core::application::get_config_path, arg_rpath
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_data_path</i> method implementation
+// @param self Object
+// @param arg Argument
+// @return Path relative to application data path
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_data_path (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_rpath = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_application_o> (
+            self, &mobius::core::application::get_data_path, arg_rpath
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_extension_resource_path</i> method implementation
+// @param self Object
+// @param args Argument list
+// @return Path relative to extension resource path
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_extension_resource_path (PyObject *self, PyObject *args)
+{
+    try
+    {
+        auto arg_extension_id = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_rpath = mobius::py::get_arg<std::string> (args, 1);
+
+        return mobius::py::call_method<core_application_o> (
+            self, &mobius::core::application::get_extension_resource_path, arg_extension_id, arg_rpath
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_icon_path</i> method implementation
+// @param self Object
+// @param arg Argument
+// @return Path to icon file
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_icon_path (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_icon_id = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_application_o> (
+            self, &mobius::core::application::get_icon_path, arg_icon_id
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>get_id</i> method implementation
@@ -104,160 +216,32 @@ static PyGetSetDef tp_getset[] = {
 static PyObject *
 tp_f_get_id (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<core_application_o *> (self)->obj,
-        &mobius::core::application::get_id
+    return mobius::py::call_method<core_application_o> (
+        self, &mobius::core::application::get_id
     );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_cache_path</i> method implementation
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>start</i> method implementation
 // @param self Object
-// @param arg Argument
-// @return Path relative to application cache path
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_cache_path (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_rpath = mobius::py::get_arg<std::string> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_application_o *> (self)->obj,
-            &mobius::core::application::get_cache_path,
-            arg_rpath
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_config_path</i> method implementation
-// @param self Object
-// @param arg Argument
-// @return Path relative to application config path
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_config_path (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_rpath = mobius::py::get_arg<std::string> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_application_o *> (self)->obj,
-            &mobius::core::application::get_config_path,
-            arg_rpath
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_data_path</i> method implementation
-// @param self Object
-// @param arg Argument
-// @return Path relative to application data path
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_data_path (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_rpath = mobius::py::get_arg<std::string> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_application_o *> (self)->obj,
-            &mobius::core::application::get_data_path,
-            arg_rpath
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_extension_resource_path</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return Path relative to extension resource path
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_extension_resource_path (PyObject *self, PyObject *args)
-{
-    try
-    {
-        auto arg_extension_id = mobius::py::get_arg<std::string> (args, 0);
-        auto arg_rpath = mobius::py::get_arg<std::string> (args, 1);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_application_o *> (self)->obj,
-            &mobius::core::application::get_extension_resource_path,
-            arg_extension_id,
-            arg_rpath
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_icon_path</i> method implementation
-// @param self Object
-// @param arg Argument
-// @return Path to icon file
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_icon_path (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_icon_id = mobius::py::get_arg<std::string> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_application_o *> (self)->obj,
-            &mobius::core::application::get_icon_path,
-            arg_icon_id
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief application: start
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
 tp_f_start (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<core_application_o *> (self)->obj,
-        &mobius::core::application::start
+    return mobius::py::call_method<core_application_o> (
+        self, &mobius::core::application::start
     );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief application: stop
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>stop</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
 tp_f_stop (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<core_application_o *> (self)->obj,
-        &mobius::core::application::stop
+    return mobius::py::call_method<core_application_o> (
+        self, &mobius::core::application::stop
     );
 }
 

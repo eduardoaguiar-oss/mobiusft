@@ -33,19 +33,20 @@ namespace mobius::py
 namespace
 {
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>is_alert</i> method implementation
+// @brief <i>get_hash</i> method implementation
 // @param self Object
-// @param args Argument list
-// @return True/False
+// @param arg Argument
+// @return Hash value
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_is_alert (PyObject *self, PyObject *)
+tp_f_get_hash (PyObject *self, PyObject *arg)
 {
     try
     {
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::is_alert
+        auto arg_hash_type = mobius::py::get_arg<std::uint16_t> (arg);
+
+        return mobius::py::call_method<core_kff_file_o> (
+            self, &mobius::core::kff::file::get_hash, arg_hash_type
         );
     }
     catch (...)
@@ -57,119 +58,72 @@ tp_f_is_alert (PyObject *self, PyObject *)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>get_id</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return File ID
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
 tp_f_get_id (PyObject *self, PyObject *)
 {
-    try
-    {
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::get_id
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
+    return mobius::py::call_method<core_kff_file_o> (
+        self, &mobius::core::kff::file::get_id
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_type</i> method implementation
+// @brief <i>get_password</i> method implementation
 // @param self Object
-// @param args Argument list
-// @return File type
+// @return Password
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_type (PyObject *self, PyObject *)
+tp_f_get_password (PyObject *self, PyObject *)
 {
-    try
-    {
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::get_type
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>has_size</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return True/False
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_has_size (PyObject *self, PyObject *)
-{
-    try
-    {
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::has_size
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
+    return mobius::py::call_method<core_kff_file_o> (
+        self, &mobius::core::kff::file::get_password
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>get_size</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return File size
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
 tp_f_get_size (PyObject *self, PyObject *)
 {
-    try
-    {
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::get_size
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
+    return mobius::py::call_method<core_kff_file_o> (
+        self, &mobius::core::kff::file::get_size
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>set_size</i> method implementation
+// @brief <i>get_thumbnail</i> method implementation
 // @param self Object
-// @param args Argument list
+// @return Thumbnail data
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_set_size (PyObject *self, PyObject *arg)
+tp_f_get_thumbnail (PyObject *self, PyObject *)
 {
-    try
-    {
-        auto arg_size = mobius::py::get_arg<std::uint64_t> (arg);
+    return mobius::py::call_method<core_kff_file_o> (
+        self, &mobius::core::kff::file::get_thumbnail
+    );
+}
 
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::set_size,
-            arg_size
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_type</i> method implementation
+// @param self Object
+// @return File type
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_type (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_kff_file_o> (
+        self, &mobius::core::kff::file::get_type
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>has_hash</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // @return True/False
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
@@ -179,10 +133,8 @@ tp_f_has_hash (PyObject *self, PyObject *arg)
     {
         auto arg_hash_type = mobius::py::get_arg<std::uint16_t> (arg);
 
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::has_hash,
-            arg_hash_type
+        return mobius::py::call_method<core_kff_file_o> (
+            self, &mobius::core::kff::file::has_hash, arg_hash_type
         );
     }
     catch (...)
@@ -192,28 +144,89 @@ tp_f_has_hash (PyObject *self, PyObject *arg)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_hash</i> method implementation
+// @brief <i>has_password</i> method implementation
 // @param self Object
-// @param args Argument list
-// @return Hash value
+// @return True/False
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_hash (PyObject *self, PyObject *arg)
+tp_f_has_password (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_kff_file_o> (
+        self, &mobius::core::kff::file::has_password
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>has_size</i> method implementation
+// @param self Object
+// @return True/False
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_has_size (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_kff_file_o> (
+        self, &mobius::core::kff::file::has_size
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>has_thumbnail</i> method implementation
+// @param self Object
+// @return True/False
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_has_thumbnail (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_kff_file_o> (
+        self, &mobius::core::kff::file::has_thumbnail
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>is_alert</i> method implementation
+// @param self Object
+// @return True/False
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_is_alert (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_kff_file_o> (
+        self, &mobius::core::kff::file::is_alert
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>remove_hash</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_remove_hash (PyObject *self, PyObject *arg)
 {
     try
     {
         auto arg_hash_type = mobius::py::get_arg<std::uint16_t> (arg);
 
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::get_hash,
-            arg_hash_type
+        return mobius::py::call_method<core_kff_file_o> (
+            self, &mobius::core::kff::file::remove_hash, arg_hash_type
         );
     }
     catch (...)
     {
         return nullptr;
     }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>remove_password</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_remove_password (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_kff_file_o> (
+        self, &mobius::core::kff::file::remove_password
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -229,8 +242,8 @@ tp_f_set_hash (PyObject *self, PyObject *args)
         auto arg_hash_type = mobius::py::get_arg<std::uint16_t> (args, 0);
         auto arg_value = mobius::py::get_arg<std::string> (args, 1);
 
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
+        return mobius::py::call_method<core_kff_file_o> (
+            self,
             static_cast<void (mobius::core::kff::file::*) (std::uint16_t, const std::string &)> (
                 &mobius::core::kff::file::set_hash
             ),
@@ -245,89 +258,19 @@ tp_f_set_hash (PyObject *self, PyObject *args)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>remove_hash</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_remove_hash (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_hash_type = mobius::py::get_arg<std::uint16_t> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::remove_hash,
-            arg_hash_type
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>has_password</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return True if the file has the attribute, false otherwise
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_has_password (PyObject *self, PyObject *)
-{
-    try
-    {
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::has_password
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_password</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return Attribute value
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_password (PyObject *self, PyObject *)
-{
-    try
-    {
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::get_password
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>set_password</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
 tp_f_set_password (PyObject *self, PyObject *arg)
 {
     try
     {
-        auto arg_value = mobius::py::get_arg<std::string> (arg);
+        auto arg_password = mobius::py::get_arg<std::string> (arg);
 
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::set_password,
-            arg_value
+        return mobius::py::call_method<core_kff_file_o> (
+            self, &mobius::core::kff::file::set_password, arg_password
         );
     }
     catch (...)
@@ -337,61 +280,19 @@ tp_f_set_password (PyObject *self, PyObject *arg)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>remove_password</i> method implementation
+// @brief <i>set_size</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_remove_password (PyObject *self, PyObject *)
+tp_f_set_size (PyObject *self, PyObject *arg)
 {
     try
     {
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::remove_password
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
+        auto arg_size = mobius::py::get_arg<std::uint64_t> (arg);
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>has_thumbnail</i> method implementation
-// @param self Object
-// @return True if the file has a thumbnail, false otherwise
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_has_thumbnail (PyObject *self, PyObject *)
-{
-    try
-    {
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::has_thumbnail
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_thumbnail</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return Thumbnail data
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_thumbnail (PyObject *self, PyObject *)
-{
-    try
-    {
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::get_thumbnail
+        return mobius::py::call_method<core_kff_file_o> (
+            self, &mobius::core::kff::file::set_size, arg_size
         );
     }
     catch (...)
@@ -403,7 +304,7 @@ tp_f_get_thumbnail (PyObject *self, PyObject *)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>set_thumbnail</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
 tp_f_set_thumbnail (PyObject *self, PyObject *arg)
@@ -412,10 +313,8 @@ tp_f_set_thumbnail (PyObject *self, PyObject *arg)
     {
         auto arg_thumbnail = mobius::py::get_arg<mobius::core::bytearray> (arg);
 
-        return mobius::py::call_method (
-            reinterpret_cast<core_kff_file_o *> (self)->obj,
-            &mobius::core::kff::file::set_thumbnail,
-            arg_thumbnail
+        return mobius::py::call_method<core_kff_file_o> (
+            self, &mobius::core::kff::file::set_thumbnail, arg_thumbnail
         );
     }
     catch (...)
@@ -428,22 +327,22 @@ tp_f_set_thumbnail (PyObject *self, PyObject *arg)
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"is_alert", tp_f_is_alert, METH_NOARGS, "is_alert()\n--\n\nCheck if the file is an alert"},
-    {"get_id", tp_f_get_id, METH_NOARGS, "get_id()\n--\n\nGet file ID"},
-    {"get_type", tp_f_get_type, METH_NOARGS, "get_type()\n--\n\nGet file type"},
-    {"has_size", tp_f_has_size, METH_NOARGS, "has_size()\n--\n\nCheck if file has size"},
-    {"get_size", tp_f_get_size, METH_NOARGS, "get_size()\n--\n\nGet file size"},
-    {"set_size", tp_f_set_size, METH_O, "set_size(size)\n--\n\nSet file size"},
-    {"has_hash", tp_f_has_hash, METH_O, "has_hash(hash_type)\n--\n\nCheck if file has a hash"},
     {"get_hash", tp_f_get_hash, METH_O, "get_hash(hash_type)\n--\n\nGet file hash"},
-    {"set_hash", tp_f_set_hash, METH_VARARGS, "set_hash(hash_type,value)\n--\n\nSet file hash"},
-    {"remove_hash", tp_f_remove_hash, METH_O, "remove_hash(hash_type)\n--\n\nRemove file hash"},
-    {"has_password", tp_f_has_password, METH_NOARGS, "has_password()\n--\n\nCheck if file has a password"},
+    {"get_id", tp_f_get_id, METH_NOARGS, "get_id()\n--\n\nGet file ID"},
     {"get_password", tp_f_get_password, METH_NOARGS, "get_password()\n--\n\nGet file password"},
-    {"set_password", tp_f_set_password, METH_O, "set_password(password)\n--\n\nSet file password"},
-    {"remove_password", tp_f_remove_password, METH_NOARGS, "remove_password()\n--\n\nRemove file password"},
-    {"has_thumbnail", tp_f_has_thumbnail, METH_NOARGS, "has_thumbnail()\n--\n\nCheck if file has a thumbnail"},
+    {"get_size", tp_f_get_size, METH_NOARGS, "get_size()\n--\n\nGet file size"},
     {"get_thumbnail", tp_f_get_thumbnail, METH_NOARGS, "get_thumbnail()\n--\n\nGet thumbnail"},
+    {"get_type", tp_f_get_type, METH_NOARGS, "get_type()\n--\n\nGet file type"},
+    {"has_hash", tp_f_has_hash, METH_O, "has_hash(hash_type)\n--\n\nCheck if file has a hash"},
+    {"has_password", tp_f_has_password, METH_NOARGS, "has_password()\n--\n\nCheck if file has a password"},
+    {"has_size", tp_f_has_size, METH_NOARGS, "has_size()\n--\n\nCheck if file has size"},
+    {"has_thumbnail", tp_f_has_thumbnail, METH_NOARGS, "has_thumbnail()\n--\n\nCheck if file has a thumbnail"},
+    {"is_alert", tp_f_is_alert, METH_NOARGS, "is_alert()\n--\n\nCheck if the file is an alert"},
+    {"remove_hash", tp_f_remove_hash, METH_O, "remove_hash(hash_type)\n--\n\nRemove file hash"},
+    {"remove_password", tp_f_remove_password, METH_NOARGS, "remove_password()\n--\n\nRemove file password"},
+    {"set_hash", tp_f_set_hash, METH_VARARGS, "set_hash(hash_type,value)\n--\n\nSet file hash"},
+    {"set_password", tp_f_set_password, METH_O, "set_password(password)\n--\n\nSet file password"},
+    {"set_size", tp_f_set_size, METH_O, "set_size(size)\n--\n\nSet file size"},
     {"set_thumbnail", tp_f_set_thumbnail, METH_O, "set_thumbnail(thumbnail)\n--\n\nSet thumbnail"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };

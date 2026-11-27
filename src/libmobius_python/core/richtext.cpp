@@ -32,24 +32,280 @@ namespace mobius::py
 namespace
 {
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>add_emoji</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_add_emoji (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_richtext_o> (
+            self, &mobius::core::richtext::add_emoji, arg_id
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>add_flag</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_add_flag (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_id = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_richtext_o> (
+            self, &mobius::core::richtext::add_flag, arg_id
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>add_newline</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_add_newline (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::add_newline
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>add_system_text</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_add_system_text (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_richtext_o> (
+            self, &mobius::core::richtext::add_system_text, arg_text
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>add_text</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_add_text (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_richtext_o> (
+            self, &mobius::core::richtext::add_text, arg_text
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>begin_bold</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_begin_bold (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::begin_bold
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>begin_italic</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_begin_italic (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::begin_italic
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>begin_link</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_begin_link (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_url = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_richtext_o> (
+            self, &mobius::core::richtext::begin_link, arg_url
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>begin_message_bubble</i> method implementation
+// @param self Object
+// @param args Argument list
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_begin_message_bubble (PyObject *self, PyObject *args)
+{
+    try
+    {
+        auto arg_timestamp = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_author = mobius::py::get_arg<std::string> (args, 1);
+
+        return mobius::py::call_method<core_richtext_o> (
+            self, &mobius::core::richtext::begin_message_bubble, arg_timestamp, arg_author
+        );
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>begin_strikethrough</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_begin_strikethrough (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::begin_strikethrough
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>begin_underline</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_begin_underline (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::begin_underline
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>clear</i> method implementation
 // @param self Object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
 tp_f_clear (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::clear);
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::clear
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>size</i> method implementation
+// @brief <i>end_bold</i> method implementation
 // @param self Object
-// @return None
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_size (PyObject *self, PyObject *)
+tp_f_end_bold (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::size);
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::end_bold
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>end_italic</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_end_italic (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::end_italic
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>end_link</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_end_link (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::end_link
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>end_message_bubble</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_end_message_bubble (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::end_message_bubble
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>end_strikethrough</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_end_strikethrough (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::end_strikethrough
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>end_underline</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_end_underline (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::end_underline
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -78,286 +334,16 @@ tp_f_get_segments (PyObject *self, PyObject *)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>begin_bold</i> method implementation
+// @brief <i>size</i> method implementation
 // @param self Object
+// @return None
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_begin_bold (PyObject *self, PyObject *)
+tp_f_size (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<core_richtext_o *> (self)->obj,
-        &mobius::core::richtext::begin_bold
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::size
     );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>begin_italic</i> method implementation
-// @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_begin_italic (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_richtext_o *> (self)->obj,
-        &mobius::core::richtext::begin_italic
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>begin_link</i> method implementation
-// @param self Object
-// @param arg Argument
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_begin_link (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_url = mobius::py::get_arg<std::string> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_richtext_o *> (self)->obj,
-            &mobius::core::richtext::begin_link,
-            arg_url
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>begin_message_bubble</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_begin_message_bubble (PyObject *self, PyObject *args)
-{
-    try
-    {
-        auto arg_timestamp = mobius::py::get_arg<std::string> (args, 0);
-        auto arg_author = mobius::py::get_arg<std::string> (args, 1);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_richtext_o *> (self)->obj,
-            &mobius::core::richtext::begin_message_bubble,
-            arg_timestamp,
-            arg_author
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>begin_strikethrough</i> method implementation
-// @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_begin_strikethrough (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_richtext_o *> (self)->obj,
-        &mobius::core::richtext::begin_strikethrough
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>begin_underline</i> method implementation
-// @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_begin_underline (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_richtext_o *> (self)->obj,
-        &mobius::core::richtext::begin_underline
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>end_bold</i> method implementation
-// @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_end_bold (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::end_bold);
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>end_italic</i> method implementation
-// @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_end_italic (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_richtext_o *> (self)->obj,
-        &mobius::core::richtext::end_italic
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>end_link</i> method implementation
-// @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_end_link (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::end_link);
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>end_message_bubble</i> method implementation
-// @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_end_message_bubble (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_richtext_o *> (self)->obj,
-        &mobius::core::richtext::end_message_bubble
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>end_strikethrough</i> method implementation
-// @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_end_strikethrough (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_richtext_o *> (self)->obj,
-        &mobius::core::richtext::end_strikethrough
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>end_underline</i> method implementation
-// @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_end_underline (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_richtext_o *> (self)->obj,
-        &mobius::core::richtext::end_underline
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>add_text</i> method implementation
-// @param self Object
-// @param arg Argument
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_add_text (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_text = mobius::py::get_arg<std::string> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_richtext_o *> (self)->obj,
-            &mobius::core::richtext::add_text,
-            arg_text
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>add_system_text</i> method implementation
-// @param self Object
-// @param arg Argument
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_add_system_text (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_text = mobius::py::get_arg<std::string> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_richtext_o *> (self)->obj,
-            &mobius::core::richtext::add_system_text,
-            arg_text
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>add_newline</i> method implementation
-// @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_add_newline (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_richtext_o *> (self)->obj,
-        &mobius::core::richtext::add_newline
-    );
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>add_emoji</i> method implementation
-// @param self Object
-// @param arg Argument
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_add_emoji (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_id = mobius::py::get_arg<std::string> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_richtext_o *> (self)->obj,
-            &mobius::core::richtext::add_emoji,
-            arg_id
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>add_flag</i> method implementation
-// @param self Object
-// @param arg Argument
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_add_flag (PyObject *self, PyObject *arg)
-{
-    try
-    {
-        auto arg_id = mobius::py::get_arg<std::string> (arg);
-
-        return mobius::py::call_method (
-            reinterpret_cast<core_richtext_o *> (self)->obj,
-            &mobius::core::richtext::add_flag,
-            arg_id
-        );
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -368,20 +354,8 @@ tp_f_add_flag (PyObject *self, PyObject *arg)
 static PyObject *
 tp_f_to_html (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::to_html);
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>to_markdown</i> method implementation
-// @param self Object
-// @return MarkDown markup text
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_to_markdown (PyObject *self, PyObject *)
-{
-    return mobius::py::call_method (
-        reinterpret_cast<core_richtext_o *> (self)->obj,
-        &mobius::core::richtext::to_markdown
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::to_html
     );
 }
 
@@ -393,7 +367,22 @@ tp_f_to_markdown (PyObject *self, PyObject *)
 static PyObject *
 tp_f_to_latex (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::to_latex);
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::to_latex
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>to_markdown</i> method implementation
+// @param self Object
+// @return MarkDown markup text
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_to_markdown (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::to_markdown
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -404,7 +393,9 @@ tp_f_to_latex (PyObject *self, PyObject *)
 static PyObject *
 tp_f_to_pango (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::to_pango);
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::to_pango
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -416,7 +407,9 @@ tp_f_to_pango (PyObject *self, PyObject *)
 static PyObject *
 tp_f_to_pod (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (reinterpret_cast<core_richtext_o *> (self)->obj, &mobius::core::richtext::to_pod);
+    return mobius::py::call_method<core_richtext_o> (
+        self, &mobius::core::richtext::to_pod
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -559,17 +552,6 @@ PyObject *
 to_pyobject (const mobius::core::richtext &obj)
 {
     return mobius::py::to_pyobject_nullable<core_richtext_o> (obj, get_core_richtext_type ());
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>richtext</i> C++ object from Python object
-// @param value Python value
-// @return Richtext object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::core::richtext
-pymobius_core_richtext_from_pyobject (PyObject *value)
-{
-    return mobius::py::from_pyobject<core_richtext_o> (value, get_core_richtext_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

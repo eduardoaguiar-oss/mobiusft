@@ -35,8 +35,8 @@ namespace
 static PyObject *
 tp_f_get_text (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<framework_model_event_o *> (self)->obj,
+    return mobius::py::call_method<framework_model_event_o> (
+        self,
         &mobius::framework::model::event::get_text
     );
 }
@@ -49,8 +49,8 @@ tp_f_get_text (PyObject *self, PyObject *)
 static PyObject *
 tp_f_get_timestamp (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (
-        reinterpret_cast<framework_model_event_o *> (self)->obj,
+    return mobius::py::call_method<framework_model_event_o> (
+        self,
         &mobius::framework::model::event::get_timestamp
     );
 }

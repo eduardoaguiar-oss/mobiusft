@@ -23,9 +23,9 @@
 #include "turing.hpp"
 #include "core/database/transaction.hpp"
 #include "module.hpp"
+#include <pycall.hpp>
 #include <pylist.hpp>
 #include <pymobius.hpp>
-#include <pycall.hpp>
 
 namespace
 {
@@ -42,12 +42,9 @@ PyTuple_from_hash (const std::tuple<std::string, std::string, std::string> &row)
 
     if (ret)
     {
-        PyTuple_SetItem (
-            ret, 0, mobius::py::to_pyobject (std::get<0> (row)));
-        PyTuple_SetItem (
-            ret, 1, mobius::py::to_pyobject (std::get<1> (row)));
-        PyTuple_SetItem (
-            ret, 2, mobius::py::to_pyobject (std::get<2> (row)));
+        PyTuple_SetItem (ret, 0, mobius::py::to_pyobject (std::get<0> (row)));
+        PyTuple_SetItem (ret, 1, mobius::py::to_pyobject (std::get<1> (row)));
+        PyTuple_SetItem (ret, 2, mobius::py::to_pyobject (std::get<2> (row)));
     }
 
     return ret;
@@ -84,8 +81,7 @@ tp_f_has_hash (core_turing_turing_o *self, PyObject *args)
 
     try
     {
-        ret = mobius::py::to_pyobject (
-            self->obj->has_hash (arg_type, arg_value));
+        ret = mobius::py::to_pyobject (self->obj->has_hash (arg_type, arg_value));
     }
     catch (const std::exception &e)
     {
@@ -178,16 +174,13 @@ tp_f_get_hash_password (core_turing_turing_o *self, PyObject *args)
 
         if (ret)
         {
-            PyTuple_SetItem (
-                ret, 0,
-                mobius::py::to_pyobject (static_cast<int> (p.first)));
+            PyTuple_SetItem (ret, 0, mobius::py::to_pyobject (static_cast<int> (p.first)));
 
             if (p.first == mobius::core::turing::turing::pwd_status::not_found)
                 PyTuple_SetItem (ret, 1, mobius::py::pynone ());
 
             else
-                PyTuple_SetItem (
-                    ret, 1, mobius::py::to_pyobject (p.second));
+                PyTuple_SetItem (ret, 1, mobius::py::to_pyobject (p.second));
         }
     }
     catch (const std::exception &e)
@@ -197,16 +190,6 @@ tp_f_get_hash_password (core_turing_turing_o *self, PyObject *args)
 
     // return value
     return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>remove_hashes</i> method implementation
-// @param self object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_remove_hashes (core_turing_turing_o *self, PyObject *)
-{
-    return mobius::py::call_method (self->obj, &mobius::core::turing::turing::remove_hashes);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -222,8 +205,7 @@ tp_f_get_hashes (core_turing_turing_o *self, PyObject *)
 
     try
     {
-        ret = mobius::py::pylist_from_cpp_container (self->obj->get_hashes (),
-                                                     PyTuple_from_hash);
+        ret = mobius::py::pylist_from_cpp_container (self->obj->get_hashes (), PyTuple_from_hash);
     }
     catch (const std::exception &e)
     {
@@ -236,31 +218,34 @@ tp_f_get_hashes (core_turing_turing_o *self, PyObject *)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>new_transaction</i> method implementation
 // @param self object
-// @param args argument list
 // @return new transaction object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_new_transaction (core_turing_turing_o *self, PyObject *)
+tp_f_new_transaction (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method (self->obj, &mobius::core::turing::turing::new_transaction);
+    return mobius::py::call_method<core_turing_turing_o> (self, &mobius::core::turing::turing::new_transaction);
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>remove_hashes</i> method implementation
+// @param self object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_remove_hashes (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_turing_turing_o> (self, &mobius::core::turing::turing::remove_hashes);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"has_hash", (PyCFunction) tp_f_has_hash, METH_VARARGS,
-     "Check if hash is set"},
-    {"set_hash", (PyCFunction) tp_f_set_hash, METH_VARARGS,
-     "Set hash type, value and password"},
-    {"get_hash_password", (PyCFunction) tp_f_get_hash_password,
-     METH_VARARGS, "Get password for a given hash"},
-    {"remove_hashes", (PyCFunction) tp_f_remove_hashes, METH_VARARGS,
-     "Remove all hashes from database"},
-    {"get_hashes", (PyCFunction) tp_f_get_hashes, METH_VARARGS,
-     "get all hashes from database"},
-    {"new_transaction", (PyCFunction) tp_f_new_transaction,
-     METH_VARARGS, "create new transaction"},
+    {"has_hash", (PyCFunction) tp_f_has_hash, METH_VARARGS, "Check if hash is set"},
+    {"set_hash", (PyCFunction) tp_f_set_hash, METH_VARARGS, "Set hash type, value and password"},
+    {"get_hashes", (PyCFunction) tp_f_get_hashes, METH_VARARGS, "get all hashes from database"},
+    {"get_hash_password", (PyCFunction) tp_f_get_hash_password, METH_VARARGS, "Get password for a given hash"},
+    {"new_transaction", tp_f_new_transaction, METH_NOARGS, "create new transaction"},
+    {"remove_hashes", tp_f_remove_hashes, METH_NOARGS, "Remove all hashes from database"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 
@@ -274,8 +259,7 @@ static PyMethodDef tp_methods[] = {
 static PyObject *
 tp_new (PyTypeObject *type, PyObject *, PyObject *)
 {
-    core_turing_turing_o *self =
-        (core_turing_turing_o *) type->tp_alloc (type, 0);
+    core_turing_turing_o *self = (core_turing_turing_o *) type->tp_alloc (type, 0);
 
     if (self)
     {
@@ -340,9 +324,7 @@ new_core_turing_turing_type ()
         return mobius::py::pytypeobject (core_turing_turing_type);
 
     // Allocate type from spec
-    core_turing_turing_type = reinterpret_cast<PyTypeObject *> (
-        PyType_FromSpec (&core_turing_turing_spec)
-    );
+    core_turing_turing_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_turing_turing_spec));
 
     // Create type
     mobius::py::pytypeobject type (core_turing_turing_type);
@@ -360,9 +342,7 @@ bool
 pymobius_core_turing_turing_check (PyObject *value)
 {
     if (!core_turing_turing_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.turing.turing type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.turing.turing type is not initialized"));
 
     return mobius::py::isinstance (value, core_turing_turing_type);
 }
@@ -376,13 +356,9 @@ PyObject *
 pymobius_core_turing_turing_to_pyobject (const mobius::core::turing::turing &obj)
 {
     if (!core_turing_turing_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.turing.turing type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.turing.turing type is not initialized"));
 
-    return mobius::py::to_pyobject<core_turing_turing_o> (
-        obj, core_turing_turing_type
-    );
+    return mobius::py::to_pyobject<core_turing_turing_o> (obj, core_turing_turing_type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -394,11 +370,7 @@ mobius::core::turing::turing
 pymobius_core_turing_turing_from_pyobject (PyObject *value)
 {
     if (!core_turing_turing_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.turing.turing type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.turing.turing type is not initialized"));
 
-    return mobius::py::from_pyobject<core_turing_turing_o> (
-        value, core_turing_turing_type
-    );
+    return mobius::py::from_pyobject<core_turing_turing_o> (value, core_turing_turing_type);
 }
