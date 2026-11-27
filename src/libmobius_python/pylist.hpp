@@ -23,6 +23,8 @@
 #include <mobius/core/exception.inc>
 #include <pymobius.hpp>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 namespace mobius::py
 {
@@ -54,6 +56,40 @@ to_pyobject (const std::vector<T> &v)
 
     return ret;
 }
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Create std::vector<U> from PyList
+// @param value Python list
+// @return std::vector<U>
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+template <typename U>
+struct pyobject_converter<std::vector<U>>
+{
+    static std::vector<U>
+    from (PyObject *value)
+    {
+        if (!PyList_Check (value))
+            throw std::invalid_argument (
+                MOBIUS_EXCEPTION_MSG ("invalid argument type: " + get_type_name (value)));
+
+        const Py_ssize_t size = PyList_Size (value);
+        std::vector<U> ret;
+        ret.reserve (static_cast<std::size_t> (size));
+
+        for (Py_ssize_t i = 0; i < size; ++i)
+        {
+            PyObject *item = PyList_GetItem (value, i);   // borrowed reference
+
+            if (!item)
+                throw std::runtime_error (
+                    MOBIUS_EXCEPTION_MSG ("failed to get list item"));
+
+            ret.push_back (from_pyobject<U> (item));
+        }
+
+        return ret;
+    }
+};
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Create new Python list from C++ container
@@ -221,20 +257,6 @@ pylist_from_cpp_pair_transform (const C &container, F1 pyf1, F2 pyf2, T transfor
     }
 
     return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Get argument and convert to C++ vector, using a function
-// @param args List of arguments
-// @param idx Argument number, starting in 0
-// @param f Conversion function
-// @return C++ vector
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-template <typename F>
-decltype (auto)
-get_arg_as_cpp_vector (PyObject *args, std::uint32_t idx, F f)
-{
-    return pylist_to_cpp_container (get_arg (args, idx), f);
 }
 
 } // namespace mobius::py

@@ -23,6 +23,10 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Add new template function to_pyobject<const std::vector<T>&)
 	* libmobius_python: Remove framework.model.case.get_password_hashes function
 	* libmobius_python: Add new template function to_pyobject for C++ associative container
+	* libmobius_python: Add new template function from_pyobject for C++ vectors
+	* libmobius_python: Remove get_arg_as_cpp_vector function
+	* libmobius_python: Remove get_arg_as_cpp_map function
+	* libmobius_python: Remove pydict_to_cpp_container function
 	* pymobius: Remove calls to case.new_connection in ant.evidence class
 
 Mobius Forensic Toolkit 2.31

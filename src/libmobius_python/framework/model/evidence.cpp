@@ -430,37 +430,20 @@ tp_f_set_attribute (PyObject *self, PyObject *args)
 static PyObject *
 tp_f_set_attributes (PyObject *self, PyObject *args)
 {
-    // Parse input args
-    std::map<std::string, mobius::core::pod::data> arg_attributes;
-
     try
     {
-        arg_attributes = mobius::py::get_arg_as_cpp_map (
-            args,
-            0,
-            mobius::py::from_pyobject<std::string>,
-            mobius::py::from_pyobject<mobius::core::pod::data>
+        auto arg_attributes = mobius::py::get_arg<std::map<std::string, mobius::core::pod::data>> (args, 0);
+
+        return mobius::py::call_method (
+            reinterpret_cast<framework_model_evidence_o *> (self)->obj,
+            &mobius::framework::model::evidence::set_attributes,
+            arg_attributes
         );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        reinterpret_cast<framework_model_evidence_o *> (self)->obj->set_attributes (arg_attributes);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

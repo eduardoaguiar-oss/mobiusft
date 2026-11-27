@@ -20,7 +20,6 @@
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #define PY_SSIZE_T_CLEAN // PEP 353
 
-#include <Python.h>
 #include <pymobius.hpp>
 #include <mobius/core/exception.inc>
 #include <concepts>
@@ -98,6 +97,38 @@ to_pyobject (const C &container)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Create any associative container from PyDict
+// @param value Python dict
+// @return associative container (map, unordered_map, multimap, ...)
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+template <typename C>
+    requires mobius::py::associative_container<C>
+struct pyobject_converter<C>
+{
+    static C
+    from (PyObject *value)
+    {
+        if (!PyDict_Check (value))
+            throw std::invalid_argument (MOBIUS_EXCEPTION_MSG ("invalid argument type: " + get_type_name (value)));
+
+        using key_type = typename C::key_type;
+        using mapped_type = typename C::mapped_type;
+
+        C ret;
+        PyObject *key = nullptr;
+        PyObject *val = nullptr;
+        Py_ssize_t pos = 0;
+
+        while (PyDict_Next (value, &pos, &key, &val))
+        {
+            ret.emplace (from_pyobject<key_type> (key), from_pyobject<mapped_type> (val));
+        }
+
+        return ret;
+    }
+};
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Create new Python dict from C++ container
 // @param container C++ container
 // @return Python dict
@@ -149,46 +180,6 @@ pydict_from_cpp_container (const C &container, FV pyfv)
     }
 
     return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create new C++ map from Python dict
-// @param py_dict Python dict
-// @param cppfunc Function to Python objects to C++ items
-// @return Vector
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-template <typename F1, typename F2>
-auto
-pydict_to_cpp_container (PyObject *py_dict, F1 cppfunc1, F2 cppfunc2)
-    -> std::map<decltype (cppfunc1 (nullptr)), decltype (cppfunc2 (nullptr))>
-{
-    std::map<decltype (cppfunc1 (nullptr)), decltype (cppfunc2 (nullptr))> m;
-
-    if (!PyDict_Check (py_dict))
-        throw std::invalid_argument (MOBIUS_EXCEPTION_MSG ("argument is not a dict"));
-
-    PyObject *key, *value;
-    Py_ssize_t pos = 0;
-
-    while (PyDict_Next (py_dict, &pos, &key, &value))
-        m[cppfunc1 (key)] = cppfunc2 (value);
-
-    return m;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Get argument and convert to C++ map, using two functions
-// @param args List of arguments
-// @param idx Argument number, starting in 0
-// @param f1 Conversion function 1
-// @param f2 Conversion function 2
-// @return C++ map
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-template <typename F1, typename F2>
-decltype (auto)
-get_arg_as_cpp_map (PyObject *args, std::uint32_t idx, F1 f1, F2 f2)
-{
-    return pydict_to_cpp_container (get_arg (args, idx), f1, f2);
 }
 
 } // namespace mobius::py
