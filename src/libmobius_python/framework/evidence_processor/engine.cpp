@@ -22,92 +22,27 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "engine.hpp"
-#include <pygil.hpp>
-#include <pymobius.hpp>
-#include <stdexcept>
 #include "core/pod/map.hpp"
 #include "framework/model/item.hpp"
 #include "profile.hpp"
+#include <pycall.hpp>
 
+namespace mobius::py
+{
 namespace
 {
-// @brief Global pointer to hold the heap-allocated type
-static PyTypeObject *framework_evidence_processor_engine_type = nullptr;
-
-} // namespace
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>run</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_run (framework_evidence_processor_engine_o *self, PyObject *)
-{
-    // Execute C++ function
-    try
-    {
-        mobius::py::GIL gil;
-        self->obj->run ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>update</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_update (framework_evidence_processor_engine_o *self, PyObject *)
-{
-    // Execute C++ function
-    try
-    {
-        mobius::py::GIL gil;
-        self->obj->update ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
-}
-
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>get_item</i> method implementation
 // @param self Object
-// @param args Argument list
-// @return None
+// @return Item
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_item (framework_evidence_processor_engine_o *self, PyObject *)
+tp_f_get_item (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret =
-            pymobius_framework_model_item_to_pyobject (self->obj->get_item ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<framework_evidence_processor_engine_o> (
+        self,
+        &mobius::framework::evidence_processor::engine::get_item
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -117,24 +52,12 @@ tp_f_get_item (framework_evidence_processor_engine_o *self, PyObject *)
 // @return None
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_profile (framework_evidence_processor_engine_o *self, PyObject *)
+tp_f_get_profile (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_framework_evidence_processor_profile_to_pyobject (
-            self->obj->get_profile ()
-        );
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<framework_evidence_processor_engine_o> (
+        self,
+        &mobius::framework::evidence_processor::engine::get_profile
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -144,14 +67,14 @@ tp_f_get_profile (framework_evidence_processor_engine_o *self, PyObject *)
 // @return None
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_status (framework_evidence_processor_engine_o *self, PyObject *)
+tp_f_get_status (PyObject *self, PyObject *)
 {
     // Execute C++ function
     PyObject *ret = nullptr;
 
     try
     {
-        ret = pymobius_core_pod_map_to_pyobject (self->obj->get_status ());
+        ret = pymobius_core_pod_map_to_pyobject (reinterpret_cast<framework_evidence_processor_engine_o *> (self)->obj->get_status ());
     }
     catch (const std::exception &e)
     {
@@ -163,16 +86,42 @@ tp_f_get_status (framework_evidence_processor_engine_o *self, PyObject *)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>run</i> method implementation
+// @param self Object
+// @param args Argument list
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_run (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method_nogil<framework_evidence_processor_engine_o> (
+        self,
+        &mobius::framework::evidence_processor::engine::run
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>update</i> method implementation
+// @param self Object
+// @param args Argument list
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_update (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method_nogil<framework_evidence_processor_engine_o> (
+        self,
+        &mobius::framework::evidence_processor::engine::update
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"run", (PyCFunction) tp_f_run, METH_VARARGS, "Run processor"},
-    {"update", (PyCFunction) tp_f_update, METH_VARARGS, "Update processing"},
-    {"get_item", (PyCFunction) tp_f_get_item, METH_VARARGS, "Get case item"},
-    {"get_profile", (PyCFunction) tp_f_get_profile, METH_VARARGS,
-     "Get case profile"},
-    {"get_status", (PyCFunction) tp_f_get_status, METH_VARARGS,
-     "Get current status"},
+    {"get_item", tp_f_get_item, METH_NOARGS, "get_item()\n--\n\nGet case item"},
+    {"get_profile", tp_f_get_profile, METH_NOARGS, "Get case profile"},
+    {"get_status", tp_f_get_status, METH_NOARGS, "Get current status"},
+    {"run", tp_f_run, METH_VARARGS, "Run processor"},
+    {"update", tp_f_update, METH_VARARGS, "Update processing"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 
@@ -192,9 +141,7 @@ tp_new (PyTypeObject *type, PyObject *args, PyObject *)
 
     try
     {
-        arg_item = mobius::py::get_arg_as_cpp (
-            args, 0, pymobius_framework_model_item_from_pyobject
-        );
+        arg_item = mobius::py::get_arg<mobius::framework::model::item> (args, 0);
         arg_profile_id = mobius::py::get_arg<std::string> (args, 1);
     }
     catch (const std::exception &e)
@@ -205,17 +152,13 @@ tp_new (PyTypeObject *type, PyObject *args, PyObject *)
 
     // Create Python object
     framework_evidence_processor_engine_o *ret =
-        reinterpret_cast<framework_evidence_processor_engine_o *> (
-            type->tp_alloc (type, 0)
-        );
+        reinterpret_cast<framework_evidence_processor_engine_o *> (type->tp_alloc (type, 0));
 
     if (ret)
     {
         try
         {
-            ret->obj = new mobius::framework::evidence_processor::engine (
-                arg_item, arg_profile_id
-            );
+            ret->obj = new mobius::framework::evidence_processor::engine (arg_item, arg_profile_id);
         }
         catch (const std::exception &e)
         {
@@ -229,16 +172,19 @@ tp_new (PyTypeObject *type, PyObject *args, PyObject *)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>processor</i> deallocator
+// @brief <i>item</i> deallocator
 // @param self Object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
-tp_dealloc (framework_evidence_processor_engine_o *self)
+tp_dealloc (PyObject *self)
 {
-    PyTypeObject *tp = Py_TYPE (self);
-    delete self->obj;
-    tp->tp_free (reinterpret_cast<PyObject *> (self));
-    Py_DECREF (tp);
+    auto py_self = reinterpret_cast<framework_evidence_processor_engine_o *> (self);
+    delete py_self->obj;
+    py_self->obj = nullptr;
+
+    PyTypeObject *type = Py_TYPE (self);
+    type->tp_free (self);
+    Py_DECREF (type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -263,29 +209,22 @@ static PyType_Spec framework_evidence_processor_engine_spec = {
     .slots = framework_evidence_processor_engine_slots,
 };
 
+} // namespace
+
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>mobius.framework.evidence_processor.engine</i> type
+// @brief Get the type object for framework_evidence_processor_engine
+// @return PyTypeObject pointer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject
-new_framework_evidence_processor_engine_type ()
+PyTypeObject *
+get_framework_evidence_processor_engine_type ()
 {
-    // If type is already created, return it
-    if (framework_evidence_processor_engine_type)
-        return mobius::py::pytypeobject (
-            framework_evidence_processor_engine_type
-        );
+    // @brief Pointer to hold the heap-allocated type
+    static PyTypeObject *framework_evidence_processor_engine_type = nullptr;
 
-    // Allocate type from spec
-    framework_evidence_processor_engine_type =
-        reinterpret_cast<PyTypeObject *> (
-            PyType_FromSpec (&framework_evidence_processor_engine_spec)
-        );
+    if (!framework_evidence_processor_engine_type)
+        framework_evidence_processor_engine_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&framework_evidence_processor_engine_spec));
 
-    // Create type
-    mobius::py::pytypeobject type (framework_evidence_processor_engine_type);
-    type.create ();
-
-    return type;
+    return framework_evidence_processor_engine_type;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -296,14 +235,7 @@ new_framework_evidence_processor_engine_type ()
 bool
 pymobius_framework_evidence_processor_engine_check (PyObject *value)
 {
-    if (!framework_evidence_processor_engine_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("engine type is not initialized")
-        );
-
-    return mobius::py::isinstance (
-        value, framework_evidence_processor_engine_type
-    );
+    return mobius::py::isinstance (value, get_framework_evidence_processor_engine_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -312,34 +244,9 @@ pymobius_framework_evidence_processor_engine_check (PyObject *value)
 // @return New engine object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-pymobius_framework_evidence_processor_engine_to_pyobject (
-    const mobius::framework::evidence_processor::engine &obj
-)
+to_pyobject (const mobius::framework::evidence_processor::engine &obj)
 {
-    if (!framework_evidence_processor_engine_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("engine type is not initialized")
-        );
-
-    return mobius::py::to_pyobject<framework_evidence_processor_engine_o> (
-        obj, framework_evidence_processor_engine_type
-    );
+    return mobius::py::to_pyobject<framework_evidence_processor_engine_o> (obj, get_framework_evidence_processor_engine_type ());
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>engine</i> C++ object from Python object
-// @param value Python value
-// @return Engine object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::framework::evidence_processor::engine
-pymobius_framework_evidence_processor_engine_from_pyobject (PyObject *value)
-{
-    if (!framework_evidence_processor_engine_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("engine type is not initialized")
-        );
-
-    return mobius::py::from_pyobject<framework_evidence_processor_engine_o> (
-        value, framework_evidence_processor_engine_type
-    );
-}
+} // namespace mobius::py

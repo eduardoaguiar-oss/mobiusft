@@ -18,27 +18,47 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <http://www.gnu.org/licenses/>.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-#include <Python.h>
-#include <pytypeobject.hpp>
 #include <mobius/framework/evidence_processor/profile.hpp>
+#include <pymobius.hpp>
 
+namespace mobius::py
+{
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Data structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 typedef struct
 {
-    PyObject_HEAD
-    mobius::framework::evidence_processor::profile *obj;
+    PyObject_HEAD // Python object header
+        mobius::framework::evidence_processor::profile *obj;
 } framework_evidence_processor_profile_o;
 
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// Prototypes
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyTypeObject *get_framework_evidence_processor_profile_type ();
+bool pymobius_framework_evidence_processor_profile_check (PyObject *);
+PyObject *to_pyobject (const mobius::framework::evidence_processor::profile &);
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// Functions
+// @brief Create mobius::framework::evidence_processor::profile from PyObject
+// @param value Python Object
+// @return mobius::framework::evidence_processor::profile object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject new_framework_evidence_processor_profile_type ();
-bool pymobius_framework_evidence_processor_profile_check (PyObject *);
-PyObject *pymobius_framework_evidence_processor_profile_to_pyobject (const mobius::framework::evidence_processor::profile&);
-mobius::framework::evidence_processor::profile pymobius_framework_evidence_processor_profile_from_pyobject (PyObject *);
-PyObject *pymobius_framework_list_evidence_processor_profiles (PyObject *, PyObject *);
+template <>
+inline mobius::framework::evidence_processor::profile
+from_pyobject<mobius::framework::evidence_processor::profile> (PyObject *value)
+{
+    return mobius::py::from_pyobject<framework_evidence_processor_profile_o> (
+        value,
+        get_framework_evidence_processor_profile_type ()
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// Function prototypes
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *f_framework_evidence_processor_list_profiles (PyObject *, PyObject *);
+
+} // namespace mobius::py
 
 #endif

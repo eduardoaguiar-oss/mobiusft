@@ -36,7 +36,6 @@ add_library(mobius_python_framework STATIC
     attribute.cpp
     category.cpp
     config.cpp
-    processor.cpp
 )
 
 set_target_properties(mobius_python_framework PROPERTIES

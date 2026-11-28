@@ -25,19 +25,13 @@
 #include "engine.hpp"
 #include "profile.hpp"
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// Functions prototypes
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-PyObject *pymobius_framework_evidence_processor_list_profiles (PyObject *, PyObject *);
-
 namespace
 {
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Module methods
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef module_methods[] = {
-    {"list_profiles", (PyCFunction) pymobius_framework_evidence_processor_list_profiles,
-     METH_NOARGS, "List available processor profiles."},
+    {"list_profiles", mobius::py::f_framework_evidence_processor_list_profiles, METH_NOARGS, "List available processor profiles."},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 
@@ -68,8 +62,8 @@ new_framework_evidence_processor_module ()
     mobius::py::pymodule module (&module_def);
 
     // Add types
-    module.add_type ("engine", new_framework_evidence_processor_engine_type ());
-    module.add_type ("profile", new_framework_evidence_processor_profile_type ());
+    module.add_type ("engine", mobius::py::get_framework_evidence_processor_engine_type ());
+    module.add_type ("profile", mobius::py::get_framework_evidence_processor_profile_type ());
 
     // Return module
     return module;

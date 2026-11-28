@@ -18,26 +18,39 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <http://www.gnu.org/licenses/>.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-#include <Python.h>
-#include <pytypeobject.hpp>
+#include <pymobius.hpp>
 #include <mobius/framework/evidence_processor/engine.hpp>
 
+namespace mobius::py
+{
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Data structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 typedef struct
 {
-    PyObject_HEAD
+    PyObject_HEAD // Python object header
     mobius::framework::evidence_processor::engine *obj;
 } framework_evidence_processor_engine_o;
 
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// Prototypes
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyTypeObject *get_framework_evidence_processor_engine_type ();
+bool pymobius_framework_evidence_processor_engine_check (PyObject *);
+PyObject *to_pyobject (const mobius::framework::evidence_processor::engine &);
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// Functions
+// @brief Create mobius::framework::evidence_processor::engine from PyObject
+// @param value Python Object
+// @return mobius::framework::evidence_processor::engine object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject new_framework_evidence_processor_engine_type ();
-bool pymobius_framework_evidence_processor_engine_check (PyObject *);
-PyObject *pymobius_framework_evidence_processor_engine_to_pyobject (const mobius::framework::evidence_processor::engine&);
-mobius::framework::evidence_processor::engine pymobius_framework_evidence_processor_engine_from_pyobject (PyObject *);
+template <>
+inline mobius::framework::evidence_processor::engine
+from_pyobject<mobius::framework::evidence_processor::engine> (PyObject *value)
+{
+    return mobius::py::from_pyobject<framework_evidence_processor_engine_o> (value, get_framework_evidence_processor_engine_type ());
+}
+
+} // namespace mobius::py
 
 #endif
