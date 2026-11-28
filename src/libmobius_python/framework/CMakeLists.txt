@@ -35,7 +35,7 @@ add_library(mobius_python_framework STATIC
     module.cpp
     attribute.cpp
     category.cpp
-    func_config.cpp
+    config.cpp
     processor.cpp
 )
 

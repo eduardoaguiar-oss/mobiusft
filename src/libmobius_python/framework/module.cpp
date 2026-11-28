@@ -25,6 +25,7 @@
 #include <pymobius.hpp>
 #include "attribute.hpp"
 #include "category.hpp"
+#include "config.hpp"
 #include "evidence_processor/module.hpp"
 #include "model/module.hpp"
 
@@ -34,33 +35,25 @@
 #include "core/io/reader.hpp"
 #include "core/pod/data.hpp"
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// Functions prototypes
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-PyObject *func_framework_has_config (PyObject *, PyObject *);
-PyObject *func_framework_set_config (PyObject *, PyObject *);
-PyObject *func_framework_get_config (PyObject *, PyObject *);
-PyObject *func_framework_remove_config (PyObject *, PyObject *);
-
 namespace
 {
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Module methods
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef module_methods[] = {
-    {"get_category", mobius::py::f_framework_get_category, METH_O, "Get category"},
-    {"new_category", mobius::py::f_framework_new_category, METH_O, "Create new category"},
-    {"remove_category", mobius::py::f_framework_remove_category, METH_O, "Remove category"},
     {"get_categories", mobius::py::f_framework_get_categories, METH_NOARGS, "Get all categories"},
-    {"remove_categories", mobius::py::f_framework_remove_categories, METH_NOARGS, "Remove all categories"},
+    {"get_category", mobius::py::f_framework_get_category, METH_O, "Get category"},
+    {"get_config", mobius::py::f_framework_get_config, METH_O, "Get config value"},
+    {"has_config", mobius::py::f_framework_has_config, METH_O, "Check if config values exists"},
+    {"new_category", mobius::py::f_framework_new_category, METH_O, "Create new category"},
     {"new_category_transaction",
      mobius::py::f_framework_new_category_transaction,
      METH_NOARGS,
      "Create new transaction to category database"},
-    {"has_config", func_framework_has_config, METH_VARARGS, "Check if config values exists"},
-    {"set_config", func_framework_set_config, METH_VARARGS, "Set config value"},
-    {"get_config", func_framework_get_config, METH_VARARGS, "Get config value"},
-    {"remove_config", func_framework_remove_config, METH_VARARGS, "Remove config value"},
+    {"set_config", mobius::py::f_framework_set_config, METH_VARARGS, "Set config value"},
+    {"remove_categories", mobius::py::f_framework_remove_categories, METH_NOARGS, "Remove all categories"},
+    {"remove_category", mobius::py::f_framework_remove_category, METH_O, "Remove category"},
+    {"remove_config", mobius::py::f_framework_remove_config, METH_O, "Remove config value"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 
@@ -158,55 +151,5 @@ class sampling_folder_callback
 };
 
 mobius::py::callback<sampling_folder_callback> cb_2_ ("sampling_folder");
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <b>config-set</b> event callback
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-class config_set_callback
-{
-  public:
-    config_set_callback (PyObject *f)
-        : f_ (f)
-    {
-    }
-
-    void
-    operator() (const std::string &name, const mobius::core::pod::data &value)
-    {
-        mobius::py::GIL_guard gil_guard;
-
-        f_ (mobius::py::to_pyobject (name), mobius::py::pymobius_core_pod_data_to_python (value));
-    }
-
-  private:
-    mobius::py::function f_;
-};
-
-mobius::py::callback<config_set_callback> cb_3_ ("config-set");
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <b>config-remove</b> event callback
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-class config_remove_callback
-{
-  public:
-    config_remove_callback (PyObject *f)
-        : f_ (f)
-    {
-    }
-
-    void
-    operator() (const std::string &name)
-    {
-        mobius::py::GIL_guard gil_guard;
-
-        f_ (mobius::py::to_pyobject (name));
-    }
-
-  private:
-    mobius::py::function f_;
-};
-
-mobius::py::callback<config_remove_callback> cb_4_ ("config-remove");
 
 } // namespace
