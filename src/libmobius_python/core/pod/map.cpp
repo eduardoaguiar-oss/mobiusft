@@ -23,13 +23,14 @@
 #include "map.hpp"
 #include <mobius/core/exception.inc>
 #include <mobius/core/string_functions.hpp>
-#include <stdexcept>
 #include "api_dataholder.hpp"
 #include "data.hpp"
 #include "pyobject.hpp"
 #include <pydict.hpp>
 #include <pylist.hpp>
 #include <pymobius.hpp>
+#include <pycall.hpp>
+#include <stdexcept>
 
 namespace
 {
@@ -69,10 +70,9 @@ map_from_object (PyObject *obj)
     for (const auto &[key, value] : py_obj.get_attributes ())
     {
         if (
-            !mobius::core::string::startswith (key, "__") &&
-            value &&                 // not null
-            !value.is_callable () && // eliminate functions
-            obj != value             // eliminate self references
+            !mobius::core::string::startswith (key, "__") && value && // not null
+            !value.is_callable () &&                                  // eliminate functions
+            obj != value                                              // eliminate self references
         )
             map.set (key, mobius::py::from_pyobject<mobius::core::pod::data> (value));
     }
@@ -274,9 +274,7 @@ tp_f_update (core_pod_map_o *self, PyObject *args)
 
     try
     {
-        arg_map = mobius::py::get_arg_as_cpp (
-            args, 0, pymobius_core_pod_map_from_pyobject
-        );
+        arg_map = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_pod_map_from_pyobject);
     }
     catch (const std::exception &e)
     {
@@ -306,13 +304,13 @@ tp_f_update (core_pod_map_o *self, PyObject *args)
 // @return Data object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_to_python (core_pod_map_o *self, PyObject *)
+tp_f_to_python (PyObject *self, PyObject *)
 {
     PyObject *ret = nullptr;
 
     try
     {
-        ret = mobius::py::pydict_from_cpp_container (*self->obj);
+        ret = mobius::py::pydict_from_cpp_container (*reinterpret_cast<core_pod_map_o *>(self)->obj);
     }
     catch (const std::exception &e)
     {
@@ -349,19 +347,14 @@ tp_f_get_values (core_pod_map_o *self, PyObject *)
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"get_size", (PyCFunction) tp_f_get_size, METH_VARARGS,
-     "Get map size"},
-    {"contains", (PyCFunction) tp_f_contains, METH_VARARGS,
-     "Check if map contains a given key"},
+    {"get_size", (PyCFunction) tp_f_get_size, METH_VARARGS, "Get map size"},
+    {"contains", (PyCFunction) tp_f_contains, METH_VARARGS, "Check if map contains a given key"},
     {"get", (PyCFunction) tp_f_get, METH_VARARGS, "Get item"},
     {"set", (PyCFunction) tp_f_set, METH_VARARGS, "Set item"},
     {"remove", (PyCFunction) tp_f_remove, METH_VARARGS, "Remove item"},
-    {"update", (PyCFunction) tp_f_update, METH_VARARGS,
-     "Update with data from another map"},
-    {"to_python", (PyCFunction) tp_f_to_python, METH_VARARGS,
-     "Convert map to Python dict"},
-    {"get_values", (PyCFunction) tp_f_get_values, METH_VARARGS,
-     "Get items"},
+    {"update", (PyCFunction) tp_f_update, METH_VARARGS, "Update with data from another map"},
+    {"to_python", tp_f_to_python, METH_NOARGS, "Convert map to Python dict"},
+    {"get_values", (PyCFunction) tp_f_get_values, METH_VARARGS, "Get items"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 
@@ -382,9 +375,7 @@ tp_new (PyTypeObject *, PyObject *args, PyObject *)
         mobius::core::pod::map map;
 
         if (mobius::py::get_arg_size (args) > 0)
-            map = pymobius_core_pod_map_from_pyobject (
-                mobius::py::get_arg (args, 0)
-            );
+            map = pymobius_core_pod_map_from_pyobject (mobius::py::get_arg (args, 0));
 
         ret = pymobius_core_pod_map_to_pyobject (map);
     }
@@ -413,7 +404,7 @@ tp_dealloc (core_pod_map_o *self)
 // @brief Type Slots
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyType_Slot core_pod_map_slots[] = {
-    {Py_tp_base, reinterpret_cast<void *> (mobius::py::new_core_pod_data_type ().get())},
+    {Py_tp_base, reinterpret_cast<void *> (mobius::py::new_core_pod_data_type ().get ())},
     {Py_tp_new, reinterpret_cast<void *> (tp_new)},
     {Py_tp_dealloc, reinterpret_cast<void *> (tp_dealloc)},
     {Py_tp_doc, const_cast<char *> ("core.pod.map class")},
@@ -443,8 +434,7 @@ new_core_pod_map_type ()
         return mobius::py::pytypeobject (core_pod_map_type);
 
     // Allocate type from spec
-    core_pod_map_type =
-        reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_pod_map_spec));
+    core_pod_map_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_pod_map_spec));
 
     // Create type
     mobius::py::pytypeobject type (core_pod_map_type);
@@ -462,9 +452,7 @@ bool
 pymobius_core_pod_map_check (PyObject *value)
 {
     if (!core_pod_map_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.pod.map type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.pod.map type is not initialized"));
 
     return mobius::py::isinstance (value, core_pod_map_type);
 }
@@ -478,9 +466,7 @@ PyObject *
 pymobius_core_pod_map_to_pyobject (const mobius::core::pod::map &map)
 {
     if (!core_pod_map_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.pod.map type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.pod.map type is not initialized"));
 
     PyObject *ret = nullptr;
 
@@ -502,17 +488,13 @@ PyObject *
 pymobius_core_pod_map_to_python (const mobius::core::pod::map &map)
 {
     if (!core_pod_map_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.pod.map type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.pod.map type is not initialized"));
 
     PyObject *ret = nullptr;
 
     try
     {
-        ret = mobius::py::pydict_from_cpp_container (
-            map, mobius::py::pymobius_core_pod_data_to_python
-        );
+        ret = mobius::py::pydict_from_cpp_container (map, mobius::py::pymobius_core_pod_data_to_python);
     }
     catch (const std::exception &e)
     {
@@ -531,9 +513,7 @@ mobius::core::pod::map
 pymobius_core_pod_map_from_pyobject (PyObject *py_value)
 {
     if (!core_pod_map_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.pod.map type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.pod.map type is not initialized"));
 
     mobius::core::pod::map map;
 

@@ -100,8 +100,10 @@ tp_new (PyTypeObject *type, PyObject *args, PyObject *)
 
     try
     {
+        auto arg = mobius::py::get_arg (args, 0);
+
         // line_reader (text_reader, separator)
-        if (mobius::py::check_arg (args, 0, pymobius_core_io_text_reader_check))
+        if (pymobius_core_io_text_reader_check (arg))
         {
             arg_text_reader = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_io_text_reader_from_pyobject);
             arg_separator = mobius::py::get_arg<std::string> (args, 1, "");

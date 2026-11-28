@@ -48,23 +48,6 @@ std::uint32_t get_arg_size (PyObject *) noexcept;
 PyObject *get_arg (PyObject *, std::uint32_t);
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Check argument type
-// @param args Function arguments
-// @param idx Argument number, starting in 0
-// @param f Check function
-// @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-template <typename F>
-bool
-check_arg (PyObject *args, std::uint32_t idx, F f)
-{
-    if (idx < PyTuple_Size (args))
-        return f (get_arg (args, idx));
-
-    throw std::out_of_range (MOBIUS_EXCEPTION_MSG ("argument index out of range"));
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Get function argument and convert using a function
 // @param args Function arguments
 // @param idx Argument number, starting in 0

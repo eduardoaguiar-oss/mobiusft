@@ -37,6 +37,7 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Improve framework.evidence_processor.engine class following new coding standard
 	* libmobius_python: Improve framework.evidence_processor.profile class following new coding standard
 	* libmobius_python: Remove check_setter_value function
+	* libmobius_python: Remove check_arg function
 	* pymobius: Remove calls to case.new_connection in ant.evidence class
 
 Mobius Forensic Toolkit 2.31
