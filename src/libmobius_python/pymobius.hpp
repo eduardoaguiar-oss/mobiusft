@@ -556,32 +556,6 @@ to_pyobject_nullable (const Tcpp &obj, T *type)
     return ret;
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Check setter value
-// @param value Value object
-// @param attr_name Attribute name
-// @param pycheck Function to check value object
-// @return -1 if error, 0 if OK
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-template <typename F>
-void
-check_setter_value (PyObject *value, const char *attr_name, F pycheck)
-{
-    // If it is a delete operation, then return with error
-    if (value == nullptr)
-    {
-        std::string msg = "cannot delete '" + std::string (attr_name) + "' attribute";
-        throw std::invalid_argument (MOBIUS_EXCEPTION_MSG (msg.c_str ()));
-    }
-
-    // Check argument type
-    if (!pycheck (value))
-    {
-        std::string msg = "invalid type for '" + std::string (attr_name) + "' attribute";
-        throw std::invalid_argument (MOBIUS_EXCEPTION_MSG (msg.c_str ()));
-    }
-}
-
 } // namespace mobius::py
 
 #endif

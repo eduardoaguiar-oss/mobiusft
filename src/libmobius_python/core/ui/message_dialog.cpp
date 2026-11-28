@@ -23,7 +23,7 @@
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "message_dialog.hpp"
 #include <mobius/core/exception.inc>
-#include <pymobius.hpp>
+#include <pycall.hpp>
 #include <stdexcept>
 
 namespace
@@ -39,21 +39,9 @@ static PyTypeObject *core_ui_message_dialog_type = nullptr;
 // @return <i>type</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_type (core_ui_message_dialog_o *self, void *)
+tp_getter_type (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            static_cast<int> (self->obj->get_type ()));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_ui_message_dialog_o> (self, &mobius::core::ui::message_dialog::get_type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -62,20 +50,9 @@ tp_getter_type (core_ui_message_dialog_o *self, void *)
 // @return <i>title</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_title (core_ui_message_dialog_o *self, void *)
+tp_getter_title (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_title ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_ui_message_dialog_o> (self, &mobius::core::ui::message_dialog::get_title);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -85,33 +62,9 @@ tp_getter_title (core_ui_message_dialog_o *self, void *)
 // @return 0 on success, -1 on error
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static int
-tp_setter_title (core_ui_message_dialog_o *self, PyObject *value, void *)
+tp_setter_title (PyObject *self, PyObject *value, void *)
 {
-    // Check value
-    try
-    {
-        mobius::py::check_setter_value (value, "title",
-                                        mobius::py::pystring_check);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return -1;
-    }
-
-    // Set title attribute
-    try
-    {
-        self->obj->set_title (mobius::py::from_pyobject<std::string> (value));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return -1;
-    }
-
-    // Return success
-    return 0;
+    return mobius::py::generic_setter<core_ui_message_dialog_o> (self, &mobius::core::ui::message_dialog::set_title, value);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -120,20 +73,9 @@ tp_setter_title (core_ui_message_dialog_o *self, PyObject *value, void *)
 // @return <i>text</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_text (core_ui_message_dialog_o *self, void *)
+tp_getter_text (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_text ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_ui_message_dialog_o> (self, &mobius::core::ui::message_dialog::get_text);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -143,33 +85,9 @@ tp_getter_text (core_ui_message_dialog_o *self, void *)
 // @return 0 on success, -1 on error
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static int
-tp_setter_text (core_ui_message_dialog_o *self, PyObject *value, void *)
+tp_setter_text (PyObject *self, PyObject *value, void *)
 {
-    // Check value
-    try
-    {
-        mobius::py::check_setter_value (value, "text",
-                                        mobius::py::pystring_check);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return -1;
-    }
-
-    // Set text attribute
-    try
-    {
-        self->obj->set_text (mobius::py::from_pyobject<std::string> (value));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return -1;
-    }
-
-    // Return success
-    return 0;
+    return mobius::py::generic_setter<core_ui_message_dialog_o> (self, &mobius::core::ui::message_dialog::set_text, value);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -178,21 +96,9 @@ tp_setter_text (core_ui_message_dialog_o *self, PyObject *value, void *)
 // @return <i>informative_text</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_informative_text (core_ui_message_dialog_o *self, void *)
+tp_getter_informative_text (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_informative_text ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_ui_message_dialog_o> (self, &mobius::core::ui::message_dialog::get_informative_text);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -202,49 +108,23 @@ tp_getter_informative_text (core_ui_message_dialog_o *self, void *)
 // @return 0 on success, -1 on error
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static int
-tp_setter_informative_text (core_ui_message_dialog_o *self, PyObject *value,
-                            void *)
+tp_setter_informative_text (PyObject *self, PyObject *value, void *)
 {
-    // Check value
-    try
-    {
-        mobius::py::check_setter_value (value, "informative_text",
-                                        mobius::py::pystring_check);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return -1;
-    }
-
-    // Set informative_text attribute
-    try
-    {
-        self->obj->set_informative_text (
-            mobius::py::from_pyobject<std::string> (value));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return -1;
-    }
-
-    // Return success
-    return 0;
+    return mobius::py::generic_setter<core_ui_message_dialog_o> (
+        self,
+        &mobius::core::ui::message_dialog::set_informative_text,
+        value
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Getters and setters structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"type", (getter) tp_getter_type, (setter) 0,
-     "Message type", nullptr},
-    {"title", (getter) tp_getter_title, (setter) tp_setter_title,
-     "Window's title", nullptr},
-    {"text", (getter) tp_getter_text, (setter) tp_setter_text,
-     "Text", nullptr},
-    {"informative_text", (getter) tp_getter_informative_text,
-     (setter) tp_setter_informative_text, "Informative text", nullptr},
+    {"type", tp_getter_type, nullptr, "Message type", nullptr},
+    {"title", tp_getter_title, tp_setter_title, "Window's title", nullptr},
+    {"text", tp_getter_text, tp_setter_text, "Text", nullptr},
+    {"informative_text", tp_getter_informative_text, tp_setter_informative_text, "Informative text", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr} // sentinel
 };
 
@@ -278,10 +158,8 @@ tp_f_add_button (core_ui_message_dialog_o *self, PyObject *args)
         if (mobius::py::pylong_check (obj))
         {
             auto button_id =
-                static_cast<mobius::core::ui::message_dialog::button> (
-                    mobius::py::from_pyobject<std::int16_t> (obj));
-            ret =
-                mobius::py::to_pyobject (self->obj->add_button (button_id));
+                static_cast<mobius::core::ui::message_dialog::button> (mobius::py::from_pyobject<std::int16_t> (obj));
+            ret = mobius::py::to_pyobject (self->obj->add_button (button_id));
         }
         else if (mobius::py::pystring_check (obj))
         {
@@ -314,8 +192,7 @@ tp_f_set_default_response (core_ui_message_dialog_o *self, PyObject *args)
     try
     {
         arg_response_id =
-            static_cast<mobius::core::ui::message_dialog::response_type> (
-                mobius::py::get_arg<std::int32_t> (args, 0));
+            static_cast<mobius::core::ui::message_dialog::response_type> (mobius::py::get_arg<std::int32_t> (args, 0));
     }
     catch (const std::exception &e)
     {
@@ -367,10 +244,8 @@ tp_f_run (core_ui_message_dialog_o *self, PyObject *)
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"add_button", (PyCFunction) tp_f_add_button, METH_VARARGS,
-     "Add button"},
-    {"set_default_response", (PyCFunction) tp_f_set_default_response,
-     METH_VARARGS, "Set default response"},
+    {"add_button", (PyCFunction) tp_f_add_button, METH_VARARGS, "Add button"},
+    {"set_default_response", (PyCFunction) tp_f_set_default_response, METH_VARARGS, "Set default response"},
     {"run", (PyCFunction) tp_f_run, METH_VARARGS, "Run dialog"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
@@ -390,8 +265,7 @@ tp_new (PyTypeObject *type, PyObject *args, PyObject *)
 
     try
     {
-        arg_type = static_cast<mobius::core::ui::message_dialog::type> (
-            mobius::py::get_arg<std::int32_t> (args, 0));
+        arg_type = static_cast<mobius::core::ui::message_dialog::type> (mobius::py::get_arg<std::int32_t> (args, 0));
     }
     catch (const std::exception &e)
     {
@@ -400,8 +274,7 @@ tp_new (PyTypeObject *type, PyObject *args, PyObject *)
     }
 
     // Create Python object
-    core_ui_message_dialog_o *ret =
-        reinterpret_cast<core_ui_message_dialog_o *> (type->tp_alloc (type, 0));
+    core_ui_message_dialog_o *ret = reinterpret_cast<core_ui_message_dialog_o *> (type->tp_alloc (type, 0));
 
     if (ret)
     {
@@ -467,9 +340,7 @@ new_core_ui_message_dialog_type ()
         return mobius::py::pytypeobject (core_ui_message_dialog_type);
 
     // Allocate type from spec
-    core_ui_message_dialog_type = reinterpret_cast<PyTypeObject *> (
-        PyType_FromSpec (&core_ui_message_dialog_spec)
-    );
+    core_ui_message_dialog_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_ui_message_dialog_spec));
 
     // Create type
     mobius::py::pytypeobject type (core_ui_message_dialog_type);
@@ -511,9 +382,7 @@ bool
 pymobius_core_ui_message_dialog_check (PyObject *value)
 {
     if (!core_ui_message_dialog_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.ui.message_dialog type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.ui.message_dialog type is not initialized"));
 
     return mobius::py::isinstance (value, core_ui_message_dialog_type);
 }
@@ -527,13 +396,9 @@ PyObject *
 pymobius_core_ui_message_dialog_to_pyobject (const mobius::core::ui::message_dialog &obj)
 {
     if (!core_ui_message_dialog_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.ui.message_dialog type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.ui.message_dialog type is not initialized"));
 
-    return mobius::py::to_pyobject<core_ui_message_dialog_o> (
-        obj, core_ui_message_dialog_type
-    );
+    return mobius::py::to_pyobject<core_ui_message_dialog_o> (obj, core_ui_message_dialog_type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -545,11 +410,7 @@ mobius::core::ui::message_dialog
 pymobius_core_ui_message_dialog_from_pyobject (PyObject *value)
 {
     if (!core_ui_message_dialog_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.ui.message_dialog type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.ui.message_dialog type is not initialized"));
 
-    return mobius::py::from_pyobject<core_ui_message_dialog_o> (
-        value, core_ui_message_dialog_type
-    );
+    return mobius::py::from_pyobject<core_ui_message_dialog_o> (value, core_ui_message_dialog_type);
 }
