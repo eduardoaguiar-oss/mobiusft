@@ -31,6 +31,7 @@
 #include "entry.hpp"
 #include "metadata.hpp"
 #include "section.hpp"
+#include <pycall.hpp>
 
 namespace
 {
@@ -223,39 +224,21 @@ tp_f_get_metadata_groups (core_file_decoder_decoder_o *self, PyObject *)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>decode</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument (reader)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_decode (core_file_decoder_decoder_o *self, PyObject *args)
+tp_f_decode (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    mobius::core::io::reader arg_reader;
-
     try
     {
-        arg_reader = mobius::py::get_arg_as_cpp (
-            args, 0, pymobius_core_io_reader_from_pyobject
-        );
+        auto arg_reader = mobius::py::get_arg<mobius::core::io::reader> (arg);
+
+        return mobius::py::call_method<core_file_decoder_decoder_o> (self, &mobius::core::file_decoder::decoder::decode, arg_reader);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->decode (arg_reader);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -274,7 +257,7 @@ static PyMethodDef tp_methods[] = {
      "Get metadata group"},
     {"get_metadata_groups", (PyCFunction) tp_f_get_metadata_groups,
      METH_VARARGS, "Get metadata groups"},
-    {"decode", (PyCFunction) tp_f_decode, METH_VARARGS, "Decode file"},
+    {"decode", tp_f_decode, METH_O, "Decode file"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 

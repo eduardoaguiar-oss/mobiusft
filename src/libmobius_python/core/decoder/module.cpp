@@ -43,7 +43,11 @@ PyObject *decoder_func_base64url (PyObject *, PyObject *);
 PyObject *decoder_func_btencode (PyObject *, PyObject *);
 PyObject *decoder_func_get_filetype (PyObject *, PyObject *);
 PyObject *decoder_func_hexstring (PyObject *, PyObject *);
+
+namespace mobius::py
+{
 PyObject *decoder_func_plist (PyObject *, PyObject *);
+} // namespace mobius::py
 
 namespace
 {
@@ -62,7 +66,7 @@ static PyMethodDef module_methods[] = {
     {"get_filetype", decoder_func_get_filetype, METH_VARARGS,
      "Get filetype from file content"},
     {"hexstring", decoder_func_hexstring, METH_VARARGS, "Decode hex string"},
-    {"plist", decoder_func_plist, METH_VARARGS, "Decode plist data"},
+    {"plist", mobius::py::decoder_func_plist, METH_O, "Decode plist data"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 

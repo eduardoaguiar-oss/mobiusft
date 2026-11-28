@@ -22,7 +22,7 @@
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "device.hpp"
 #include "core/io/reader.hpp"
-#include <pymobius.hpp>
+#include <pycall.hpp>
 
 namespace
 {
@@ -203,22 +203,9 @@ tp_f_get_sysattr (core_system_device_o *self, PyObject *args)
 // @brief new_reader method
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_new_reader (core_system_device_o *self, PyObject *)
+tp_f_new_reader (PyObject *self, PyObject *)
 {
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_io_reader_to_pyobject (self->obj->new_reader ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
+    return mobius::py::call_method<core_system_device_o> (self, &mobius::core::system::device::new_reader);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -229,8 +216,7 @@ static PyMethodDef tp_methods[] = {
      "get property value"},
     {"get_sysattr", (PyCFunction) tp_f_get_sysattr, METH_VARARGS,
      "get system attribute"},
-    {"new_reader", (PyCFunction) tp_f_new_reader, METH_VARARGS,
-     "create new reader"},
+    {"new_reader", tp_f_new_reader, METH_NOARGS, "Create new reader"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 

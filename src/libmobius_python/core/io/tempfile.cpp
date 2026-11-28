@@ -120,20 +120,7 @@ tp_f_copy_to (PyObject *self, PyObject *args)
 static PyObject *
 tp_f_new_reader (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_io_reader_to_pyobject (reinterpret_cast<core_io_tempfile_o *> (self)->obj->new_reader ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_io_tempfile_o> (self, &mobius::core::io::tempfile::new_reader);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

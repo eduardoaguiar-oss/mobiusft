@@ -29,7 +29,10 @@
 // @brief Function prototypes
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *func_pod_serialize (PyObject *, PyObject *);
-PyObject *func_pod_unserialize (PyObject *, PyObject *);
+namespace mobius::py
+{
+PyObject *f_core_pod_unserialize (PyObject *, PyObject *);
+} // namespace mobius::py
 
 namespace
 {
@@ -38,7 +41,7 @@ namespace
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef module_methods[] = {
     {"serialize", func_pod_serialize, METH_VARARGS, "Serialize data"},
-    {"unserialize", func_pod_unserialize, METH_VARARGS, "Unserialize data"},
+    {"unserialize", mobius::py::f_core_pod_unserialize, METH_O, "Unserialize data"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 

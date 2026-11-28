@@ -20,51 +20,35 @@
 // @brief  C++ API mobius.core.decoder module wrapper
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+#include <mobius/core/decoder/plist.hpp>
 #include "core/io/reader.hpp"
 #include "core/pod/data.hpp"
-#include <Python.h>
-#include <mobius/core/decoder/plist.hpp>
-#include <pygil.hpp>
-#include <pymobius.hpp>
+#include <pycall.hpp>
 
+namespace mobius::py
+{
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief bplist function
 // @param self function object
-// @param args argument list
+// @param arg Argument (reader)
 // @return Python object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-decoder_func_plist (PyObject *, PyObject *args)
+decoder_func_plist (PyObject *, PyObject *arg)
 {
-    // parse input args
-    mobius::core::io::reader arg_reader;
-
     try
     {
-        arg_reader = mobius::py::get_arg_as_cpp (
-            args, 0, pymobius_core_io_reader_from_pyobject);
+        auto arg_reader = mobius::py::get_arg<mobius::core::io::reader> (arg);
+
+        return mobius::py::call_function_nogil (
+            static_cast<mobius::core::pod::data (*) (const mobius::core::io::reader &)> (mobius::core::decoder::plist),
+            arg_reader
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        auto data =
-            mobius::py::GIL () (mobius::core::decoder::plist (arg_reader));
-
-        ret = mobius::py::pymobius_core_pod_data_to_python (data);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
 }
+
+} // namespace mobius::py

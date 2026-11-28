@@ -31,6 +31,7 @@
 #include <pygil.hpp>
 #include <pylist.hpp>
 #include <pymobius.hpp>
+#include <pycall.hpp>
 
 namespace
 {
@@ -265,26 +266,12 @@ tp_f_get_attributes (core_vfs_imagefile_o *self, PyObject *)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>new_reader</i> method implementation
 // @param self object
-// @param args argument list
 // @return new reader
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_new_reader (core_vfs_imagefile_o *self, PyObject *)
+tp_f_new_reader (PyObject *self, PyObject *)
 {
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_io_reader_to_pyobject (self->obj->new_reader ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
+    return mobius::py::call_method<core_vfs_imagefile_o> (self, &mobius::core::vfs::imagefile::new_reader);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -320,7 +307,7 @@ static PyMethodDef tp_methods[] = {
     {"get_attribute", (PyCFunction) tp_f_get_attribute, METH_VARARGS, "Get attribute value"},
     {"set_attribute", (PyCFunction) tp_f_set_attribute, METH_VARARGS, "Set attribute value"},
     {"get_attributes", (PyCFunction) tp_f_get_attributes, METH_VARARGS, "Get attributes"},
-    {"new_reader", (PyCFunction) tp_f_new_reader, METH_VARARGS, "Create new reader"},
+    {"new_reader", tp_f_new_reader, METH_NOARGS, "Create new reader"},
     {"new_writer", (PyCFunction) tp_f_new_writer, METH_VARARGS, "Create new writer"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };

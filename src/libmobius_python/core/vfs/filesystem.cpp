@@ -29,6 +29,7 @@
 #include "core/io/reader.hpp"
 #include "core/pod/data.hpp"
 #include "core/pod/map.hpp"
+#include <pycall.hpp>
 
 namespace
 {
@@ -43,20 +44,9 @@ static PyTypeObject *core_vfs_filesystem_type = nullptr;
 // @return <i>reader</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_reader (core_vfs_filesystem_o *self, void *)
+tp_getter_reader (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_io_reader_to_pyobject (self->obj->get_reader ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_vfs_filesystem_o> (self, &mobius::core::vfs::filesystem::get_reader);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -173,7 +163,7 @@ tp_getter_metadata (core_vfs_filesystem_o *self, void *)
 // @brief Getters and setters structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"reader", (getter) tp_getter_reader, (setter) 0, "Volume reader object", nullptr},
+    {"reader", tp_getter_reader, nullptr, "Volume reader object", nullptr},
     {"offset", (getter) tp_getter_offset, (setter) 0, "Offset from the beginning of volume", nullptr},
     {"size", (getter) tp_getter_size, (setter) 0, "Size in bytes", nullptr},
     {"type", (getter) tp_getter_type, (setter) 0, "Filesystem type", nullptr},
@@ -264,28 +254,12 @@ static PyMethodDef tp_methods[] = {
 static PyObject *
 tp_new (PyTypeObject *, PyObject *args, PyObject *)
 {
-    // Parse input args
-    mobius::core::io::reader arg_reader;
-    std::uint64_t arg_offset;
-    std::string arg_type;
-
     try
     {
-        arg_reader = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_io_reader_from_pyobject);
-        arg_offset = mobius::py::get_arg<std::uint64_t> (args, 1);
-        arg_type = mobius::py::get_arg<std::string> (args, 2, "autodetect");
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
+        auto arg_reader = mobius::py::get_arg<mobius::core::io::reader> (args, 0);
+        auto arg_offset = mobius::py::get_arg<std::uint64_t> (args, 1);
+        auto arg_type = mobius::py::get_arg<std::string> (args, 2, "autodetect");
 
-    // Run C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
         mobius::core::vfs::filesystem fs;
 
         {
@@ -293,14 +267,17 @@ tp_new (PyTypeObject *, PyObject *args, PyObject *)
             fs = mobius::core::vfs::filesystem (arg_reader, arg_offset, arg_type);
         }
 
-        ret = pymobius_core_vfs_filesystem_to_pyobject (fs);
+        return pymobius_core_vfs_filesystem_to_pyobject (fs);
     }
     catch (const std::exception &e)
     {
         mobius::py::set_runtime_error (e.what ());
+        return nullptr;
     }
-
-    return ret;
+    catch (...)
+    {
+        return nullptr;
+    }
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

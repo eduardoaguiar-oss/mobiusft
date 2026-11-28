@@ -24,302 +24,231 @@
 #include <mobius/core/exception.inc>
 #include <mobius/core/io/bytearray_io.hpp>
 #include <pygil.hpp>
-#include <pymobius.hpp>
 #include <stdexcept>
+#include <pycall.hpp>
 
+namespace mobius::py
+{
 namespace
 {
-// @brief Global pointer to hold the heap-allocated type
-static PyTypeObject *core_io_reader_type = nullptr;
-
-} // namespace
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief is_seekable getter
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>size</i> Attribute getter
+// @param self Object
+// @return <i>size</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_is_seekable (core_io_reader_o *self, void *)
+tp_getter_size (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_seekable ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_io_reader_o> (self, &mobius::core::io::reader::get_size);
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief is_rewindable getter
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_is_rewindable (core_io_reader_o *self, void *)
-{
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_rewindable ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief size getter
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_getter_size (core_io_reader_o *self, void *)
-{
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_size ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief getters and setters structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Getters and setters structure
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"is_seekable",
-     (getter) tp_getter_is_seekable,
-     (setter) 0,
-     "check if reader is seekable",
-     nullptr},
-    {"is_rewindable",
-     (getter) tp_getter_is_rewindable,
-     (setter) 0,
-     "check if reader is rewindable",
-     nullptr},
-    {"size", (getter) tp_getter_size, (setter) 0, "data size in bytes", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr} // sentinel
+    {"size", tp_getter_size, nullptr, "Size in bytes", nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr}, // sentinel
 };
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Read method
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>eof</i> method implementation
+// @param self Object
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_read (core_io_reader_o *self, PyObject *args)
+tp_f_eof (PyObject *self, PyObject *)
 {
-    std::uint64_t arg_size = 0;
-
-    // parse input args
-    try
-    {
-        arg_size = mobius::py::get_arg<std::uint64_t> (args, 0, self->obj->get_size () - self->obj->tell ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (mobius::py::GIL () (self->obj->read (arg_size)));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_io_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method<core_io_reader_o> (self, &mobius::core::io::reader::eof);
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief tell method
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_block_size</i> method implementation
+// @param self Object
+// @return Block size in bytes
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_tell (core_io_reader_o *self, PyObject *)
+tp_f_get_block_size (PyObject *self, PyObject *)
 {
-    PyObject *ret = nullptr;
+    return mobius::py::call_method<core_io_reader_o> (self, &mobius::core::io::reader::get_block_size);
+}
 
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_size</i> method implementation
+// @param self Object
+// @return Size in bytes
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_size (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_io_reader_o> (self, &mobius::core::io::reader::get_size);
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>is_rewindable</i> method implementation
+// @param self Object
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_is_rewindable (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_io_reader_o> (self, &mobius::core::io::reader::is_rewindable);
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>is_seekable</i> method implementation
+// @param self Object
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_is_seekable (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_io_reader_o> (self, &mobius::core::io::reader::is_seekable);
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>is_sizeable</i> method implementation
+// @param self Object
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_is_sizeable (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_io_reader_o> (self, &mobius::core::io::reader::is_sizeable);
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>read</i> method implementation
+// @param self Object
+// @param arg Argument
+// @return Data
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_read (PyObject *self, PyObject *arg)
+{
     try
     {
-        ret = mobius::py::to_pyobject (self->obj->tell ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
+        auto cpp_self = reinterpret_cast<core_io_reader_o *> (self)->obj;
+        auto arg_size = (arg) ? mobius::py::get_arg<std::uint64_t> (arg) : cpp_self->get_size () - cpp_self->tell ();
 
-    return ret;
+        return mobius::py::call_method_nogil<core_io_reader_o> (self, &mobius::core::io::reader::read, arg_size);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>rewind</i> method implementation
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_rewind (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_io_reader_o> (self, &mobius::core::io::reader::rewind);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief seek method
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_seek (core_io_reader_o *self, PyObject *args)
+tp_f_seek (PyObject *self, PyObject *args)
 {
-    // parse input args
-    std::int64_t arg_offset;
-    std::uint32_t arg_whence = 0;
-
     try
     {
-        arg_offset = mobius::py::get_arg<std::int64_t> (args, 0);
-        arg_whence = mobius::py::get_arg<std::uint32_t> (args, 1, 0);
+        auto arg_offset = mobius::py::get_arg<std::int64_t> (args, 0);
+        auto arg_whence = mobius::py::get_arg<std::uint32_t> (args, 1, 0);
+
+        // convert 'whence' argument
+        mobius::core::io::reader::whence_type w;
+
+        if (arg_whence == 0)
+            w = mobius::core::io::reader::whence_type::beginning;
+
+        else if (arg_whence == 1)
+            w = mobius::core::io::reader::whence_type::current;
+
+        else if (arg_whence == 2)
+            w = mobius::core::io::reader::whence_type::end;
+
+        else
+        {
+            mobius::py::set_value_error ("invalid 'whence' argument");
+            return nullptr;
+        }
+
+        return mobius::py::call_method<core_io_reader_o> (self, &mobius::core::io::reader::seek, arg_offset, w);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
+}
 
-    // convert 'whence' argument
-    mobius::core::io::reader::whence_type w;
-
-    if (arg_whence == 0)
-        w = mobius::core::io::reader::whence_type::beginning;
-
-    else if (arg_whence == 1)
-        w = mobius::core::io::reader::whence_type::current;
-
-    else if (arg_whence == 2)
-        w = mobius::core::io::reader::whence_type::end;
-
-    else
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>skip</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_skip (PyObject *self, PyObject *arg)
+{
+    try
     {
-        mobius::py::set_value_error ("invalid 'whence' argument");
+        auto arg_size = mobius::py::get_arg<std::uint64_t> (arg);
+
+        return mobius::py::call_method<core_io_reader_o> (self, &mobius::core::io::reader::skip, arg_size);
+    }
+    catch (...)
+    {
         return nullptr;
     }
-
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        self->obj->seek (arg_offset, w);
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_io_error (e.what ());
-    }
-
-    return ret;
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief rewind method
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>tell</i> method implementation
+// @param self Object
+// @return Read position to the beginning of data
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_rewind (core_io_reader_o *self, PyObject *)
+tp_f_tell (PyObject *self, PyObject *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        self->obj->rewind ();
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method<core_io_reader_o> (self, &mobius::core::io::reader::tell);
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief skip method
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_skip (core_io_reader_o *self, PyObject *args)
-{
-    // parse input args
-    std::uint64_t arg_size;
-
-    try
-    {
-        arg_size = mobius::py::get_arg<std::uint64_t> (args, 0);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        self->obj->skip (arg_size);
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <b>get_block_size</b> method
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_block_size (core_io_reader_o *self, PyObject *)
-{
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->tell ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyMethodDef tp_methods[] = {
-    {"read", (PyCFunction) tp_f_read, METH_VARARGS, "Read bytes from reader"},
-    {"tell", (PyCFunction) tp_f_tell, METH_VARARGS, "Get current read position"},
-    {"seek", (PyCFunction) tp_f_seek, METH_VARARGS, "Set current read position"},
-    {"rewind", (PyCFunction) tp_f_rewind, METH_VARARGS, "Set current read position to the beginning of data"},
-    {"skip", (PyCFunction) tp_f_skip, METH_VARARGS, "Set read position n bytes ahead"},
-    {"get_block_size", (PyCFunction) tp_f_get_block_size, METH_VARARGS, "Get optimum block size"},
-    {nullptr, nullptr, 0, nullptr} // sentinel
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyMethodDef tp_methods[] =
+{
+    {"eof", tp_f_eof, METH_NOARGS, "eof()\n--\n\nCheck if end-of-file indicator is set"},
+    {"get_block_size", tp_f_get_block_size, METH_NOARGS, "get_block_size()\n--\n\nGet default block size"},
+    {"get_size", tp_f_get_size, METH_NOARGS, "get_size()\n--\n\nGet size"},
+    {"is_rewindable", tp_f_is_rewindable, METH_NOARGS, "is_rewindable()\n--\n\nCheck if reader is rewindable"},
+    {"is_seekable", tp_f_is_seekable, METH_NOARGS, "is_seekable()\n--\n\nCheck if reader is seekable"},
+    {"is_sizeable", tp_f_is_sizeable, METH_NOARGS, "is_sizeable()\n--\n\nCheck if reader is sizeable"},
+    {"read", tp_f_read, METH_O, "read(size)\n--\n\nRead bytes from reader"},
+    {"rewind", tp_f_rewind, METH_NOARGS, "rewind()\n--\n\nSet read position to the beginning of data"},
+    {"seek", tp_f_seek, METH_VARARGS, "seek(offset,w)\n--\n\nSet read position"},
+    {"skip", tp_f_skip, METH_O, "skip(size)\n--\n\nSkip n bytes from current read position"},
+    {"tell", tp_f_tell, METH_NOARGS, "tell()\n--\n\nGet read position"},
+    {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief tp_dealloc
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>reader</i> deallocator
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
-tp_dealloc (core_io_reader_o *self)
+tp_dealloc (PyObject *self)
 {
-    PyTypeObject *tp = Py_TYPE (self);
-    delete self->obj;
-    tp->tp_free (reinterpret_cast<PyObject *> (self));
-    Py_DECREF (tp);
+    auto py_self = reinterpret_cast<core_io_reader_o *> (self);
+    delete py_self->obj;
+    py_self->obj = nullptr;
+
+    PyTypeObject *type = Py_TYPE (self);
+    type->tp_free (self);
+    Py_DECREF (type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -327,7 +256,7 @@ tp_dealloc (core_io_reader_o *self)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyType_Slot core_io_reader_slots[] = {
     {Py_tp_dealloc, reinterpret_cast<void *> (tp_dealloc)},
-    {Py_tp_doc, const_cast<char *> ("core.io.reader class")},
+    {Py_tp_doc, const_cast<char *> ("mobius.core.io.reader()\n\n--\n\nreader class")},
     {Py_tp_getset, reinterpret_cast<void *> (tp_getset)},
     {Py_tp_methods, reinterpret_cast<void *> (tp_methods)},
     {0, nullptr} // Sentinel
@@ -340,56 +269,48 @@ static PyType_Spec core_io_reader_spec = {
     .name = "mobius.core.io.reader",
     .basicsize = sizeof (core_io_reader_o),
     .itemsize = 0,
-    .flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_IMMUTABLETYPE | Py_TPFLAGS_IMMUTABLETYPE,
+    .flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_IMMUTABLETYPE | Py_TPFLAGS_IMMUTABLETYPE | Py_TPFLAGS_DISALLOW_INSTANTIATION,
     .slots = core_io_reader_slots,
 };
 
+} // namespace
+
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>mobius.core.io.reader</i> type
+// @brief Get the type object for core_io_reader
+// @return PyTypeObject pointer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject
-new_core_io_reader_type ()
+PyTypeObject *
+get_core_io_reader_type ()
 {
-    // If type is already created, return it
-    if (core_io_reader_type)
-        return mobius::py::pytypeobject (core_io_reader_type);
+    // @brief Pointer to hold the heap-allocated type
+    static PyTypeObject *core_io_reader_type = nullptr;
 
-    // Allocate type from spec
-    core_io_reader_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_io_reader_spec));
+    if (!core_io_reader_type)
+        core_io_reader_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_io_reader_spec));
 
-    // Create type
-    mobius::py::pytypeobject type (core_io_reader_type);
-    type.create ();
-
-    return type;
+    return core_io_reader_type;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Check if value is an instance of <i>core.io.reader</i>
+// @brief Check if value is an instance of <i>reader</i>
 // @param value Python value
 // @return true/false
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 bool
 pymobius_core_io_reader_check (PyObject *value)
 {
-    if (!core_io_reader_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.io.reader type is not initialized"));
-
-    return mobius::py::isinstance (value, core_io_reader_type);
+    return mobius::py::isinstance (value, get_core_io_reader_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>core.io.reader</i> Python object from C++ object
+// @brief Create <i>reader</i> Python object from C++ object
 // @param obj C++ object
-// @return New core.io.reader object
+// @return New reader object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-pymobius_core_io_reader_to_pyobject (const mobius::core::io::reader &obj)
+to_pyobject (const mobius::core::io::reader& obj)
 {
-    if (!core_io_reader_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.io.reader type is not initialized"));
-
-    return mobius::py::to_pyobject_nullable<core_io_reader_o> (obj, core_io_reader_type);
+    return mobius::py::to_pyobject_nullable <core_io_reader_o> (obj, get_core_io_reader_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -400,9 +321,6 @@ pymobius_core_io_reader_to_pyobject (const mobius::core::io::reader &obj)
 mobius::core::io::reader
 pymobius_core_io_reader_from_pyobject (PyObject *value)
 {
-    if (!core_io_reader_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.io.reader type is not initialized"));
-
     mobius::core::io::reader reader;
 
     if (pymobius_core_io_reader_check (value))
@@ -433,36 +351,20 @@ pymobius_core_io_reader_from_pyobject (PyObject *value)
 // @return Python object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_io_new_slice_reader (PyObject *, PyObject *args)
+f_core_io_new_slice_reader (PyObject *, PyObject *args)
 {
-    // parse arguments
-    mobius::core::io::reader arg_reader;
-    std::int64_t arg_pos;
-    std::int64_t arg_end = -1;
-
     try
     {
-        arg_reader = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_io_reader_from_pyobject);
-        arg_pos = mobius::py::get_arg<std::int64_t> (args, 1);
-        arg_end = mobius::py::get_arg<std::int64_t> (args, 2, -1);
+        auto arg_reader = mobius::py::get_arg<mobius::core::io::reader> (args, 0);
+        auto arg_pos = mobius::py::get_arg<std::int64_t> (args, 1);
+        auto arg_end = mobius::py::get_arg<std::int64_t> (args, 2, -1);
+
+        return mobius::py::call_function (mobius::core::io::new_slice_reader, arg_reader, arg_pos, arg_end);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_io_reader_to_pyobject (mobius::core::io::new_slice_reader (arg_reader, arg_pos, arg_end));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
 }
+
+} // namespace mobius::py

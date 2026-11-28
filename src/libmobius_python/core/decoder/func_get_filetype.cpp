@@ -21,49 +21,26 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "core/io/reader.hpp"
-#include <Python.h>
 #include <mobius/core/decoder/filetype.hpp>
-#include <pygil.hpp>
-#include <pymobius.hpp>
+#include <pycall.hpp>
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief get_filetype function
 // @param self function object
-// @param args argument list
+// @param arg Argument (reader)
 // @return Python object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-decoder_func_get_filetype (PyObject *, PyObject *args)
+decoder_func_get_filetype (PyObject *, PyObject *arg)
 {
-    // parse input args
-    mobius::core::io::reader arg_reader;
-
     try
     {
-        arg_reader = mobius::py::get_arg_as_cpp (
-            args, 0, pymobius_core_io_reader_from_pyobject);
+        auto arg_reader = mobius::py::get_arg<mobius::core::io::reader> (arg);
+
+        return mobius::py::call_function_nogil (mobius::core::decoder::get_filetype, arg_reader);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        auto filetype = mobius::py::GIL () (
-            mobius::core::decoder::get_filetype (arg_reader));
-
-        ret = mobius::py::to_pyobject (filetype);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
 }

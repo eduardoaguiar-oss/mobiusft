@@ -27,7 +27,7 @@
 #include <stdexcept>
 #include "core/io/reader.hpp"
 #include "core/pod/data.hpp"
-#include "module.hpp"
+#include <pycall.hpp>
 
 namespace
 {
@@ -383,9 +383,7 @@ tp_new (PyTypeObject *type, PyObject *args, PyObject *)
 
     try
     {
-        arg_reader = mobius::py::get_arg_as_cpp (
-            args, 0, pymobius_core_io_reader_from_pyobject
-        );
+        arg_reader = mobius::py::get_arg<mobius::core::io::reader> (args, 0);
         version = mobius::py::get_arg<std::uint32_t> (
             args, 1, mobius::core::decoder::qdatastream::QT_NEWEST
         );

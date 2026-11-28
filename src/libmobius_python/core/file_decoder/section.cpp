@@ -27,6 +27,7 @@
 #include <pymobius.hpp>
 #include <stdexcept>
 #include "core/io/reader.hpp"
+#include <pycall.hpp>
 
 namespace
 {
@@ -189,22 +190,9 @@ tp_f_get_children (core_file_decoder_section_o *self, PyObject *)
 // @return Reader object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_new_reader (core_file_decoder_section_o *self, PyObject *)
+tp_f_new_reader (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_io_reader_to_pyobject (self->obj->new_reader ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_file_decoder_section_o> (self, &mobius::core::file_decoder::section::new_reader);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -274,8 +262,7 @@ static PyMethodDef tp_methods[] = {
      "Create child section"},
     {"get_children", (PyCFunction) tp_f_get_children, METH_VARARGS,
      "Get children sections"},
-    {"new_reader", (PyCFunction) tp_f_new_reader, METH_VARARGS,
-     "Create new reader for file section"},
+    {"new_reader", tp_f_new_reader, METH_NOARGS, "Create new reader for file section"},
     {"set_data", (PyCFunction) tp_f_set_data, METH_VARARGS,
      "Set alternative data stream"},
     {"end", (PyCFunction) tp_f_end, METH_VARARGS, "End file section"},
@@ -298,9 +285,7 @@ tp_new (PyTypeObject *type, PyObject *args, PyObject *)
 
     try
     {
-        arg_reader = mobius::py::get_arg_as_cpp (
-            args, 0, pymobius_core_io_reader_from_pyobject
-        );
+        arg_reader = mobius::py::get_arg<mobius::core::io::reader> (args, 0);
         arg_name = mobius::py::get_arg<std::string> (args, 1);
     }
     catch (const std::exception &e)

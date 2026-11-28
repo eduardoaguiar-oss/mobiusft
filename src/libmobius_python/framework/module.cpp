@@ -118,7 +118,7 @@ class sampling_file_callback
     {
         mobius::py::GIL_guard gil_guard;
 
-        f_ (mobius::py::to_pyobject (sampling_id), pymobius_core_io_reader_to_pyobject (reader));
+        f_ (mobius::py::to_pyobject (sampling_id), mobius::py::to_pyobject (reader));
     }
 
   private:

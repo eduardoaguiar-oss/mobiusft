@@ -264,8 +264,7 @@ tp_new (PyTypeObject *type, PyObject *args, PyObject *)
 
     try
     {
-        arg_reader = mobius::py::get_arg_as_cpp (
-            args, 0, pymobius_core_io_reader_from_pyobject);
+        arg_reader = mobius::py::get_arg<mobius::core::io::reader> (args, 0);
     }
     catch (const std::exception &e)
     {

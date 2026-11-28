@@ -26,7 +26,7 @@
 #include <pymobius.hpp>
 #include <stdexcept>
 #include "core/io/reader.hpp"
-#include "module.hpp"
+#include <pycall.hpp>
 
 namespace
 {
@@ -1050,7 +1050,7 @@ tp_new (PyTypeObject *type, PyObject *args, PyObject *)
 
     try
     {
-        arg_reader = pymobius_core_io_reader_from_pyobject (mobius::py::get_arg (args, 0));
+        auto arg_reader = mobius::py::get_arg<mobius::core::io::reader> (args, 0);
     }
     catch (const std::exception &e)
     {

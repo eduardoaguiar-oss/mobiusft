@@ -399,22 +399,9 @@ tp_f_set_available (PyObject *self, PyObject *arg)
 // @return New reader
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_new_reader (core_vfs_block_o *self, PyObject *)
+tp_f_new_reader (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_io_reader_to_pyobject (self->obj->new_reader ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_vfs_block_o> (self, &mobius::core::vfs::block::new_reader);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -478,7 +465,7 @@ static PyMethodDef tp_methods[] = {
     {"set_complete", tp_f_set_complete, METH_O, "Set complete flag"},
     {"is_available", tp_f_is_available, METH_NOARGS, "Is block available"},
     {"set_available", tp_f_set_available, METH_O, "Set available flag"},
-    {"new_reader", (PyCFunction) tp_f_new_reader, METH_VARARGS, "Create new reader"},
+    {"new_reader", tp_f_new_reader, METH_NOARGS, "Create new reader"},
     {"new_slice_block", (PyCFunction) tp_f_new_slice_block, METH_VARARGS, "Create new slice block"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };

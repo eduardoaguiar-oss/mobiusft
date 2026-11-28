@@ -52,7 +52,7 @@ static PyMethodDef module_methods[] = {
     {"new_folder_by_path", func_new_folder_by_path, METH_VARARGS, "Create folder by path"},
     {"new_folder_by_url", func_new_folder_by_url, METH_VARARGS, "Create folder by URL"},
     {"new_path_from_win", func_new_path_from_win, METH_VARARGS, "Create path from Win path"},
-    {"new_slice_reader", func_io_new_slice_reader, METH_VARARGS, "Create slice reader"},
+    {"new_slice_reader", mobius::py::f_core_io_new_slice_reader, METH_VARARGS, "Create slice reader"},
     {"new_uri_from_path", func_new_uri_from_path, METH_VARARGS, "Create URI from path"},
     {"set_tempdir_path", mobius::py::f_core_io_set_tempdir_path, METH_O, "Set temporary directory path"},
     {"to_win_path", func_to_win_path, METH_VARARGS, "Convert path to Win path string"},
@@ -90,7 +90,7 @@ new_core_io_module ()
     module.add_type ("folder", new_core_io_folder_type ());
     module.add_type ("line_reader", new_core_io_line_reader_type ());
     module.add_type ("path", new_core_io_path_type ());
-    module.add_type ("reader", new_core_io_reader_type ());
+    module.add_type ("reader", mobius::py::get_core_io_reader_type ());
     module.add_type ("sequential_reader_adaptor", new_core_io_sequential_reader_adaptor_type ());
     module.add_type ("stream", new_core_io_stream_type ());
     module.add_type ("tempfile", mobius::py::get_core_io_tempfile_type ());
