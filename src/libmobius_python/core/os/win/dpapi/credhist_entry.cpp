@@ -22,9 +22,7 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "credhist_entry.hpp"
-#include "module.hpp"
-#include <pygil.hpp>
-#include <pymobius.hpp>
+#include <pycall.hpp>
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Check if object type is <i>credhist_entry</i>
@@ -34,8 +32,7 @@
 bool
 pymobius_core_os_win_dpapi_credhist_entry_check (PyObject *pyobj)
 {
-    return PyObject_IsInstance (
-        pyobj, (PyObject *) &core_os_win_dpapi_credhist_entry_t);
+    return PyObject_IsInstance (pyobj, (PyObject *) &core_os_win_dpapi_credhist_entry_t);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -44,14 +41,12 @@ pymobius_core_os_win_dpapi_credhist_entry_check (PyObject *pyobj)
 // @return new credhist_entry object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-pymobius_core_os_win_dpapi_credhist_entry_to_pyobject (
-    mobius::core::os::win::dpapi::credhist_entry obj)
+pymobius_core_os_win_dpapi_credhist_entry_to_pyobject (mobius::core::os::win::dpapi::credhist_entry obj)
 {
     PyObject *ret = _PyObject_New (&core_os_win_dpapi_credhist_entry_t);
 
     if (ret)
-        ((core_os_win_dpapi_credhist_entry_o *) ret)->obj =
-            new mobius::core::os::win::dpapi::credhist_entry (obj);
+        ((core_os_win_dpapi_credhist_entry_o *) ret)->obj = new mobius::core::os::win::dpapi::credhist_entry (obj);
 
     return ret;
 }
@@ -65,12 +60,12 @@ mobius::core::os::win::dpapi::credhist_entry
 pymobius_core_os_win_dpapi_credhist_entry_from_pyobject (PyObject *value)
 {
     if (!pymobius_core_os_win_dpapi_credhist_entry_check (value))
-        throw std::invalid_argument (
-            MOBIUS_EXCEPTION_MSG ("object must be an instance of "
-                                  "mobius.core.os.win.dpapi.credhist_entry"));
+        throw std::invalid_argument (MOBIUS_EXCEPTION_MSG (
+            "object must be an instance of "
+            "mobius.core.os.win.dpapi.credhist_entry"
+        ));
 
-    return *(
-        reinterpret_cast<core_os_win_dpapi_credhist_entry_o *> (value)->obj);
+    return *(reinterpret_cast<core_os_win_dpapi_credhist_entry_o *> (value)->obj);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -173,8 +168,7 @@ tp_getter_iterations (core_os_win_dpapi_credhist_entry_o *self, void *)
 
     try
     {
-        ret =
-            mobius::py::to_pyobject (self->obj->get_iterations ());
+        ret = mobius::py::to_pyobject (self->obj->get_iterations ());
     }
     catch (const std::exception &e)
     {
@@ -196,8 +190,7 @@ tp_getter_cipher_id (core_os_win_dpapi_credhist_entry_o *self, void *)
 
     try
     {
-        ret =
-            mobius::py::to_pyobject (self->obj->get_cipher_id ());
+        ret = mobius::py::to_pyobject (self->obj->get_cipher_id ());
     }
     catch (const std::exception &e)
     {
@@ -321,184 +314,113 @@ tp_getter_hash_ntlm (core_os_win_dpapi_credhist_entry_o *self, void *)
 // @brief Getters and setters structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"revision", (getter) tp_getter_revision, (setter) 0,
-     "Struct revision", nullptr},
-    {"guid", (getter) tp_getter_guid, (setter) 0, "GUID",
-     nullptr},
-    {"type", (getter) tp_getter_type, (setter) 0, "Type",
-     nullptr},
-    {"hash_id", (getter) tp_getter_hash_id, (setter) 0,
-     "Hash algorithm ID", nullptr},
-    {"iterations", (getter) tp_getter_iterations, (setter) 0,
-     "Number of key iterations", nullptr},
-    {"cipher_id", (getter) tp_getter_cipher_id, (setter) 0,
-     "Cipher algorithm ID", nullptr},
-    {"salt", (getter) tp_getter_salt, (setter) 0, "Salt",
-     nullptr},
-    {"sid", (getter) tp_getter_sid, (setter) 0, "SID",
-     nullptr},
-    {"cipher_text", (getter) tp_getter_cipher_text, (setter) 0,
-     "Cipher text", nullptr},
-    {"hash_sha1", (getter) tp_getter_hash_sha1, (setter) 0,
-     "SHA1 hash value", nullptr},
-    {"hash_ntlm", (getter) tp_getter_hash_ntlm, (setter) 0,
-     "NTLM hash value", nullptr},
+    {"revision", (getter) tp_getter_revision, (setter) 0, "Struct revision", nullptr},
+    {"guid", (getter) tp_getter_guid, (setter) 0, "GUID", nullptr},
+    {"type", (getter) tp_getter_type, (setter) 0, "Type", nullptr},
+    {"hash_id", (getter) tp_getter_hash_id, (setter) 0, "Hash algorithm ID", nullptr},
+    {"iterations", (getter) tp_getter_iterations, (setter) 0, "Number of key iterations", nullptr},
+    {"cipher_id", (getter) tp_getter_cipher_id, (setter) 0, "Cipher algorithm ID", nullptr},
+    {"salt", (getter) tp_getter_salt, (setter) 0, "Salt", nullptr},
+    {"sid", (getter) tp_getter_sid, (setter) 0, "SID", nullptr},
+    {"cipher_text", (getter) tp_getter_cipher_text, (setter) 0, "Cipher text", nullptr},
+    {"hash_sha1", (getter) tp_getter_hash_sha1, (setter) 0, "SHA1 hash value", nullptr},
+    {"hash_ntlm", (getter) tp_getter_hash_ntlm, (setter) 0, "NTLM hash value", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr} // sentinel
 };
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>decrypt_with_key</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_decrypt_with_key (core_os_win_dpapi_credhist_entry_o *self, PyObject *args)
+tp_f_decrypt_with_key (PyObject *self, PyObject *arg)
 {
-    // parse input args
-    mobius::core::bytearray arg_key;
-
     try
     {
-        arg_key = mobius::py::get_arg<mobius::core::bytearray> (args, 0);
+        auto arg_key = mobius::py::get_arg<mobius::core::bytearray> (arg);
+
+        return mobius::py::call_method_nogil<core_os_win_dpapi_credhist_entry_o> (
+            self,
+            &mobius::core::os::win::dpapi::credhist_entry::decrypt_with_key,
+            arg_key
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        auto rc = mobius::py::GIL () (self->obj->decrypt_with_key (arg_key));
-        ret = mobius::py::to_pyobject (rc);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>decrypt_with_password_hash</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_decrypt_with_password_hash (core_os_win_dpapi_credhist_entry_o *self,
-                                 PyObject *args)
+tp_f_decrypt_with_password_hash (PyObject *self, PyObject *arg)
 {
-    // parse input args
-    mobius::core::bytearray arg_password_hash;
-
     try
     {
-        arg_password_hash = mobius::py::get_arg<mobius::core::bytearray> (args, 0);
+        auto arg_password_hash = mobius::py::get_arg<mobius::core::bytearray> (arg);
+
+        return mobius::py::call_method_nogil<core_os_win_dpapi_credhist_entry_o> (
+            self,
+            &mobius::core::os::win::dpapi::credhist_entry::decrypt_with_password_hash,
+            arg_password_hash
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        auto rc = mobius::py::GIL () (
-            self->obj->decrypt_with_password_hash (arg_password_hash));
-
-        ret = mobius::py::to_pyobject (rc);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>decrypt_with_password</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_decrypt_with_password (core_os_win_dpapi_credhist_entry_o *self,
-                            PyObject *args)
+tp_f_decrypt_with_password (PyObject *self, PyObject *arg)
 {
-    // parse input args
-    std::string arg_password;
-
     try
     {
-        arg_password = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_password = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method_nogil<core_os_win_dpapi_credhist_entry_o> (
+            self,
+            &mobius::core::os::win::dpapi::credhist_entry::decrypt_with_password,
+            arg_password
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        auto rc = mobius::py::GIL () (
-            self->obj->decrypt_with_password (arg_password));
-        ret = mobius::py::to_pyobject (rc);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>is_decrypted</i> method implementation
 // @param self Object
-// @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_is_decrypted (core_os_win_dpapi_credhist_entry_o *self, PyObject *)
+tp_f_is_decrypted (PyObject *self, PyObject *)
 {
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_decrypted ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    return ret;
+    return mobius::py::call_method<core_os_win_dpapi_credhist_entry_o> (
+        self,
+        &mobius::core::os::win::dpapi::credhist_entry::is_decrypted
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"decrypt_with_key", (PyCFunction) tp_f_decrypt_with_key,
-     METH_VARARGS, "Decrypt entry using key"},
-    {"decrypt_with_password_hash",
-     (PyCFunction) tp_f_decrypt_with_password_hash, METH_VARARGS,
-     "Decrypt entry using password hash"},
-    {"decrypt_with_password", (PyCFunction) tp_f_decrypt_with_password,
-     METH_VARARGS, "Decrypt entry using password"},
-    {"is_decrypted", (PyCFunction) tp_f_is_decrypted, METH_VARARGS,
-     "Check if entry is decrypted"},
+    {"decrypt_with_key", tp_f_decrypt_with_key, METH_O, "Decrypt entry using key"},
+    {"decrypt_with_password", tp_f_decrypt_with_password, METH_O, "Decrypt entry using password"},
+    {"decrypt_with_password_hash", tp_f_decrypt_with_password_hash, METH_O, "Decrypt entry using password hash"},
+    {"is_decrypted", tp_f_is_decrypted, METH_NOARGS, "Check if entry is decrypted"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 

@@ -21,11 +21,9 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "blob.hpp"
-#include "core/io/reader.hpp"
-#include "module.hpp"
 #include <mobius/core/io/bytearray_io.hpp>
-#include <pygil.hpp>
-#include <pymobius.hpp>
+#include "core/io/reader.hpp"
+#include <pycall.hpp>
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Check if object is an instance of <i>mobius.core.os.win.dpapi.blob</i>
@@ -44,14 +42,12 @@ pymobius_core_os_win_dpapi_blob_check (PyObject *pyobj)
 // @return new blob object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-pymobius_core_os_win_dpapi_blob_to_pyobject (
-    mobius::core::os::win::dpapi::blob obj)
+pymobius_core_os_win_dpapi_blob_to_pyobject (mobius::core::os::win::dpapi::blob obj)
 {
     PyObject *ret = _PyObject_New (&core_os_win_dpapi_blob_t);
 
     if (ret)
-        ((core_os_win_dpapi_blob_o *) ret)->obj =
-            new mobius::core::os::win::dpapi::blob (obj);
+        ((core_os_win_dpapi_blob_o *) ret)->obj = new mobius::core::os::win::dpapi::blob (obj);
 
     return ret;
 }
@@ -65,8 +61,9 @@ mobius::core::os::win::dpapi::blob
 pymobius_core_os_win_dpapi_blob_from_pyobject (PyObject *value)
 {
     if (!pymobius_core_os_win_dpapi_blob_check (value))
-        throw std::invalid_argument (MOBIUS_EXCEPTION_MSG (
-            "object must be an instance of mobius.core.os.win.dpapi.blob"));
+        throw std::invalid_argument (
+            MOBIUS_EXCEPTION_MSG ("object must be an instance of mobius.core.os.win.dpapi.blob")
+        );
 
     return *(reinterpret_cast<core_os_win_dpapi_blob_o *> (value)->obj);
 }
@@ -77,20 +74,12 @@ pymobius_core_os_win_dpapi_blob_from_pyobject (PyObject *value)
 // @return <i>revision</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_revision (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_revision (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_revision ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_revision
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -99,21 +88,12 @@ tp_getter_revision (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>provider_guid</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_provider_guid (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_provider_guid (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_provider_guid ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_provider_guid
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -122,21 +102,12 @@ tp_getter_provider_guid (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>master_key_revision</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_master_key_revision (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_master_key_revision (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_master_key_revision ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_master_key_revision
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -145,21 +116,12 @@ tp_getter_master_key_revision (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>master_key_guid</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_master_key_guid (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_master_key_guid (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_master_key_guid ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_master_key_guid
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -168,20 +130,9 @@ tp_getter_master_key_guid (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>flags</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_flags (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_flags (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_flags ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (self, &mobius::core::os::win::dpapi::blob::get_flags);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -190,21 +141,12 @@ tp_getter_flags (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>description</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_description (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_description (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_description ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_description
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -213,21 +155,12 @@ tp_getter_description (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>cipher_id</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_cipher_id (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_cipher_id (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret =
-            mobius::py::to_pyobject (self->obj->get_cipher_id ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_cipher_id
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -236,21 +169,12 @@ tp_getter_cipher_id (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>key_length</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_key_length (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_key_length (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret =
-            mobius::py::to_pyobject (self->obj->get_key_length ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_key_length
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -259,20 +183,9 @@ tp_getter_key_length (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>salt</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_salt (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_salt (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_salt ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (self, &mobius::core::os::win::dpapi::blob::get_salt);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -281,20 +194,12 @@ tp_getter_salt (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>hmac_key</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_hmac_key (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_hmac_key (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_hmac_key ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_hmac_key
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -303,20 +208,12 @@ tp_getter_hmac_key (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>hash_id</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_hash_id (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_hash_id (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_hash_id ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_hash_id
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -325,21 +222,12 @@ tp_getter_hash_id (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>hash_length</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_hash_length (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_hash_length (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_hash_length ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_hash_length
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -348,20 +236,12 @@ tp_getter_hash_length (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>hmac_value</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_hmac_value (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_hmac_value (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_hmac_value ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_hmac_value
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -370,20 +250,12 @@ tp_getter_hmac_value (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>cipher_text</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_cipher_text (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_cipher_text (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_cipher_text ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_cipher_text
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -392,20 +264,12 @@ tp_getter_cipher_text (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>plain_text</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_plain_text (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_plain_text (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_plain_text ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_plain_text
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -414,20 +278,12 @@ tp_getter_plain_text (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>signature</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_signature (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_signature (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_signature ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_signature
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -436,61 +292,35 @@ tp_getter_signature (core_os_win_dpapi_blob_o *self, void *)
 // @return <i>signature</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_signature_data (core_os_win_dpapi_blob_o *self, void *)
+tp_getter_signature_data (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_signature_data ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_dpapi_blob_o> (
+        self,
+        &mobius::core::os::win::dpapi::blob::get_signature_data
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Getters and setters structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"revision", (getter) tp_getter_revision, nullptr,
-     "Struct revision", nullptr},
-    {"provider_guid", (getter) tp_getter_provider_guid, nullptr,
-     "Provider GUID", nullptr},
-    {"master_key_revision", (getter) tp_getter_master_key_revision,
-     nullptr, "Master key revision", nullptr},
-    {"master_key_guid", (getter) tp_getter_master_key_guid, nullptr,
-     "Master key GUID", nullptr},
-    {"flags", (getter) tp_getter_flags, nullptr, "Flags",
-     nullptr},
-    {"description", (getter) tp_getter_description, nullptr,
-     "Description", nullptr},
-    {"cipher_id", (getter) tp_getter_cipher_id, nullptr,
-     "Cipher algorithm ID", nullptr},
-    {"key_length", (getter) tp_getter_key_length, nullptr,
-     "Key length in bytes", nullptr},
-    {"salt", (getter) tp_getter_salt, nullptr, "Salt",
-     nullptr},
-    {"hmac_key", (getter) tp_getter_hmac_key, nullptr,
-     "HMAC key value", nullptr},
-    {"hash_id", (getter) tp_getter_hash_id, nullptr,
-     "Hash algorithm ID", nullptr},
-    {"hash_length", (getter) tp_getter_hash_length, nullptr,
-     "Hash length in bytes", nullptr},
-    {"hmac_value", (getter) tp_getter_hmac_value, nullptr,
-     "HMAC value", nullptr},
-    {"cipher_text", (getter) tp_getter_cipher_text, nullptr,
-     "Cipher text", nullptr},
-    {"plain_text", (getter) tp_getter_plain_text, nullptr,
-     "Plain text", nullptr},
-    {"signature", (getter) tp_getter_signature, nullptr,
-     "Signature", nullptr},
-    {"signature_data", (getter) tp_getter_signature_data, nullptr,
-     "Signature data", nullptr},
+    {"cipher_id", tp_getter_cipher_id, nullptr, "Cipher algorithm ID", nullptr},
+    {"cipher_text", tp_getter_cipher_text, nullptr, "Cipher text", nullptr},
+    {"description", tp_getter_description, nullptr, "Description", nullptr},
+    {"flags", (getter) tp_getter_flags, nullptr, "Flags", nullptr},
+    {"hash_id", tp_getter_hash_id, nullptr, "Hash algorithm ID", nullptr},
+    {"hash_length", tp_getter_hash_length, nullptr, "Hash length in bytes", nullptr},
+    {"hmac_key", tp_getter_hmac_key, nullptr, "HMAC key value", nullptr},
+    {"hmac_value", tp_getter_hmac_value, nullptr, "HMAC value", nullptr},
+    {"key_length", tp_getter_key_length, nullptr, "Key length in bytes", nullptr},
+    {"master_key_guid", tp_getter_master_key_guid, nullptr, "Master key GUID", nullptr},
+    {"master_key_revision", tp_getter_master_key_revision, nullptr, "Master key revision", nullptr},
+    {"plain_text", tp_getter_plain_text, nullptr, "Plain text", nullptr},
+    {"provider_guid", tp_getter_provider_guid, nullptr, "Provider GUID", nullptr},
+    {"revision", tp_getter_revision, nullptr, "Struct revision", nullptr},
+    {"salt", tp_getter_salt, nullptr, "Salt", nullptr},
+    {"signature", tp_getter_signature, nullptr, "Signature", nullptr},
+    {"signature_data", tp_getter_signature_data, nullptr, "Signature data", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr} // sentinel
 };
 
@@ -501,40 +331,24 @@ static PyGetSetDef tp_getset[] = {
 // @return None
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_test_key (core_os_win_dpapi_blob_o *self, PyObject *args)
+tp_f_test_key (PyObject *self, PyObject *args)
 {
-    // parse input args
-    mobius::core::bytearray arg_key;
-    mobius::core::bytearray arg_entropy;
-
     try
     {
-        arg_key = mobius::py::get_arg<mobius::core::bytearray> (args, 0);
-        arg_entropy = mobius::py::get_arg<mobius::core::bytearray> (
-            args, 1, mobius::core::bytearray ());
+        auto arg_key = mobius::py::get_arg<mobius::core::bytearray> (args, 0);
+        auto arg_entropy = mobius::py::get_arg<mobius::core::bytearray> (args, 1, {});
+
+        return mobius::py::call_method_nogil<core_os_win_dpapi_blob_o> (
+            self,
+            &mobius::core::os::win::dpapi::blob::test_key,
+            arg_key,
+            arg_entropy
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        auto rc =
-            mobius::py::GIL () (self->obj->test_key (arg_key, arg_entropy));
-        ret = mobius::py::to_pyobject (rc);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -544,39 +358,24 @@ tp_f_test_key (core_os_win_dpapi_blob_o *self, PyObject *args)
 // @return None
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_decrypt (core_os_win_dpapi_blob_o *self, PyObject *args)
+tp_f_decrypt (PyObject *self, PyObject *args)
 {
-    // parse input args
-    mobius::core::bytearray arg_key;
-    mobius::core::bytearray arg_entropy;
-
     try
     {
-        arg_key = mobius::py::get_arg<mobius::core::bytearray> (args, 0);
-        arg_entropy = mobius::py::get_arg<mobius::core::bytearray> (
-            args, 1, mobius::core::bytearray ());
+        auto arg_key = mobius::py::get_arg<mobius::core::bytearray> (args, 0);
+        auto arg_entropy = mobius::py::get_arg<mobius::core::bytearray> (args, 1, {});
+
+        return mobius::py::call_method_nogil<core_os_win_dpapi_blob_o> (
+            self,
+            &mobius::core::os::win::dpapi::blob::decrypt,
+            arg_key,
+            arg_entropy
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        auto rc =
-            mobius::py::GIL () (self->obj->decrypt (arg_key, arg_entropy));
-        ret = mobius::py::to_pyobject (rc);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -586,34 +385,18 @@ tp_f_decrypt (core_os_win_dpapi_blob_o *self, PyObject *args)
 // @return true/false
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_is_decrypted (core_os_win_dpapi_blob_o *self, PyObject *)
+tp_f_is_decrypted (PyObject *self, PyObject *)
 {
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_decrypted ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
+    return mobius::py::call_method<core_os_win_dpapi_blob_o> (self, &mobius::core::os::win::dpapi::blob::is_decrypted);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"test_key", (PyCFunction) tp_f_test_key, METH_VARARGS,
-     "Test if key is the right one"},
-    {"decrypt", (PyCFunction) tp_f_decrypt, METH_VARARGS,
-     "Decrypt BLOB using key"},
-    {"is_decrypted", (PyCFunction) tp_f_is_decrypted, METH_VARARGS,
-     "Check if BLOB is decrypted"},
+    {"decrypt", tp_f_decrypt, METH_VARARGS, "Decrypt BLOB using key"},
+    {"is_decrypted", tp_f_is_decrypted, METH_VARARGS, "Check if BLOB is decrypted"},
+    {"test_key", tp_f_test_key, METH_VARARGS, "Test if key is the right one"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 
@@ -641,8 +424,7 @@ tp_new (PyTypeObject *type, PyObject *args, PyObject *)
     }
 
     // create object
-    core_os_win_dpapi_blob_o *ret =
-        reinterpret_cast<core_os_win_dpapi_blob_o *> (type->tp_alloc (type, 0));
+    core_os_win_dpapi_blob_o *ret = reinterpret_cast<core_os_win_dpapi_blob_o *> (type->tp_alloc (type, 0));
 
     if (ret)
     {

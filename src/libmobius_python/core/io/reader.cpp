@@ -23,7 +23,6 @@
 #include "reader.hpp"
 #include <mobius/core/exception.inc>
 #include <mobius/core/io/bytearray_io.hpp>
-#include <pygil.hpp>
 #include <stdexcept>
 #include <pycall.hpp>
 

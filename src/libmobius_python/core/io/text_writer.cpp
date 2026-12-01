@@ -21,9 +21,8 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "text_writer.hpp"
-#include <pygil.hpp>
-#include <pymobius.hpp>
 #include "writer.hpp"
+#include <pycall.hpp>
 
 namespace
 {
@@ -33,71 +32,48 @@ static PyTypeObject *core_io_text_writer_type = nullptr;
 } // namespace
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief write
+// @brief <i>write</i> method implementation
+// @param self Object
+// @param arg Text to write
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_write (core_io_text_writer_o *self, PyObject *args)
+tp_f_write (PyObject *self, PyObject *arg)
 {
-    // parse input args
-    std::string arg_text;
-
     try
     {
-        arg_text = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_text = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method_nogil<core_io_text_writer_o> (
+            self,
+            &mobius::core::io::text_writer::write,
+            arg_text
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ function
-    try
-    {
-        mobius::py::GIL GIL;
-        self->obj->write (arg_text);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_io_error (e.what ());
-        return nullptr;
-    }
-
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief flush
+// @brief <i>flush</i> method implementation
+// @param self Object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_flush (core_io_text_writer_o *self, PyObject *)
+tp_f_flush (PyObject *self, PyObject *)
 {
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        {
-            mobius::py::GIL GIL;
-            self->obj->flush ();
-        }
-
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method_nogil<core_io_text_writer_o> (
+        self,
+        &mobius::core::io::text_writer::flush
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"write", (PyCFunction) tp_f_write, METH_VARARGS, "writes bytes to text_writer"},
-    {"flush", (PyCFunction) tp_f_flush, METH_NOARGS, "flush writer"},
+    {"flush", tp_f_flush, METH_NOARGS, "flush writer"},
+    {"write", tp_f_write, METH_O, "writes bytes to text_writer"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 

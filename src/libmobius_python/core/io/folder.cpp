@@ -24,13 +24,13 @@
 #include <mobius/core/exception.inc>
 #include <pygil.hpp>
 #include <pylist.hpp>
-#include <pymobius.hpp>
 #include <stdexcept>
 #include "core/pod/data.hpp"
 #include "core/pod/map.hpp"
 #include "entry.hpp"
 #include "file.hpp"
 #include "stream.hpp"
+#include <pycall.hpp>
 
 namespace
 {
@@ -454,20 +454,12 @@ static PyGetSetDef tp_getset[] = {
 // @brief exists method
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_exists (core_io_folder_o *self, PyObject *)
+tp_f_exists (PyObject *self, PyObject *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (mobius::py::GIL () (self->obj->exists ()));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method_nogil<core_io_folder_o> (
+        self,
+        &mobius::core::io::folder::exists
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -840,68 +832,36 @@ tp_f_new_folder (core_io_folder_o *self, PyObject *args)
 // @brief create folder
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_create (core_io_folder_o *self, PyObject *)
+tp_f_create (PyObject *self, PyObject *)
 {
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        mobius::py::GIL gil;
-        self->obj->create ();
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method_nogil<core_io_folder_o> (
+        self,
+        &mobius::core::io::folder::create
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief clear folder content
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_clear (core_io_folder_o *self, PyObject *)
+tp_f_clear (PyObject *self, PyObject *)
 {
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        mobius::py::GIL gil;
-        self->obj->clear ();
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method_nogil<core_io_folder_o> (
+        self,
+        &mobius::core::io::folder::clear
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief reload method
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_reload (core_io_folder_o *self, PyObject *)
+tp_f_reload (PyObject *self, PyObject *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        mobius::py::GIL gil;
-        self->obj->reload ();
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method_nogil<core_io_folder_o> (
+        self,
+        &mobius::core::io::folder::reload
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -1067,7 +1027,7 @@ tp_f_get_streams (core_io_folder_o *self, PyObject *)
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"exists", (PyCFunction) tp_f_exists, METH_VARARGS, "Check if folder exists"},
+    {"exists", tp_f_exists, METH_NOARGS, "Check if folder exists"},
     {"is_deleted", (PyCFunction) tp_f_is_deleted, METH_VARARGS, "Check if folder is deleted"},
     {"is_reallocated", (PyCFunction) tp_f_is_reallocated, METH_VARARGS, "Check if folder is reallocated"},
     {"is_hidden", (PyCFunction) tp_f_is_hidden, METH_VARARGS, "Check if folder is hidden"},
@@ -1082,9 +1042,9 @@ static PyMethodDef tp_methods[] = {
     {"get_children_by_name", (PyCFunction) tp_f_get_children_by_name, METH_VARARGS, "Get children by name"},
     {"new_file", (PyCFunction) tp_f_new_file, METH_VARARGS, "Create new file object"},
     {"new_folder", (PyCFunction) tp_f_new_folder, METH_VARARGS, "Create new folder object"},
-    {"create", (PyCFunction) tp_f_create, METH_VARARGS, "Create folder"},
-    {"clear", (PyCFunction) tp_f_clear, METH_VARARGS, "Clear folder content"},
-    {"reload", (PyCFunction) tp_f_reload, METH_VARARGS, "Reload folder info"},
+    {"create", tp_f_create, METH_NOARGS, "Create folder"},
+    {"clear", tp_f_clear, METH_NOARGS, "Clear folder content"},
+    {"reload", tp_f_reload, METH_NOARGS, "Reload folder info"},
     {"copy", (PyCFunction) tp_f_copy, METH_VARARGS, "Copy folder"},
     {"move", (PyCFunction) tp_f_move, METH_VARARGS, "Move folder"},
     {"remove", (PyCFunction) tp_f_remove, METH_VARARGS, "Remove folder"},
