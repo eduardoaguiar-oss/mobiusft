@@ -971,37 +971,23 @@ tp_f_new_reader (PyObject *self, PyObject *)
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief new_writer method
+// @brief <i>new_writer</i> method
+// @param self Object
+// @param args Argument list
+// @return New writer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_new_writer (core_io_file_o *self, PyObject *args)
+tp_f_new_writer (PyObject *self, PyObject *args)
 {
-    // parse input args
-    bool arg_overwrite;
-
     try
     {
-        arg_overwrite = mobius::py::get_arg<bool> (args, 0, true);
+        auto arg_overwrite = mobius::py::get_arg<bool> (args, 0, true);
+        return mobius::py::call_method<core_io_file_o> (self, &mobius::core::io::file::new_writer, arg_overwrite);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_io_writer_to_pyobject (self->obj->new_writer (arg_overwrite));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -1058,7 +1044,7 @@ static PyMethodDef tp_methods[] = {
     {"remove", (PyCFunction) tp_f_remove, METH_VARARGS, "Remove file"},
     {"rename", (PyCFunction) tp_f_rename, METH_VARARGS, "Rename file"},
     {"new_reader", tp_f_new_reader, METH_NOARGS, "Create new reader"},
-    {"new_writer", (PyCFunction) tp_f_new_writer, METH_VARARGS, "Create new writer"},
+    {"new_writer", tp_f_new_writer, METH_VARARGS, "Create new writer"},
     {"get_streams", (PyCFunction) tp_f_get_streams, METH_VARARGS, "Get streams"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };

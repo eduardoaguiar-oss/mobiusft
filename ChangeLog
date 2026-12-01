@@ -39,6 +39,8 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Remove check_setter_value function
 	* libmobius_python: Remove check_arg function
 	* libmobius_python: Improve core.io.reader class following new coding standard
+	* libmobius_python: Improve core.io.writer class following new coding standard
+	* libmobius_python: Improve core.io.tempfile class following new coding standard
 	* pymobius: Remove calls to case.new_connection in ant.evidence class
 
 Mobius Forensic Toolkit 2.31

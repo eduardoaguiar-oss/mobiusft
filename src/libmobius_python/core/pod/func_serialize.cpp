@@ -20,11 +20,10 @@
 // @brief  C++ API mobius.core.pod module wrapper
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-#include "data.hpp"
-#include "core/io/writer.hpp"
 #include <mobius/core/exception.inc>
-#include <pygil.hpp>
-#include <pymobius.hpp>
+#include "core/io/writer.hpp"
+#include "data.hpp"
+#include <pycall.hpp>
 
 namespace
 {
@@ -36,33 +35,19 @@ namespace
 static PyObject *
 _serialize_to_bytearray (PyObject *args)
 {
-    // parse arguments
-    mobius::core::pod::data arg_data;
-
     try
     {
-        arg_data = mobius::py::get_arg<mobius::core::pod::data> (args, 0);
+        auto arg_data = mobius::py::get_arg<mobius::core::pod::data> (args, 0);
+
+        return mobius::py::call_function_nogil (
+            static_cast<mobius::core::bytearray (*) (const mobius::core::pod::data &)> (mobius::core::pod::serialize),
+            arg_data
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            mobius::py::GIL () (mobius::core::pod::serialize (arg_data)));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -73,39 +58,23 @@ _serialize_to_bytearray (PyObject *args)
 static PyObject *
 _serialize_to_writer (PyObject *args)
 {
-    // parse arguments
-    mobius::core::io::writer arg_writer;
-    mobius::core::pod::data arg_data;
-
     try
     {
-        arg_writer = mobius::py::get_arg_as_cpp (
-            args, 0, pymobius_core_io_writer_from_pyobject);
-        arg_data = mobius::py::get_arg<mobius::core::pod::data> (args, 1);
+        auto arg_writer = mobius::py::get_arg<mobius::core::io::writer> (args, 0);
+        auto arg_data = mobius::py::get_arg<mobius::core::pod::data> (args, 1);
+
+        return mobius::py::call_function_nogil (
+            static_cast<void (*) (mobius::core::io::writer, const mobius::core::pod::data &)> (
+                mobius::core::pod::serialize
+            ),
+            arg_writer,
+            arg_data
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        {
-            mobius::py::GIL gil;
-            mobius::core::pod::serialize (arg_writer, arg_data);
-        }
-        ret = mobius::py::pynone ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
 }
 
 } // namespace
@@ -130,8 +99,7 @@ func_pod_serialize (PyObject *, PyObject *args)
         ret = _serialize_to_writer (args);
 
     else
-        mobius::py::set_invalid_type_error (
-            MOBIUS_EXCEPTION_MSG ("invalid number of arguments").c_str ());
+        mobius::py::set_invalid_type_error (MOBIUS_EXCEPTION_MSG ("invalid number of arguments").c_str ());
 
     return ret;
 }

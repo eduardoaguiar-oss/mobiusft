@@ -146,22 +146,9 @@ static PyGetSetDef tp_getset[] = {
 // @return new reader
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_is_available (core_vfs_imagefile_o *self, PyObject *)
+tp_f_is_available (PyObject *self, PyObject *)
 {
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_available ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
+    return mobius::py::call_method<core_vfs_imagefile_o> (self, &mobius::core::vfs::imagefile::is_available);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -247,20 +234,9 @@ tp_f_set_attribute (core_vfs_imagefile_o *self, PyObject *args)
 // @return map containing attributes' IDs and values
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_attributes (core_vfs_imagefile_o *self, PyObject *)
+tp_f_get_attributes (PyObject *self, PyObject *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::pydict_from_cpp_container (self->obj->get_attributes ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method<core_vfs_imagefile_o> (self, &mobius::core::vfs::imagefile::get_attributes);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -281,34 +257,21 @@ tp_f_new_reader (PyObject *self, PyObject *)
 // @return new writer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_new_writer (core_vfs_imagefile_o *self, PyObject *)
+tp_f_new_writer (PyObject *self, PyObject *)
 {
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_io_writer_to_pyobject (self->obj->new_writer ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
+    return mobius::py::call_method<core_vfs_imagefile_o> (self, &mobius::core::vfs::imagefile::new_writer);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"is_available", (PyCFunction) tp_f_is_available, METH_VARARGS, "Check if imagefile is available"},
+    {"get_attributes", tp_f_get_attributes, METH_NOARGS, "Get attributes"},
+    {"is_available", tp_f_is_available, METH_NOARGS, "Check if imagefile is available"},
     {"get_attribute", (PyCFunction) tp_f_get_attribute, METH_VARARGS, "Get attribute value"},
     {"set_attribute", (PyCFunction) tp_f_set_attribute, METH_VARARGS, "Set attribute value"},
-    {"get_attributes", (PyCFunction) tp_f_get_attributes, METH_VARARGS, "Get attributes"},
     {"new_reader", tp_f_new_reader, METH_NOARGS, "Create new reader"},
-    {"new_writer", (PyCFunction) tp_f_new_writer, METH_VARARGS, "Create new writer"},
+    {"new_writer", tp_f_new_writer, METH_NOARGS, "Create new writer"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 

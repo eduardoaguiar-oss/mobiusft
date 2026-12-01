@@ -21,10 +21,8 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "tempfile.hpp"
-#include <mobius/core/exception.inc>
-#include <stdexcept>
 #include "core/io/reader.hpp"
-#include "core/io/writer.hpp"
+#include <core/io/writer.hpp>
 #include <pycall.hpp>
 
 namespace mobius::py
@@ -77,7 +75,7 @@ tp_f_copy_from (PyObject *self, PyObject *args)
 {
     try
     {
-        auto arg_reader = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_io_reader_from_pyobject);
+        auto arg_reader = mobius::py::get_arg<mobius::core::io::reader> (args, 0);
 
         return mobius::py::call_method<core_io_tempfile_o> (
             self, &mobius::core::io::tempfile::copy_from, arg_reader
@@ -99,7 +97,7 @@ tp_f_copy_to (PyObject *self, PyObject *args)
 {
     try
     {
-        auto arg_writer = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_io_writer_from_pyobject);
+        auto arg_writer = mobius::py::get_arg<mobius::core::io::writer> (args, 0);
 
         return mobius::py::call_method<core_io_tempfile_o> (
             self, &mobius::core::io::tempfile::copy_to, arg_writer
@@ -130,22 +128,17 @@ tp_f_new_reader (PyObject *self, PyObject *)
 // @return New writer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_new_writer (PyObject *self, PyObject *)
+tp_f_new_writer (PyObject *self, PyObject *args)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
     try
     {
-        ret = pymobius_core_io_writer_to_pyobject (reinterpret_cast<core_io_tempfile_o *> (self)->obj->new_writer ());
+        auto arg_overwrite = mobius::py::get_arg<bool> (args, 0, true);
+        return mobius::py::call_method<core_io_tempfile_o> (self, &mobius::core::io::tempfile::new_writer, arg_overwrite);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_runtime_error (e.what ());
+        return nullptr;
     }
-
-    // Return value
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -155,7 +148,7 @@ static PyMethodDef tp_methods[] = {
     {"copy_from", tp_f_copy_from, METH_VARARGS, "copy_from(reader)\n--\n\nCopy content from reader"},
     {"copy_to", tp_f_copy_to, METH_VARARGS, "copy_to(writer)\n--\n\nCopy content to writer"},
     {"new_reader", tp_f_new_reader, METH_NOARGS, "new_reader()\n--\n\nCreate new reader"},
-    {"new_writer", tp_f_new_writer, METH_NOARGS, "new_writer()\n--\n\nCreate new writer"},
+    {"new_writer", tp_f_new_writer, METH_VARARGS, "new_writer()\n--\n\nCreate new writer"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 

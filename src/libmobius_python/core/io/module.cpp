@@ -98,7 +98,7 @@ new_core_io_module ()
     module.add_type ("text_writer", new_core_io_text_writer_type ());
     module.add_type ("uri", new_core_io_uri_type ());
     module.add_type ("walker", new_core_io_walker_type ());
-    module.add_type ("writer", new_core_io_writer_type ());
+    module.add_type ("writer", mobius::py::get_core_io_writer_type ());
 
     // Return module
     return module;
