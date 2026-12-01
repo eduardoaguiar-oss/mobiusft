@@ -103,22 +103,9 @@ static PyGetSetDef tp_getset[] = {
 // @return Object state
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_state (core_vfs_block_o *self, PyObject *)
+tp_f_get_state (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_pod_map_to_pyobject (self->obj->get_state ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_vfs_block_o> (self, &mobius::core::vfs::block::get_state);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -281,22 +268,12 @@ tp_f_set_attribute (PyObject *self, PyObject *args)
 // @return Attributes
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_attributes (core_vfs_block_o *self, PyObject *)
+tp_f_get_attributes (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_pod_map_to_pyobject (self->obj->get_attributes ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_vfs_block_o> (
+        self,
+        &mobius::core::vfs::block::get_attributes
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -450,7 +427,7 @@ tp_f_new_slice_block (core_vfs_block_o *self, PyObject *args)
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"get_state", (PyCFunction) tp_f_get_state, METH_VARARGS, "Get object state"},
+    {"get_state", tp_f_get_state, METH_NOARGS, "Get object state"},
     {"add_parent", tp_f_add_parent, METH_VARARGS, "Add parent"},
     {"get_parents", (PyCFunction) tp_f_get_parents, METH_VARARGS, "Get parents"},
     {"add_child", tp_f_add_child, METH_VARARGS, "Add child"},
@@ -458,7 +435,7 @@ static PyMethodDef tp_methods[] = {
     {"has_attribute", tp_f_has_attribute, METH_O, "Check if block has a given attribute"},
     {"get_attribute", tp_f_get_attribute, METH_O, "Get attribute"},
     {"set_attribute", tp_f_set_attribute, METH_VARARGS, "Set attribute"},
-    {"get_attributes", (PyCFunction) tp_f_get_attributes, METH_VARARGS, "Get attributes"},
+    {"get_attributes", tp_f_get_attributes, METH_NOARGS, "Get attributes"},
     {"is_handled", tp_f_is_handled, METH_NOARGS, "Is block handled"},
     {"set_handled", tp_f_set_handled, METH_O, "Set handled flag"},
     {"is_complete", tp_f_is_complete, METH_NOARGS, "Is block complete"},

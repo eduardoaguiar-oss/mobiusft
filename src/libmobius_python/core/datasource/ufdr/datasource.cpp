@@ -29,6 +29,7 @@
 #include "../datasource.hpp"
 #include "core/pod/map.hpp"
 #include "extraction.hpp"
+#include <pycall.hpp>
 
 namespace
 {
@@ -40,26 +41,12 @@ static PyTypeObject *core_datasource_ufdr_datasource_type = nullptr;
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>get_url</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return URL
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_url (core_datasource_ufdr_datasource_o *self, PyObject *)
+tp_f_get_url (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_url ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_datasource_ufdr_datasource_o> (self, &mobius::core::datasource::ufdr::datasource::get_url);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -69,22 +56,9 @@ tp_f_get_url (core_datasource_ufdr_datasource_o *self, PyObject *)
 // @return Map with .ufdr file attributes
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_file_info (core_datasource_ufdr_datasource_o *self, PyObject *)
+tp_f_get_file_info (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_pod_map_to_pyobject (self->obj->get_file_info ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_datasource_ufdr_datasource_o> (self, &mobius::core::datasource::ufdr::datasource::get_file_info);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -94,60 +68,29 @@ tp_f_get_file_info (core_datasource_ufdr_datasource_o *self, PyObject *)
 // @return Map with case attributes
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_case_info (core_datasource_ufdr_datasource_o *self, PyObject *)
+tp_f_get_case_info (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_pod_map_to_pyobject (self->obj->get_case_info ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_datasource_ufdr_datasource_o> (self, &mobius::core::datasource::ufdr::datasource::get_case_info);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>set_case_info</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_set_case_info (core_datasource_ufdr_datasource_o *self, PyObject *args)
+tp_f_set_case_info (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    mobius::core::pod::map arg_case_info;
-
     try
     {
-        arg_case_info = mobius::py::get_arg_as_cpp (
-            args, 0, pymobius_core_pod_map_from_pyobject
-        );
+        auto arg_case_info = mobius::py::get_arg<mobius::core::pod::map> (arg);
+
+        return mobius::py::call_method<core_datasource_ufdr_datasource_o> (self, &mobius::core::datasource::ufdr::datasource::set_case_info, arg_case_info);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->set_case_info (arg_case_info);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -220,14 +163,10 @@ tp_f_get_extractions (core_datasource_ufdr_datasource_o *self, PyObject *)
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"get_url", (PyCFunction) tp_f_get_url, METH_VARARGS,
-     "Get .ufdr URL"},
-    {"get_file_info", (PyCFunction) tp_f_get_file_info, METH_VARARGS,
-     "Get .ufdr file info"},
-    {"get_case_info", (PyCFunction) tp_f_get_case_info, METH_VARARGS,
-     "Get case info"},
-    {"set_case_info", (PyCFunction) tp_f_set_case_info, METH_VARARGS,
-     "Set case info"},
+    {"get_url", tp_f_get_url, METH_NOARGS, "Get .ufdr URL"},
+    {"get_file_info", tp_f_get_file_info, METH_NOARGS, "Get .ufdr file info"},
+    {"get_case_info", tp_f_get_case_info, METH_NOARGS, "Get case info"},
+    {"set_case_info", tp_f_set_case_info, METH_O, "Set case info"},
     {"add_extraction", (PyCFunction) tp_f_add_extraction, METH_VARARGS,
      "Add extraction"},
     {"get_extractions", (PyCFunction) tp_f_get_extractions,

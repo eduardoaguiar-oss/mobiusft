@@ -23,20 +23,18 @@
 #include "map.hpp"
 #include <mobius/core/exception.inc>
 #include <mobius/core/string_functions.hpp>
+#include <pydict.hpp>
+#include <pymobius.hpp>
+#include <stdexcept>
 #include "api_dataholder.hpp"
 #include "data.hpp"
 #include "pyobject.hpp"
-#include <pydict.hpp>
-#include <pylist.hpp>
-#include <pymobius.hpp>
 #include <pycall.hpp>
-#include <stdexcept>
 
+namespace mobius::py
+{
 namespace
 {
-// @brief Global pointer to hold the heap-allocated type
-static PyTypeObject *core_pod_map_type = nullptr;
-
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Create Python object from POD map
 // @param value POD map
@@ -82,219 +80,119 @@ map_from_object (PyObject *obj)
     return map;
 }
 
-} // namespace
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_size</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return Number of items
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_get_size (core_pod_map_o *self, PyObject *)
-{
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_size ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>contains</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_contains (core_pod_map_o *self, PyObject *args)
+tp_f_contains (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_key;
-
     try
     {
-        arg_key = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_key = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_pod_map_o> (self, &mobius::core::pod::map::contains, arg_key);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->contains (arg_key));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>get</i> method implementation
 // @param self Object
 // @param args Argument list
 // @return Data object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get (core_pod_map_o *self, PyObject *args)
+tp_f_get (PyObject *self, PyObject *args)
 {
-    // Parse input args
-    std::string arg_key;
-    mobius::core::pod::data arg_varg;
-
     try
     {
-        arg_key = mobius::py::get_arg<std::string> (args, 0);
-        arg_varg = mobius::py::get_arg<mobius::core::pod::data> (args, 1, {});
+        auto arg_key = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_varg = mobius::py::get_arg<mobius::core::pod::data> (args, 1, mobius::core::pod::data ());
+
+        return mobius::py::call_method<core_pod_map_o> (
+            self,
+            static_cast<mobius::core::pod::
+                            data (mobius::core::pod::map::*) (const std::string &, const mobius::core::pod::data &) const> (
+                &mobius::core::pod::map::get
+            ),
+            arg_key,
+            arg_varg
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get (arg_key, arg_varg));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_size</i> method implementation
+// @param self Object
+// @return Number of items
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_size (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_pod_map_o> (self, &mobius::core::pod::map::get_size);
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_values</i> method implementation
+// @param self Object
+// @return Map content as pairs
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_get_values (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_pod_map_o> (self, &mobius::core::pod::map::get_values);
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>remove</i> method implementation
+// @param self Object
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_remove (PyObject *self, PyObject *arg)
+{
+    try
+    {
+        auto arg_key = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_pod_map_o> (self, &mobius::core::pod::map::remove, arg_key);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>set</i> method implementation
 // @param self Object
 // @param args Argument list
 // @return None
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_set (core_pod_map_o *self, PyObject *args)
+tp_f_set (PyObject *self, PyObject *args)
 {
-    // Parse input args
-    std::string arg_key;
-    mobius::core::pod::data arg_value;
-
     try
     {
-        arg_key = mobius::py::get_arg<std::string> (args, 0);
-        arg_value = mobius::py::get_arg<mobius::core::pod::data> (args, 1);
+        auto arg_key = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_value = mobius::py::get_arg<mobius::core::pod::data> (args, 1);
+
+        return mobius::py::call_method<core_pod_map_o> (self, &mobius::core::pod::map::set, arg_key, arg_value);
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->set (arg_key, arg_value);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return None
-    return mobius::py::pynone ();
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>remove</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_remove (core_pod_map_o *self, PyObject *args)
-{
-    // Parse input args
-    std::string arg_key;
-
-    try
-    {
-        arg_key = mobius::py::get_arg<std::string> (args, 0);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->remove (arg_key);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>update</i> method implementation
-// @param self Object
-// @param args Argument list
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_update (core_pod_map_o *self, PyObject *args)
-{
-    // Parse input args
-    mobius::core::pod::map arg_map;
-
-    try
-    {
-        arg_map = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_pod_map_from_pyobject);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->update (arg_map);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -310,7 +208,7 @@ tp_f_to_python (PyObject *self, PyObject *)
 
     try
     {
-        ret = mobius::py::pydict_from_cpp_container (*reinterpret_cast<core_pod_map_o *>(self)->obj);
+        ret = mobius::py::pydict_from_cpp_container (*reinterpret_cast<core_pod_map_o *> (self)->obj);
     }
     catch (const std::exception &e)
     {
@@ -320,42 +218,39 @@ tp_f_to_python (PyObject *self, PyObject *)
     return ret;
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>get_values</i> method implementation
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>update</i> method implementation
 // @param self Object
-// @param args Argument list
-// @return Data object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @param arg Argument
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_values (core_pod_map_o *self, PyObject *)
+tp_f_update (PyObject *self, PyObject *arg)
 {
-    PyObject *ret = nullptr;
-
     try
     {
-        ret = mobius::py::pylist_from_cpp_pair_container (*self->obj);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
+        auto arg_map = mobius::py::get_arg<mobius::core::pod::map> (arg);
 
-    return ret;
+        return mobius::py::call_method<core_pod_map_o> (self, &mobius::core::pod::map::update, arg_map);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"get_size", (PyCFunction) tp_f_get_size, METH_VARARGS, "Get map size"},
-    {"contains", (PyCFunction) tp_f_contains, METH_VARARGS, "Check if map contains a given key"},
-    {"get", (PyCFunction) tp_f_get, METH_VARARGS, "Get item"},
-    {"set", (PyCFunction) tp_f_set, METH_VARARGS, "Set item"},
-    {"remove", (PyCFunction) tp_f_remove, METH_VARARGS, "Remove item"},
-    {"update", (PyCFunction) tp_f_update, METH_VARARGS, "Update with data from another map"},
-    {"to_python", tp_f_to_python, METH_NOARGS, "Convert map to Python dict"},
-    {"get_values", (PyCFunction) tp_f_get_values, METH_VARARGS, "Get items"},
-    {nullptr, nullptr, 0, nullptr} // sentinel
+    {"contains", tp_f_contains, METH_O, "contains(key)\n--\n\nCheck if map contains a given key"},
+    {"get", tp_f_get, METH_VARARGS, "get(key,varg)\n--\n\nGet item"},
+    {"get_size", tp_f_get_size, METH_NOARGS, "get_size()\n--\n\nGet map size"},
+    {"get_values", tp_f_get_values, METH_NOARGS, "get_values()\n--\n\nGet map size"},
+    {"remove", tp_f_remove, METH_O, "remove(key)\n--\n\nRemove item"},
+    {"set", tp_f_set, METH_VARARGS, "set(key,value)\n--\n\nSet item"},
+    {"to_python", tp_f_to_python, METH_NOARGS, "to_python()\n--\n\nConvert map to pydict"},
+    {"update", tp_f_update, METH_O, "update(map)\n--\n\nUpdate map"},
+    {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -375,9 +270,9 @@ tp_new (PyTypeObject *, PyObject *args, PyObject *)
         mobius::core::pod::map map;
 
         if (mobius::py::get_arg_size (args) > 0)
-            map = pymobius_core_pod_map_from_pyobject (mobius::py::get_arg (args, 0));
+            map = mobius::py::get_arg<mobius::core::pod::map> (args, 0);
 
-        ret = pymobius_core_pod_map_to_pyobject (map);
+        ret = mobius::py::to_pyobject (map);
     }
     catch (const std::exception &e)
     {
@@ -387,27 +282,30 @@ tp_new (PyTypeObject *, PyObject *args, PyObject *)
     return ret;
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>map</i> deallocator
 // @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
-tp_dealloc (core_pod_map_o *self)
+tp_dealloc (PyObject *self)
 {
-    PyTypeObject *tp = Py_TYPE (self);
-    delete self->obj;
-    tp->tp_free (reinterpret_cast<PyObject *> (self));
-    Py_DECREF (tp);
+    auto py_self = reinterpret_cast<core_pod_map_o *> (self);
+    delete py_self->obj;
+    py_self->obj = nullptr;
+
+    PyTypeObject *type = Py_TYPE (self);
+    type->tp_free (self);
+    Py_DECREF (type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Type Slots
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyType_Slot core_pod_map_slots[] = {
-    {Py_tp_base, reinterpret_cast<void *> (mobius::py::new_core_pod_data_type ().get ())},
-    {Py_tp_new, reinterpret_cast<void *> (tp_new)},
+    {Py_tp_base, reinterpret_cast<void *> (mobius::py::get_core_pod_data_type ())},
     {Py_tp_dealloc, reinterpret_cast<void *> (tp_dealloc)},
-    {Py_tp_doc, const_cast<char *> ("core.pod.map class")},
+    {Py_tp_new, reinterpret_cast<void *> (tp_new)},
+    {Py_tp_doc, const_cast<char *> ("\n--\n\ncore.pod.nmap class")},
     {Py_tp_methods, reinterpret_cast<void *> (tp_methods)},
     {0, nullptr} // Sentinel
 };
@@ -423,38 +321,33 @@ static PyType_Spec core_pod_map_spec = {
     .slots = core_pod_map_slots,
 };
 
+} // namespace
+
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>mobius.core.pod.map</i> type
+// @brief Get the type object for core_pod_map
+// @return PyTypeObject pointer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject
-new_core_pod_map_type ()
+PyTypeObject *
+get_core_pod_map_type ()
 {
-    // If type is already created, return it
-    if (core_pod_map_type)
-        return mobius::py::pytypeobject (core_pod_map_type);
+    // @brief Pointer to hold the heap-allocated type
+    static PyTypeObject *core_pod_map_type = nullptr;
 
-    // Allocate type from spec
-    core_pod_map_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_pod_map_spec));
+    if (!core_pod_map_type)
+        core_pod_map_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_pod_map_spec));
 
-    // Create type
-    mobius::py::pytypeobject type (core_pod_map_type);
-    type.create ();
-
-    return type;
+    return core_pod_map_type;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Check if value is an instance of <i>core.pod.map</i>
+// @brief Check if value is an instance of <i>map</i>
 // @param value Python value
 // @return true/false
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 bool
 pymobius_core_pod_map_check (PyObject *value)
 {
-    if (!core_pod_map_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.pod.map type is not initialized"));
-
-    return mobius::py::isinstance (value, core_pod_map_type);
+    return mobius::py::isinstance (value, get_core_pod_map_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -463,18 +356,15 @@ pymobius_core_pod_map_check (PyObject *value)
 // @return new map object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-pymobius_core_pod_map_to_pyobject (const mobius::core::pod::map &map)
+to_pyobject (const mobius::core::pod::map &map)
 {
-    if (!core_pod_map_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.pod.map type is not initialized"));
-
     PyObject *ret = nullptr;
 
     if (map.contains (".object"))
         ret = map_to_object (map);
 
     else
-        ret = mobius::py::to_pyobject<core_pod_map_o> (map, core_pod_map_type);
+        ret = mobius::py::to_pyobject<core_pod_map_o> (map, get_core_pod_map_type ());
 
     return ret;
 }
@@ -487,9 +377,6 @@ pymobius_core_pod_map_to_pyobject (const mobius::core::pod::map &map)
 PyObject *
 pymobius_core_pod_map_to_python (const mobius::core::pod::map &map)
 {
-    if (!core_pod_map_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.pod.map type is not initialized"));
-
     PyObject *ret = nullptr;
 
     try
@@ -512,9 +399,6 @@ pymobius_core_pod_map_to_python (const mobius::core::pod::map &map)
 mobius::core::pod::map
 pymobius_core_pod_map_from_pyobject (PyObject *py_value)
 {
-    if (!core_pod_map_type)
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.pod.map type is not initialized"));
-
     mobius::core::pod::map map;
 
     if (pymobius_core_pod_map_check (py_value))
@@ -540,3 +424,5 @@ pymobius_core_pod_map_from_pyobject (PyObject *py_value)
 
     return map;
 }
+
+} // namespace mobius::py

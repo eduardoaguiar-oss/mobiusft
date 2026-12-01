@@ -27,6 +27,7 @@
 #include "api_dataholder.hpp"
 #include "core/io/reader.hpp"
 #include "core/pod/map.hpp"
+#include <pycall.hpp>
 
 namespace
 {
@@ -56,13 +57,8 @@ tp_f_get (core_decoder_sgml_parser_o *self, PyObject *)
         if (pyobj)
         {
             api_dataholder_setattr (pyobj, "text", e.get_text ());
-            api_dataholder_setattr (
-                pyobj, "type", static_cast<int> (e.get_type ())
-            );
-            api_dataholder_setattr (
-                pyobj, "attributes",
-                pymobius_core_pod_map_to_pyobject (e.get_attributes ())
-            );
+            api_dataholder_setattr (pyobj, "type", static_cast<int> (e.get_type ()));
+            api_dataholder_setattr (pyobj, "attributes", mobius::py::to_pyobject (e.get_attributes ()));
             ret = reinterpret_cast<PyObject *> (pyobj);
         }
     }
@@ -96,13 +92,8 @@ tp_f_get_last (core_decoder_sgml_parser_o *self, PyObject *)
         if (pyobj)
         {
             api_dataholder_setattr (pyobj, "text", e.get_text ());
-            api_dataholder_setattr (
-                pyobj, "type", static_cast<int> (e.get_type ())
-            );
-            api_dataholder_setattr (
-                pyobj, "attributes",
-                pymobius_core_pod_map_to_pyobject (e.get_attributes ())
-            );
+            api_dataholder_setattr (pyobj, "type", static_cast<int> (e.get_type ()));
+            api_dataholder_setattr (pyobj, "attributes", mobius::py::to_pyobject (e.get_attributes ()));
             ret = reinterpret_cast<PyObject *> (pyobj);
         }
     }

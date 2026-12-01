@@ -39,7 +39,7 @@ f_core_pod_unserialize (PyObject *, PyObject *arg)
     {
         auto arg_reader = mobius::py::get_arg<mobius::core::io::reader> (arg);
 
-        return mobius::py::call_function (
+        return mobius::py::call_function_nogil (
             static_cast<mobius::core::pod::data(*)(mobius::core::io::reader)> (
                 mobius::core::pod::unserialize
             ),

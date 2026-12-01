@@ -69,20 +69,10 @@ tp_f_get_profile (PyObject *self, PyObject *)
 static PyObject *
 tp_f_get_status (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_pod_map_to_pyobject (reinterpret_cast<framework_evidence_processor_engine_o *> (self)->obj->get_status ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<framework_evidence_processor_engine_o> (
+        self,
+        &mobius::framework::evidence_processor::engine::get_status
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

@@ -321,6 +321,21 @@ public:
         return iterator (impl_->end ());
     }
 
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // @brief Get values as vector of key-value pairs
+    // @return vector of key-value pairs
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    std::vector<std::pair<std::string, data>>
+    get_values () const
+    {
+        std::vector<std::pair<std::string, data>> ret;
+
+        for (const auto &[k, v] : *impl_)
+            ret.emplace_back (k, data (v));
+
+        return ret;
+    }
+
 private:
     std::shared_ptr <data_impl_map> impl_;
 };

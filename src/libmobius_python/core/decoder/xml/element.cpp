@@ -22,10 +22,10 @@
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "element.hpp"
 #include <mobius/core/exception.inc>
-#include <pydict.hpp>
 #include <pylist.hpp>
 #include <pymobius.hpp>
 #include <stdexcept>
+#include <pycall.hpp>
 
 namespace
 {
@@ -234,20 +234,12 @@ tp_f_get_property_by_path (core_decoder_xml_element_o *self, PyObject *args)
 // @return Properties
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_properties (core_decoder_xml_element_o *self, PyObject *)
+tp_f_get_properties (PyObject *self, PyObject *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::pydict_from_cpp_container (self->obj->get_properties ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method<core_decoder_xml_element_o> (
+        self,
+        &mobius::core::decoder::xml::element::get_properties
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -436,8 +428,7 @@ static PyMethodDef tp_methods[] = {
      "Get property value"},
     {"get_property_by_path", (PyCFunction) tp_f_get_property_by_path,
      METH_VARARGS, "Get property by relative path"},
-    {"get_properties", (PyCFunction) tp_f_get_properties, METH_VARARGS,
-     "Get properties"},
+    {"get_properties", tp_f_get_properties, METH_NOARGS, "Get properties"},
     {"get_parent", (PyCFunction) tp_f_get_parent, METH_VARARGS,
      "Get parent element"},
     {"get_child_by_path", (PyCFunction) tp_f_get_child_by_path, METH_VARARGS,

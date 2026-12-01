@@ -20,7 +20,6 @@
 // @brief  C++ API mobius.core.pod module wrapper
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-#include <mobius/core/exception.inc>
 #include "core/io/writer.hpp"
 #include "data.hpp"
 #include <pycall.hpp>
@@ -79,6 +78,8 @@ _serialize_to_writer (PyObject *args)
 
 } // namespace
 
+namespace mobius::py
+{
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <b>mobius.core.pod.serialize</b> function
 // @param self function object
@@ -86,7 +87,7 @@ _serialize_to_writer (PyObject *args)
 // @return Python object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_pod_serialize (PyObject *, PyObject *args)
+f_core_pod_serialize (PyObject *, PyObject *args)
 {
     PyObject *ret = nullptr;
 
@@ -99,7 +100,9 @@ func_pod_serialize (PyObject *, PyObject *args)
         ret = _serialize_to_writer (args);
 
     else
-        mobius::py::set_invalid_type_error (MOBIUS_EXCEPTION_MSG ("invalid number of arguments").c_str ());
+        mobius::py::set_invalid_type_error ("invalid number of arguments");
 
     return ret;
 }
+
+} // namespace mobius::py

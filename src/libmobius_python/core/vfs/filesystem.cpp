@@ -23,7 +23,6 @@
 #include "filesystem.hpp"
 #include <mobius/core/exception.inc>
 #include <pygil.hpp>
-#include <pymobius.hpp>
 #include <stdexcept>
 #include "core/io/folder.hpp"
 #include "core/io/reader.hpp"
@@ -143,20 +142,14 @@ tp_getter_name (core_vfs_filesystem_o *self, void *)
 // @return <i>metadata</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_metadata (core_vfs_filesystem_o *self, void *)
+tp_getter_metadata (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_pod_map_to_pyobject (self->obj->get_metadata ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_vfs_filesystem_o> (
+        self,
+        static_cast<mobius::core::pod::map (mobius::core::vfs::filesystem::*) () const> (
+            &mobius::core::vfs::filesystem::get_metadata
+        )
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

@@ -36,7 +36,6 @@ typedef struct
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // Helper functions
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject new_core_pod_data_type ();
 PyTypeObject *get_core_pod_data_type ();
 bool pymobius_core_pod_data_check (PyObject *);
 mobius::core::pod::data pymobius_core_pod_data_from_pyobject (PyObject *);
@@ -54,6 +53,12 @@ from_pyobject<mobius::core::pod::data> (PyObject *value)
 {
     return pymobius_core_pod_data_from_pyobject (value);
 }
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// Function prototypes
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *f_core_pod_serialize (PyObject *, PyObject *);
+PyObject *f_core_pod_unserialize (PyObject *, PyObject *);
 
 } // namespace mobius::py
 

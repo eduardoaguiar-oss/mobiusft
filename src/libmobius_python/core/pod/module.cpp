@@ -25,22 +25,13 @@
 #include "map.hpp"
 #include <pymobius.hpp>
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Function prototypes
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-PyObject *func_pod_serialize (PyObject *, PyObject *);
-namespace mobius::py
-{
-PyObject *f_core_pod_unserialize (PyObject *, PyObject *);
-} // namespace mobius::py
-
 namespace
 {
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Module methods
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef module_methods[] = {
-    {"serialize", func_pod_serialize, METH_VARARGS, "Serialize data"},
+    {"serialize", mobius::py::f_core_pod_serialize, METH_VARARGS, "Serialize data"},
     {"unserialize", mobius::py::f_core_pod_unserialize, METH_O, "Unserialize data"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
@@ -71,8 +62,8 @@ new_core_pod_module ()
     mobius::py::pymodule module (&module_def);
 
     // Add types
-    module.add_type ("data", mobius::py::new_core_pod_data_type ());
-    module.add_type ("map", new_core_pod_map_type ());
+    module.add_type ("data", mobius::py::get_core_pod_data_type ());
+    module.add_type ("map", mobius::py::get_core_pod_map_type ());
 
     // Return module
     return module;

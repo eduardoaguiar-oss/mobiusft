@@ -258,22 +258,9 @@ tp_f_get_attribute (core_vfs_disk_o *self, PyObject *args)
 // @return Attributes
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_attributes (core_vfs_disk_o *self, PyObject *)
+tp_f_get_attributes (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_pod_map_to_pyobject (self->obj->get_attributes ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_vfs_disk_o> (self, &mobius::core::vfs::disk::get_attributes);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -283,22 +270,9 @@ tp_f_get_attributes (core_vfs_disk_o *self, PyObject *)
 // @return Object state
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_state (core_vfs_disk_o *self, PyObject *)
+tp_f_get_state (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_pod_map_to_pyobject (self->obj->get_state ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_vfs_disk_o> (self, &mobius::core::vfs::disk::get_state);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -308,22 +282,9 @@ tp_f_get_state (core_vfs_disk_o *self, PyObject *)
 // @return File path
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_path (core_vfs_disk_o *self, PyObject *)
+tp_f_get_path (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_path ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_vfs_disk_o> (self, &mobius::core::vfs::disk::get_path);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -346,9 +307,9 @@ static PyMethodDef tp_methods[] = {
     {"has_attribute", (PyCFunction) tp_f_has_attribute, METH_VARARGS, "Check if attribute exists"},
     {"set_attribute", (PyCFunction) tp_f_set_attribute, METH_VARARGS, "Set attribute"},
     {"get_attribute", (PyCFunction) tp_f_get_attribute, METH_VARARGS, "Get attribute"},
-    {"get_attributes", (PyCFunction) tp_f_get_attributes, METH_VARARGS, "Get attributes"},
-    {"get_state", (PyCFunction) tp_f_get_state, METH_VARARGS, "Get object state"},
-    {"get_path", (PyCFunction) tp_f_get_path, METH_VARARGS, "Get path to underlying file, when available"},
+    {"get_attributes", tp_f_get_attributes, METH_NOARGS, "Get attributes"},
+    {"get_state", tp_f_get_state, METH_NOARGS, "Get object state"},
+    {"get_path", tp_f_get_path, METH_NOARGS, "Get path to underlying file, when available"},
     {"new_reader", tp_f_new_reader, METH_NOARGS, "Create new reader"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };

@@ -323,7 +323,7 @@ tp_f_get_segments (PyObject *self, PyObject *)
         return mobius::py::pylist_from_cpp_pair_transform (
             reinterpret_cast<core_richtext_o *> (self)->obj->get_segments (),
             [] (auto f) { return mobius::py::to_pyobject (f); },
-            pymobius_core_pod_map_to_python,
+            static_cast<PyObject *(*)(const mobius::core::pod::map &)> (mobius::py::to_pyobject),
             t
         );
     }
@@ -464,9 +464,9 @@ tp_new (PyTypeObject *, PyObject *args, PyObject *)
         mobius::core::richtext rt;
 
         if (mobius::py::get_arg_size (args) > 0)
-            rt = pymobius_core_richtext_from_python (mobius::py::get_arg (args, 0));
+            rt = mobius::py::get_arg<mobius::core::richtext> (args, 0);
 
-        ret = to_pyobject (rt);
+        ret = mobius::py::to_pyobject (rt);
     }
     catch (const std::exception &e)
     {

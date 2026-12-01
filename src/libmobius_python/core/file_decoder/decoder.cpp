@@ -47,22 +47,12 @@ static PyTypeObject *core_file_decoder_decoder_type = nullptr;
 // @return true/false
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_is_instance (core_file_decoder_decoder_o *self, PyObject *)
+tp_f_is_instance (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_instance ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_file_decoder_decoder_o> (
+        self,
+        &mobius::core::file_decoder::decoder::is_instance
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -79,9 +69,7 @@ tp_f_get_section (core_file_decoder_decoder_o *self, PyObject *)
 
     try
     {
-        ret = pymobius_core_file_decoder_section_to_pyobject (
-            self->obj->get_section ()
-        );
+        ret = pymobius_core_file_decoder_section_to_pyobject (self->obj->get_section ());
     }
     catch (const std::exception &e)
     {
@@ -125,77 +113,52 @@ tp_f_get_entries (core_file_decoder_decoder_o *self, PyObject *)
 // @return Metadata value
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_metadata (core_file_decoder_decoder_o *self, PyObject *args)
+tp_f_get_metadata (PyObject *self, PyObject *args)
 {
-    // Parse input args
-    std::string arg_group;
-    std::string arg_name;
-
     try
     {
-        arg_group = mobius::py::get_arg<std::string> (args, 0);
-        arg_name = mobius::py::get_arg<std::string> (args, 1);
+        auto arg_group = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_name = mobius::py::get_arg<std::string> (args, 1);
+
+        return mobius::py::call_method<core_file_decoder_decoder_o> (
+            self,
+            static_cast<mobius::core::pod::data (mobius::core::file_decoder::decoder::*) (
+                const std::string &,
+                const std::string &
+            ) const> (&mobius::core::file_decoder::decoder::get_metadata),
+            arg_group,
+            arg_name
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_metadata (arg_group, arg_name));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>get_metadata_group</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // @return Metadata
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_metadata_group (core_file_decoder_decoder_o *self, PyObject *args)
+tp_f_get_metadata_group (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_group;
-
     try
     {
-        arg_group = mobius::py::get_arg<std::string> (args, 0);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_invalid_type_error (e.what ());
-        return nullptr;
-    }
+        auto arg_group = mobius::py::get_arg<std::string> (arg);
 
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_pod_map_to_pyobject (
-            self->obj->get_metadata_group (arg_group)
+        return mobius::py::call_method<core_file_decoder_decoder_o> (
+            self,
+            &mobius::core::file_decoder::decoder::get_metadata_group,
+            arg_group
         );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_runtime_error (e.what ());
+        return nullptr;
     }
-
-    // Return value
-    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -205,20 +168,12 @@ tp_f_get_metadata_group (core_file_decoder_decoder_o *self, PyObject *args)
 // @return Metadata group IDs
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_metadata_groups (core_file_decoder_decoder_o *self, PyObject *)
+tp_f_get_metadata_groups (PyObject *self, PyObject *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::pylist_from_cpp_container (self->obj->get_metadata_groups ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::call_method<core_file_decoder_decoder_o> (
+        self,
+        &mobius::core::file_decoder::decoder::get_metadata_groups
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -233,7 +188,11 @@ tp_f_decode (PyObject *self, PyObject *arg)
     {
         auto arg_reader = mobius::py::get_arg<mobius::core::io::reader> (arg);
 
-        return mobius::py::call_method<core_file_decoder_decoder_o> (self, &mobius::core::file_decoder::decoder::decode, arg_reader);
+        return mobius::py::call_method<core_file_decoder_decoder_o> (
+            self,
+            &mobius::core::file_decoder::decoder::decode,
+            arg_reader
+        );
     }
     catch (...)
     {
@@ -245,18 +204,12 @@ tp_f_decode (PyObject *self, PyObject *arg)
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"is_instance", (PyCFunction) tp_f_is_instance, METH_VARARGS,
-     "Check if stream was decoded"},
-    {"get_section", (PyCFunction) tp_f_get_section, METH_VARARGS,
-     "Get main section"},
-    {"get_entries", (PyCFunction) tp_f_get_entries, METH_VARARGS,
-     "Get entries"},
-    {"get_metadata", (PyCFunction) tp_f_get_metadata, METH_VARARGS,
-     "Get metadata value"},
-    {"get_metadata_group", (PyCFunction) tp_f_get_metadata_group, METH_VARARGS,
-     "Get metadata group"},
-    {"get_metadata_groups", (PyCFunction) tp_f_get_metadata_groups,
-     METH_VARARGS, "Get metadata groups"},
+    {"is_instance", tp_f_is_instance, METH_NOARGS, "Check if stream was decoded"},
+    {"get_section", (PyCFunction) tp_f_get_section, METH_VARARGS, "Get main section"},
+    {"get_entries", (PyCFunction) tp_f_get_entries, METH_VARARGS, "Get entries"},
+    {"get_metadata", tp_f_get_metadata, METH_VARARGS, "Get metadata value"},
+    {"get_metadata_group", tp_f_get_metadata_group, METH_O, "Get metadata group"},
+    {"get_metadata_groups", tp_f_get_metadata_groups, METH_NOARGS, "Get metadata groups"},
     {"decode", tp_f_decode, METH_O, "Decode file"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
@@ -306,9 +259,8 @@ new_core_file_decoder_decoder_type ()
         return mobius::py::pytypeobject (core_file_decoder_decoder_type);
 
     // Allocate type from spec
-    core_file_decoder_decoder_type = reinterpret_cast<PyTypeObject *> (
-        PyType_FromSpec (&core_file_decoder_decoder_spec)
-    );
+    core_file_decoder_decoder_type =
+        reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_file_decoder_decoder_spec));
 
     // Create type
     mobius::py::pytypeobject type (core_file_decoder_decoder_type);
@@ -326,9 +278,7 @@ bool
 pymobius_core_file_decoder_decoder_check (PyObject *value)
 {
     if (!core_file_decoder_decoder_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.file_decoder.decoder type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.file_decoder.decoder type is not initialized"));
 
     return mobius::py::isinstance (value, core_file_decoder_decoder_type);
 }
@@ -342,13 +292,9 @@ PyObject *
 pymobius_core_file_decoder_decoder_to_pyobject (const mobius::core::file_decoder::decoder &obj)
 {
     if (!core_file_decoder_decoder_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.file_decoder.decoder type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.file_decoder.decoder type is not initialized"));
 
-    return mobius::py::to_pyobject<core_file_decoder_decoder_o> (
-        obj, core_file_decoder_decoder_type
-    );
+    return mobius::py::to_pyobject<core_file_decoder_decoder_o> (obj, core_file_decoder_decoder_type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -360,13 +306,9 @@ mobius::core::file_decoder::decoder
 pymobius_core_file_decoder_decoder_from_pyobject (PyObject *value)
 {
     if (!core_file_decoder_decoder_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.file_decoder.decoder type is not initialized")
-        );
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("core.file_decoder.decoder type is not initialized"));
 
-    return mobius::py::from_pyobject<core_file_decoder_decoder_o> (
-        value, core_file_decoder_decoder_type
-    );
+    return mobius::py::from_pyobject<core_file_decoder_decoder_o> (value, core_file_decoder_decoder_type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -394,9 +336,7 @@ pymobius_core_file_decoder_new_decoder_by_uid (PyObject *, PyObject *args)
 
     try
     {
-        ret = pymobius_core_file_decoder_decoder_to_pyobject (
-            mobius::core::file_decoder::new_decoder_by_id (arg_type)
-        );
+        ret = pymobius_core_file_decoder_decoder_to_pyobject (mobius::core::file_decoder::new_decoder_by_id (arg_type));
     }
     catch (const std::exception &e)
     {

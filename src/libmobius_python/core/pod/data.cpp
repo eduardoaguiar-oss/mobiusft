@@ -29,11 +29,12 @@
 #include <vector>
 #include "map.hpp"
 
+#include <pycall.hpp>
+
+namespace mobius::py
+{
 namespace
 {
-// @brief Global pointer to hold the heap-allocated type
-static PyTypeObject *core_pod_data_type = nullptr;
-
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Create std::vector <data> from PyTuple
 // @param py_value Python object
@@ -88,32 +89,17 @@ pymobius_core_pod_data_vector_from_pyset (PyObject *py_value)
     return v;
 }
 
-} // namespace
-
-namespace mobius::py
-{
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>type</i> Attribute getter
 // @param self Object
 // @return <i>type</i> attribute
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_type (core_pod_data_o *self, void *)
+tp_getter_type (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            static_cast<int> (self->obj->get_type ())
-        );
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_pod_data_o> (
+        self, &mobius::core::pod::data::get_type
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -122,321 +108,184 @@ tp_getter_type (core_pod_data_o *self, void *)
 // @return <i>value</i> attribute
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_value (core_pod_data_o *self, void *)
+tp_getter_value (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (*(self->obj));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_pod_data_o> (
+        self, &mobius::core::pod::data::clone
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Getters and setters structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyGetSetDef tp_getset[] = {
-    {"type", (getter) tp_getter_type, (setter) 0, "Data type",
-     nullptr},
-    {"value", (getter) tp_getter_value, (setter) 0, "Value",
-     nullptr},
+    {"type", tp_getter_type, nullptr, "Data type", nullptr},
+    {"value", tp_getter_value, nullptr, "Value", nullptr},
     {nullptr, nullptr, nullptr, nullptr, nullptr} // sentinel
 };
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>clone</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return New data object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_clone (core_pod_data_o *self, PyObject *)
+tp_f_clone (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->clone ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_pod_data_o> (
+        self, &mobius::core::pod::data::clone
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>is_null</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_is_null (core_pod_data_o *self, PyObject *)
-{
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_null ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>is_bool</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_is_bool (core_pod_data_o *self, PyObject *)
+tp_f_is_bool (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_bool ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_pod_data_o> (
+        self, &mobius::core::pod::data::is_bool
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>is_integer</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_is_integer (core_pod_data_o *self, PyObject *)
-{
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_integer ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>is_float</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_is_float (core_pod_data_o *self, PyObject *)
-{
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_float ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>is_datetime</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_is_datetime (core_pod_data_o *self, PyObject *)
-{
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_datetime ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief <i>is_string</i> method implementation
-// @param self Object
-// @param args Argument list
-// @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyObject *
-tp_f_is_string (core_pod_data_o *self, PyObject *)
-{
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_string ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>is_bytearray</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_is_bytearray (core_pod_data_o *self, PyObject *)
+tp_f_is_bytearray (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_bytearray ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_pod_data_o> (
+        self, &mobius::core::pod::data::is_bytearray
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>is_datetime</i> method implementation
+// @param self Object
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_is_datetime (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_pod_data_o> (
+        self, &mobius::core::pod::data::is_datetime
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>is_float</i> method implementation
+// @param self Object
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_is_float (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_pod_data_o> (
+        self, &mobius::core::pod::data::is_float
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>is_integer</i> method implementation
+// @param self Object
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_is_integer (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_pod_data_o> (
+        self, &mobius::core::pod::data::is_integer
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>is_list</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_is_list (core_pod_data_o *self, PyObject *)
+tp_f_is_list (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_list ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_pod_data_o> (
+        self, &mobius::core::pod::data::is_list
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>is_map</i> method implementation
 // @param self Object
-// @param args Argument list
 // @return true/false
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_is_map (core_pod_data_o *self, PyObject *)
+tp_f_is_map (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->is_map ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_pod_data_o> (
+        self, &mobius::core::pod::data::is_map
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>is_null</i> method implementation
+// @param self Object
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_is_null (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_pod_data_o> (
+        self, &mobius::core::pod::data::is_null
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>is_string</i> method implementation
+// @param self Object
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyObject *
+tp_f_is_string (PyObject *self, PyObject *)
+{
+    return mobius::py::call_method<core_pod_data_o> (
+        self, &mobius::core::pod::data::is_string
+    );
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyMethodDef tp_methods[] = {
-    {"clone", (PyCFunction) tp_f_clone, METH_VARARGS,
-     "Clone data object"},
-    {"is_null", (PyCFunction) tp_f_is_null, METH_VARARGS,
-     "Check if data is null"},
-    {"is_bool", (PyCFunction) tp_f_is_bool, METH_VARARGS,
-     "Check if data is boolean"},
-    {"is_integer", (PyCFunction) tp_f_is_integer, METH_VARARGS,
-     "Check if data is integer"},
-    {"is_float", (PyCFunction) tp_f_is_float, METH_VARARGS,
-     "Check if data is float"},
-    {"is_datetime", (PyCFunction) tp_f_is_datetime, METH_VARARGS,
-     "Check if data is datetime"},
-    {"is_string", (PyCFunction) tp_f_is_string, METH_VARARGS,
-     "Check if data is string"},
-    {"is_bytearray", (PyCFunction) tp_f_is_bytearray, METH_VARARGS,
-     "Check if data is bytearray"},
-    {"is_list", (PyCFunction) tp_f_is_list, METH_VARARGS,
-     "Check if data is list"},
-    {"is_map", (PyCFunction) tp_f_is_map, METH_VARARGS,
-     "Check if data is map"},
-    {nullptr, nullptr, 0, nullptr} // sentinel
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyMethodDef tp_methods[] =
+{
+    {"clone", tp_f_clone, METH_NOARGS, "clone()\n--\n\nClone data object"},
+    {"is_bool", tp_f_is_bool, METH_NOARGS, "is_bool()\n--\n\nCheck if data is boolean"},
+    {"is_bytearray", tp_f_is_bytearray, METH_NOARGS, "is_bytearray()\n--\n\nCheck if data is bytearray"},
+    {"is_datetime", tp_f_is_datetime, METH_NOARGS, "is_datetime()\n--\n\nCheck if data is datetime"},
+    {"is_float", tp_f_is_float, METH_NOARGS, "is_float()\n--\n\nCheck if data is float"},
+    {"is_integer", tp_f_is_integer, METH_NOARGS, "is_integer()\n--\n\nCheck if data is integer"},
+    {"is_list", tp_f_is_list, METH_NOARGS, "is_list()\n--\n\nCheck if data is list"},
+    {"is_map", tp_f_is_map, METH_NOARGS, "is_map()\n--\n\nCheck if data is map"},
+    {"is_null", tp_f_is_null, METH_NOARGS, "is_null()\n--\n\nCheck if data is null"},
+    {"is_string", tp_f_is_string, METH_NOARGS, "is_string()\n--\n\nCheck if data is string"},
+    {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>data</i> deallocator
 // @param self Object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
-tp_dealloc (core_pod_data_o *self)
+tp_dealloc (PyObject *self)
 {
-    PyTypeObject *tp = Py_TYPE (self);
-    delete self->obj;
-    tp->tp_free (reinterpret_cast<PyObject *> (self));
-    Py_DECREF (tp);
+    auto py_self = reinterpret_cast<core_pod_data_o *> (self);
+    delete py_self->obj;
+    py_self->obj = nullptr;
+
+    PyTypeObject *type = Py_TYPE (self);
+    type->tp_free (self);
+    Py_DECREF (type);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -444,7 +293,7 @@ tp_dealloc (core_pod_data_o *self)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyType_Slot core_pod_data_slots[] = {
     {Py_tp_dealloc, reinterpret_cast<void *> (tp_dealloc)},
-    {Py_tp_doc, const_cast<char *> ("core.pod.data class")},
+    {Py_tp_doc, const_cast<char *> ("mobius.core.pod.data()\nmobius.core.pod.data(value)\n\n--\n\ndata class")},
     {Py_tp_getset, reinterpret_cast<void *> (tp_getset)},
     {Py_tp_methods, reinterpret_cast<void *> (tp_methods)},
     {0, nullptr} // Sentinel
@@ -457,55 +306,37 @@ static PyType_Spec core_pod_data_spec = {
     .name = "mobius.core.pod.data",
     .basicsize = sizeof (core_pod_data_o),
     .itemsize = 0,
-    .flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_IMMUTABLETYPE,
+    .flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_IMMUTABLETYPE | Py_TPFLAGS_DISALLOW_INSTANTIATION,
     .slots = core_pod_data_slots,
 };
 
+} // namespace
+
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create <i>mobius.core.pod.data</i> type
+// @brief Get the type object for core_pod_data
+// @return PyTypeObject pointer
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::py::pytypeobject
-new_core_pod_data_type ()
-{
-    // If type is already created, return it
-    if (core_pod_data_type)
-        return mobius::py::pytypeobject (core_pod_data_type);
-
-    // Allocate type from spec
-    core_pod_data_type = reinterpret_cast<PyTypeObject *> (
-        PyType_FromSpec (&core_pod_data_spec)
-    );
-
-    // Create type
-    mobius::py::pytypeobject type (core_pod_data_type);
-    type.create ();
-
-    return type;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Get <i>mobius.core.pod.data</i> type
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyTypeObject *
 get_core_pod_data_type ()
 {
+    // @brief Pointer to hold the heap-allocated type
+    static PyTypeObject *core_pod_data_type = nullptr;
+
+    if (!core_pod_data_type)
+        core_pod_data_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_pod_data_spec));
+
     return core_pod_data_type;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Check if value is an instance of <i>core.pod.data</i>
+// @brief Check if value is an instance of <i>data</i>
 // @param value Python value
 // @return true/false
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 bool
 pymobius_core_pod_data_check (PyObject *value)
 {
-    if (!core_pod_data_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.pod.data type is not initialized")
-        );
-
-    return mobius::py::isinstance (value, core_pod_data_type);
+    return mobius::py::isinstance (value, get_core_pod_data_type ());
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -516,11 +347,6 @@ pymobius_core_pod_data_check (PyObject *value)
 PyObject *
 to_pyobject (const mobius::core::pod::data &value)
 {
-    if (!core_pod_data_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.pod.data type is not initialized")
-        );
-
     PyObject *ret = nullptr;
 
     if (value.is_null ())
@@ -550,8 +376,7 @@ to_pyobject (const mobius::core::pod::data &value)
         ret = mobius::py::pylist_from_cpp_container (value.to_list ());
 
     else if (value.is_map ())
-        ret =
-            pymobius_core_pod_map_to_pyobject (value.to_map ());
+        ret = mobius::py::to_pyobject (value.to_map ());
 
     else
         throw std::invalid_argument (
@@ -569,11 +394,6 @@ to_pyobject (const mobius::core::pod::data &value)
 mobius::core::pod::data
 pymobius_core_pod_data_from_pyobject (PyObject *value)
 {
-    if (!core_pod_data_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.pod.data type is not initialized")
-        );
-
     mobius::core::pod::data data;
 
     if (pymobius_core_pod_data_check (value))
@@ -620,10 +440,10 @@ pymobius_core_pod_data_from_pyobject (PyObject *value)
         data = pymobius_core_pod_data_vector_from_pyset (value);
 
     else if (PyDict_Check (value))
-        data = pymobius_core_pod_map_from_pyobject (value);
+        data = mobius::py::from_pyobject<mobius::core::pod::map> (value);
 
     else
-        data = pymobius_core_pod_map_from_pyobject (value);
+        data = mobius::py::from_pyobject<mobius::core::pod::map> (value);
 
     return data;
 }
@@ -636,11 +456,6 @@ pymobius_core_pod_data_from_pyobject (PyObject *value)
 PyObject *
 pymobius_core_pod_data_to_python (const mobius::core::pod::data &value)
 {
-    if (!core_pod_data_type)
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("core.pod.data type is not initialized")
-        );
-
     PyObject *ret = nullptr;
 
     if (value.is_list ())

@@ -189,22 +189,9 @@ tp_f_get_metadata (core_datasource_ufdr_extraction_o *self, PyObject *)
 // @return Object state
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_state (core_datasource_ufdr_extraction_o *self, PyObject *)
+tp_f_get_state (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_pod_map_to_pyobject (self->obj->get_state ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_datasource_ufdr_extraction_o> (self, &mobius::core::datasource::ufdr::extraction::get_state);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -213,7 +200,7 @@ tp_f_get_state (core_datasource_ufdr_extraction_o *self, PyObject *)
 static PyMethodDef tp_methods[] = {
     {"add_metadata", (PyCFunction) tp_f_add_metadata, METH_VARARGS, "Add metadata"},
     {"get_metadata", (PyCFunction) tp_f_get_metadata, METH_VARARGS, "Get metadata"},
-    {"get_state", (PyCFunction) tp_f_get_state, METH_VARARGS, "Get object state"},
+    {"get_state", tp_f_get_state, METH_NOARGS, "Get object state"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 

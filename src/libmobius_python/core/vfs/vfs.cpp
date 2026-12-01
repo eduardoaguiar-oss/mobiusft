@@ -30,6 +30,7 @@
 #include "core/io/entry.hpp"
 #include "core/pod/map.hpp"
 #include "disk.hpp"
+#include <pycall.hpp>
 
 namespace
 {
@@ -45,22 +46,9 @@ static PyTypeObject *core_vfs_vfs_type = nullptr;
 // @return Object state
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_state (core_vfs_vfs_o *self, PyObject *)
+tp_f_get_state (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = pymobius_core_pod_map_to_pyobject (mobius::py::GIL () (self->obj->get_state ()));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method_nogil<core_vfs_vfs_o> (self, &mobius::core::vfs::vfs::get_state);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -69,22 +57,9 @@ tp_f_get_state (core_vfs_vfs_o *self, PyObject *)
 // @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_clear (core_vfs_vfs_o *self, PyObject *)
+tp_f_clear (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        mobius::py::GIL GIL;
-        self->obj->clear ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method_nogil<core_vfs_vfs_o> (self, &mobius::core::vfs::vfs::clear);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -93,22 +68,9 @@ tp_f_clear (core_vfs_vfs_o *self, PyObject *)
 // @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_rescan (core_vfs_vfs_o *self, PyObject *)
+tp_f_rescan (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    try
-    {
-        mobius::py::GIL GIL;
-        self->obj->rescan ();
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
+    return mobius::py::call_method_nogil<core_vfs_vfs_o> (self, &mobius::core::vfs::vfs::rescan);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -295,9 +257,9 @@ tp_f_get_root_entries (core_vfs_vfs_o *self, PyObject *)
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"get_state", (PyCFunction) tp_f_get_state, METH_VARARGS, "Get object state"},
-    {"clear", (PyCFunction) tp_f_clear, METH_VARARGS, "Clear VFS"},
-    {"rescan", (PyCFunction) tp_f_rescan, METH_VARARGS, "Rescan blocks and root entries"},
+    {"get_state", tp_f_get_state, METH_NOARGS, "Get object state"},
+    {"clear", tp_f_clear, METH_NOARGS, "Clear VFS"},
+    {"rescan", tp_f_rescan, METH_NOARGS, "Rescan blocks and root entries"},
     {"is_available", (PyCFunction) tp_f_is_available, METH_VARARGS, "Check if VFS is available"},
     {"add_disk", (PyCFunction) tp_f_add_disk, METH_VARARGS, "Add disk"},
     {"remove_disk", (PyCFunction) tp_f_remove_disk, METH_VARARGS, "Remove disk"},
