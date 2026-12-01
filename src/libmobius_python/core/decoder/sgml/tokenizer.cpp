@@ -26,6 +26,7 @@
 #include "core/io/reader.hpp"
 #include <pymobius.hpp>
 #include <pytuple.hpp>
+#include <pycall.hpp>
 
 namespace
 {
@@ -41,30 +42,18 @@ static PyTypeObject *core_decoder_sgml_tokenizer_type = nullptr;
 // @return Pair <type, text>
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_token (core_decoder_sgml_tokenizer_o *self, PyObject *)
+tp_f_get_token (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::pytuple_from_cpp_pair (self->obj->get_token ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_decoder_sgml_tokenizer_o>(
+        self, &mobius::core::decoder::sgml::tokenizer::get_token
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"get_token", (PyCFunction) tp_f_get_token, METH_VARARGS,
-     "Get next token"},
+    {"get_token", tp_f_get_token, METH_NOARGS, "Get next token"},
     {nullptr, nullptr, 0, nullptr} // sentinel
 };
 

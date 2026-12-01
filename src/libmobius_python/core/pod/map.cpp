@@ -29,6 +29,7 @@
 #include "api_dataholder.hpp"
 #include "data.hpp"
 #include "pyobject.hpp"
+#include <pytuple.hpp>
 #include <pycall.hpp>
 
 namespace mobius::py

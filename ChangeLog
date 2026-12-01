@@ -41,9 +41,10 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Improve core.io.reader class following new coding standard
 	* libmobius_python: Improve core.io.writer class following new coding standard
 	* libmobius_python: Improve core.io.tempfile class following new coding standard
-	* libmobius_python: Add to_pyobject (const std::vector<std::pair<K, V>> &) function
 	* libmobius_python: Improve core.pod.data class following new coding standard
 	* libmobius_python: Improve core.pod.map class following new coding standard
+	* libmobius_python: Add to_pyobject (const std::pair<K, V>&) function
+	* libmobius_python: Remove pytuple_from_cpp_pair function
 	* pymobius: Remove calls to case.new_connection in ant.evidence class
 
 Mobius Forensic Toolkit 2.31

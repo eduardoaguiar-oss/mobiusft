@@ -30,6 +30,7 @@
 #include <pymobius.hpp>
 #include <pyobject.hpp>
 #include <pytuple.hpp>
+#include <pycall.hpp>
 
 namespace
 {
@@ -189,37 +190,23 @@ tp_f_destroy (core_ui_window_o *self, PyObject *)
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief <i>set_title</i> method implementation
 // @param self Object
-// @param args Argument list
+// @param arg Argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_set_title (core_ui_window_o *self, PyObject *args)
+tp_f_set_title (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_title;
-
     try
     {
-        arg_title = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_title = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_ui_window_o>(
+            self, &mobius::core::ui::window::set_title, arg_title
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // Execute C++ function
-    try
-    {
-        self->obj->set_title (arg_title);
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-        return nullptr;
-    }
-
-    // return None
-    return mobius::py::pynone ();
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -452,22 +439,11 @@ tp_f_set_position (core_ui_window_o *self, PyObject *args)
 // @return X, Y coordinates, in pixels
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_position (core_ui_window_o *self, PyObject *)
+tp_f_get_position (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::pytuple_from_cpp_pair (self->obj->get_position ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_ui_window_o>(
+        self, &mobius::core::ui::window::get_position
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -515,22 +491,11 @@ tp_f_set_size (core_ui_window_o *self, PyObject *args)
 // @return Width and height, in pixels
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_size (core_ui_window_o *self, PyObject *)
+tp_f_get_size (PyObject *self, PyObject *)
 {
-    // Execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::pytuple_from_cpp_pair (self->obj->get_size ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // Return value
-    return ret;
+    return mobius::py::call_method<core_ui_window_o>(
+        self, &mobius::core::ui::window::get_size
+    );
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -627,7 +592,7 @@ static PyMethodDef tp_methods[] = {
     {"show_all", (PyCFunction) tp_f_show_all, METH_VARARGS,
      "Show widget and its children"},
     {"destroy", (PyCFunction) tp_f_destroy, METH_VARARGS, "Destroy window"},
-    {"set_title", (PyCFunction) tp_f_set_title, METH_VARARGS, "Set title"},
+    {"set_title", tp_f_set_title, METH_O, "Set title"},
     {"get_title", (PyCFunction) tp_f_get_title, METH_VARARGS, "Get title"},
     {"set_icon", (PyCFunction) tp_f_set_icon, METH_VARARGS, "Set icon"},
     {"set_border_width", (PyCFunction) tp_f_set_border_width, METH_VARARGS,
@@ -640,10 +605,9 @@ static PyMethodDef tp_methods[] = {
      "Remove content"},
     {"set_position", (PyCFunction) tp_f_set_position, METH_VARARGS,
      "Set position"},
-    {"get_position", (PyCFunction) tp_f_get_position, METH_VARARGS,
-     "Get position"},
+    {"get_position", tp_f_get_position, METH_NOARGS, "Get position"},
     {"set_size", (PyCFunction) tp_f_set_size, METH_VARARGS, "Set size"},
-    {"get_size", (PyCFunction) tp_f_get_size, METH_VARARGS, "Get size"},
+    {"get_size", tp_f_get_size, METH_NOARGS, "Get size"},
     {"set_callback", (PyCFunction) tp_f_set_callback, METH_VARARGS,
      "Set callback to event"},
     {"reset_callback", (PyCFunction) tp_f_reset_callback, METH_VARARGS,

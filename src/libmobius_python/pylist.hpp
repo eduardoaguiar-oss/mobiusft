@@ -92,59 +92,6 @@ struct pyobject_converter<std::vector<U>>
 };
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create new Python list from a C++ vector of pairs
-// @param vec C++ vector of pairs
-// @return Python list of 2-tuples
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-template <typename K, typename V>
-PyObject *
-to_pyobject (const std::vector<std::pair<K, V>> &vec)
-{
-    PyObject *ret = PyList_New (static_cast<Py_ssize_t> (vec.size ()));
-
-    if (!ret)
-        return nullptr;
-
-    for (std::size_t i = 0; i < vec.size (); ++i)
-    {
-        PyObject *py_item = PyTuple_New (2);
-
-        if (!py_item)
-        {
-            Py_CLEAR (ret);
-            return nullptr;
-        }
-
-        PyObject *py_first = to_pyobject (vec[i].first);
-
-        if (!py_first)
-        {
-            Py_DECREF (py_item);
-            Py_CLEAR (ret);
-            return nullptr;
-        }
-
-        PyObject *py_second = to_pyobject (vec[i].second);
-
-        if (!py_second)
-        {
-            Py_DECREF (py_first);
-            Py_DECREF (py_item);
-            Py_CLEAR (ret);
-            return nullptr;
-        }
-
-        // PyTuple_SetItem steals the reference — no Py_DECREF needed
-        PyTuple_SetItem (py_item, 0, py_first);
-        PyTuple_SetItem (py_item, 1, py_second);
-
-        PyList_SET_ITEM (ret, static_cast<Py_ssize_t> (i), py_item);
-    }
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Create new Python list from C++ container
 // @param container C++ container
 // @return Python list

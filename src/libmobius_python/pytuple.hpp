@@ -26,6 +26,43 @@
 namespace mobius::py
 {
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Create new Python tuple from C++ pair
+// @param p C++ pair
+// @return Python 2-tuple
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+template <typename K, typename V>
+PyObject *
+to_pyobject (const std::pair<K, V> &p)
+{
+    PyObject *ret = PyTuple_New (2);
+
+    if (!ret)
+        return nullptr;
+
+    PyObject *py_first = to_pyobject (p.first);
+
+    if (!py_first)
+    {
+        Py_CLEAR (ret);
+        return nullptr;
+    }
+
+    PyObject *py_second = to_pyobject (p.second);
+
+    if (!py_second)
+    {
+        Py_DECREF (py_first);
+        Py_CLEAR (ret);
+        return nullptr;
+    }
+
+    PyTuple_SetItem (ret, 0, py_first);    // steals reference
+    PyTuple_SetItem (ret, 1, py_second);   // steals reference
+
+    return ret;
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Create new Python Tuple from C++ pair
 // @param p C++ pair
 // @return Python Tuple
