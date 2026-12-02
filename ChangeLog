@@ -1,3 +1,6 @@
+Mobius Forensic Toolkit 2.31.1
+	* libmobius_core: Fix kff::file::is_alert function
+
 Mobius Forensic Toolkit 2.31
 	* datasource-vfs: Remove thread_guard usage
 	* datasource-vfs: Remove framework.new_config_transaction calls
