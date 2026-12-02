@@ -4,6 +4,7 @@ Mobius Forensic Toolkit 2.32
 	* report-generator: Remove calls to case.new_connection
 	* libmobius_core: Remove database::connection_pool class
 	* libmobius_core: Remove database::connection class
+	* libmobius_core: Fix kff::file::is_alert function
 	* libmobius_framework: Improve case database handling with one connection per thread
 	* libmobius_framework: Remove model::Case::new_connection method
 	* libmobius_framework: Remove model::item::new_connection method

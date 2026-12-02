@@ -70,7 +70,7 @@ class file::impl
     is_alert () const
     {
         _load_metadata ();
-        return type_ > 0;
+        return type_ >= FILE_TYPE_ALERT;
     }
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

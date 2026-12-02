@@ -32,6 +32,7 @@ namespace mobius::core::kff
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 constexpr std::uint16_t FILE_TYPE_INFO = 1;
 constexpr std::uint16_t FILE_TYPE_IGNORED = 2;
+constexpr std::uint16_t FILE_TYPE_ALERT = 3;
 constexpr std::uint16_t FILE_TYPE_ALERT_CSAM = 3;
 constexpr std::uint16_t FILE_TYPE_ALERT_MALWARE = 4;
 
