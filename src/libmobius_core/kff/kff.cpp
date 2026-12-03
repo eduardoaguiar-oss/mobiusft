@@ -41,7 +41,7 @@ namespace
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
 // @brief Schema version
-static constexpr int SCHEMA_VERSION = 1;
+static constexpr int SCHEMA_VERSION = 2;
 
 // @brief Flag to ensure the DB schema is created only once
 static std::atomic<bool> is_schema_created_ {false};
@@ -72,6 +72,22 @@ static std::vector<std::string> HASH_TYPES = {
     "sha2_256",
     "sha2_512",
 };
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Get schema version
+// @param db The database instance
+// @return The schema version, or 0 if not set
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static int
+_get_schema_version (mobius::core::database::database &db)
+{
+    auto stmt = db.new_statement ("SELECT value FROM meta WHERE key = 'schema_version'");
+
+    if (stmt.fetch_row ())
+        return static_cast<int> (stmt.get_column_int64 (0));
+
+    return 0;
+}
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Create DB tables
@@ -117,7 +133,7 @@ _create_db_tables (mobius::core::database::database &db)
     // Table: attribute
     db.execute (
         "CREATE TABLE IF NOT EXISTS attribute "
-        "(file_id INTEGER NOT NULL, type INTEGER NOT NULL, value BLOB);"
+        "(file_id INTEGER NOT NULL, type INTEGER NOT NULL, value BLOB, PRIMARY KEY (file_id, type));"
     );
 
     // Table: file_type
@@ -152,7 +168,7 @@ _create_db_tables (mobius::core::database::database &db)
     // Table: attribute_type
     db.execute (
         "CREATE TABLE IF NOT EXISTS attribute_type "
-        "(id INTEGER NOT NULL, name TEXT NOT NULL);"
+        "(id INTEGER PRIMARY KEY, name TEXT NOT NULL);"
     );
 
     db.execute (
@@ -168,8 +184,7 @@ void
 _create_db_indexes (mobius::core::database::database &db)
 {
     db.execute ("CREATE INDEX IF NOT EXISTS idx_file_size ON file (size);");
-    db.execute ("CREATE INDEX IF NOT EXISTS idx_hash_file ON hash (file_id);");
-    db.execute ("CREATE INDEX IF NOT EXISTS idx_attribute_file ON attribute (file_id);");
+    db.execute ("CREATE UNIQUE INDEX IF NOT EXISTS idx_hash_file ON hash (file_id, type);");
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -674,7 +689,7 @@ export_collected_data (const std::string &path, std::function<void (const std::s
         db.execute (
             "CREATE TABLE out_db.attribute_map ("
             "type INTEGER NOT NULL, value BLOB NOT NULL, attr_type INTEGER NOT NULL, attr_value BLOB NOT NULL, "
-            "PRIMARY KEY (type, value)) WITHOUT ROWID;"
+            "PRIMARY KEY (type, value, attr_type)) WITHOUT ROWID;"
         );
 
         f_log ("Exporting file attributes");
@@ -755,10 +770,6 @@ merge_collected_data (const std::string &path, std::function<void (const std::st
         mobius::core::database::db_execute_guard guard (db);
 
         f_log ("Attaching input database");
-        auto stmt = db.new_statement ("ATTACH DATABASE ? AS in_db");
-        stmt.bind (1, path);
-        stmt.execute ();
-
         guard.attach (path, "in_db");
 
         // Set cache and memory mapping settings for the main and out_db databases to optimize performance
@@ -997,10 +1008,19 @@ populate_from_database (const std::string &path, std::function<void (const std::
     auto tmp_db_path = app.get_config_path ("kff.db.tmp");
     auto new_db_path = app.get_config_path ("kff.db.new");
 
+    // Create tmp database
+    mobius::core::database::database tmp_db (tmp_db_path);
+    _create_db_schema (tmp_db);
+
     // Copy the database file to the temporary location
+    std::error_code ec;
     std::filesystem::copy_file (path, tmp_db_path, std::filesystem::copy_options::overwrite_existing);
+    std::filesystem::remove (new_db_path + "-journal", ec);
+    std::filesystem::remove (new_db_path + "-wal", ec);
+    std::filesystem::remove (new_db_path + "-shm", ec);
     std::filesystem::rename (tmp_db_path, new_db_path);
 
+    // Mark the new KFF as available and log the release
     is_new_kff_available_.store (true, std::memory_order_release);
     log ("Released new KFF");
 }
@@ -1071,8 +1091,9 @@ populate_from_iped_hashes (const std::string &path, std::function<void (const st
         db.execute (
             std::format (
                 "INSERT INTO file (id, type, size) "
-                "SELECT hash_id, CASE value WHEN 'pedo' THEN {} ELSE {} END, NULL "
-                "  FROM iped.hashes_properties WHERE property_id = 12 "
+                "SELECT hash_id, CASE value WHEN 'pedo' THEN {} WHEN 'known' THEN {} END, NULL "
+                "  FROM iped.hashes_properties "
+                " WHERE property_id = 12 AND value IN ('pedo', 'known') "
                 " ORDER BY hash_id;",
                 FILE_TYPE_ALERT_CSAM,
                 FILE_TYPE_IGNORED
@@ -1093,16 +1114,19 @@ populate_from_iped_hashes (const std::string &path, std::function<void (const st
         log ("Importing hash table");
         db.execute (
             std::format (
+                "WITH src AS ( "
+                "  SELECT h.* FROM iped.hashes h JOIN main.file f ON f.id = h.hash_id "
+                ") "
                 "INSERT INTO hash (type, value, file_id) "
-                "SELECT type, value, file_id FROM ("
-                "  SELECT {} AS type, md5 AS value, hash_id AS file_id FROM iped.hashes UNION ALL "
-                "  SELECT {}, edonkey, hash_id FROM iped.hashes UNION ALL "
-                "  SELECT {}, sha1,    hash_id FROM iped.hashes UNION ALL "
-                "  SELECT {}, sha256,  hash_id FROM iped.hashes"
+                "SELECT type, value, file_id FROM ( "
+                "  SELECT {} AS type, md5 AS value, hash_id AS file_id FROM src UNION ALL "
+                "  SELECT {}, edonkey, hash_id FROM src UNION ALL "
+                "  SELECT {}, sha1,    hash_id FROM src UNION ALL "
+                "  SELECT {}, sha256,  hash_id FROM src "
                 ") "
                 "WHERE value IS NOT NULL AND length (value) > 0 "
                 "ORDER BY type, value "
-                "ON CONFLICT (type, value) DO NOTHING;",
+                "ON CONFLICT (type, value) DO NOTHING; ",
                 HASH_TYPE_MD5,
                 HASH_TYPE_ED2K,
                 HASH_TYPE_SHA1,
