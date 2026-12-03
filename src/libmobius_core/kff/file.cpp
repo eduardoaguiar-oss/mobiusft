@@ -165,7 +165,7 @@ file::impl::_load_metadata () const
 
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT type, size FROM file WHERE id = ?");
+    auto stmt = db.new_statement ("SELECT type, size FROM files WHERE id = ?");
     stmt.bind (1, id_);
 
     if (stmt.fetch_row ())
@@ -186,7 +186,7 @@ file::impl::set_size (uint64_t size)
 {
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("UPDATE file SET size = ? WHERE id = ?");
+    auto stmt = db.new_statement ("UPDATE files SET size = ? WHERE id = ?");
     stmt.bind (1, static_cast<int64_t> (size));
     stmt.bind (2, id_);
     stmt.execute ();
@@ -204,7 +204,7 @@ file::impl::has_hash (std::uint16_t hash_type) const
 {
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT 1 FROM hash WHERE file_id = ? AND type = ?");
+    auto stmt = db.new_statement ("SELECT 1 FROM hashes WHERE file_id = ? AND type = ?");
     stmt.bind (1, id_);
     stmt.bind (2, hash_type);
 
@@ -222,7 +222,7 @@ file::impl::get_hash (std::uint16_t hash_type) const
     std::string hash;
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT value FROM hash WHERE file_id = ? AND type = ?");
+    auto stmt = db.new_statement ("SELECT value FROM hashes WHERE file_id = ? AND type = ?");
     stmt.bind (1, id_);
     stmt.bind (2, hash_type);
 
@@ -247,7 +247,7 @@ file::impl::set_hash (std::uint16_t hash_type, const mobius::core::bytearray &ha
         auto db = mobius::core::kff::get_database ();
 
         stmt = db.new_statement (
-            "INSERT OR REPLACE INTO hash (file_id, type, value) "
+            "INSERT OR REPLACE INTO hashes (file_id, type, value) "
             "VALUES (?,?,?)"
         );
     }
@@ -278,7 +278,7 @@ file::impl::remove_hash (std::uint16_t hash_type)
 {
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("DELETE FROM hash WHERE file_id = ? AND type = ?");
+    auto stmt = db.new_statement ("DELETE FROM hashes WHERE file_id = ? AND type = ?");
     stmt.bind (1, id_);
     stmt.bind (2, hash_type);
     stmt.execute ();
@@ -294,7 +294,7 @@ file::impl::get_hashes () const
     std::map<std::uint16_t, std::string> hashes;
 
     auto db = get_database ();
-    auto stmt = db.new_statement ("SELECT type, value FROM hash WHERE file_id = ?");
+    auto stmt = db.new_statement ("SELECT type, value FROM hashes WHERE file_id = ?");
     stmt.bind (1, id_);
 
     while (stmt.fetch_row ())
@@ -317,7 +317,7 @@ file::impl::has_attribute (std::uint16_t attr) const
 {
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT 1 FROM attribute WHERE file_id = ? AND type = ?");
+    auto stmt = db.new_statement ("SELECT 1 FROM attributes WHERE file_id = ? AND type = ?");
     stmt.bind (1, id_);
     stmt.bind (2, attr);
 
@@ -335,7 +335,7 @@ file::impl::get_attribute (std::uint16_t attr) const
     mobius::core::pod::data value;
 
     auto db = get_database ();
-    auto stmt = db.new_statement ("SELECT value FROM attribute WHERE file_id = ? AND type = ?");
+    auto stmt = db.new_statement ("SELECT value FROM attributes WHERE file_id = ? AND type = ?");
     stmt.bind (1, id_);
     stmt.bind (2, attr);
 
@@ -355,7 +355,7 @@ file::impl::set_attribute (std::uint16_t attr, const mobius::core::pod::data &va
 {
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("INSERT OR REPLACE INTO attribute (file_id, type, value) VALUES (?, ?, ?)");
+    auto stmt = db.new_statement ("INSERT OR REPLACE INTO attributes (file_id, type, value) VALUES (?, ?, ?)");
     stmt.bind (1, id_);
     stmt.bind (2, attr);
     stmt.bind (3, value);
@@ -371,7 +371,7 @@ file::impl::remove_attribute (std::uint16_t attr)
 {
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("DELETE FROM attribute WHERE file_id = ? AND type = ?");
+    auto stmt = db.new_statement ("DELETE FROM attributes WHERE file_id = ? AND type = ?");
     stmt.bind (1, id_);
     stmt.bind (2, attr);
     stmt.execute ();
@@ -385,7 +385,7 @@ bool
 file::impl::has_thumbnail () const
 {
     auto db = get_database ();
-    auto stmt = db.new_statement ("SELECT 1 FROM thumbnail WHERE file_id = ?");
+    auto stmt = db.new_statement ("SELECT 1 FROM thumbnails WHERE file_id = ?");
     stmt.bind (1, id_);
 
     return stmt.fetch_row ();
@@ -401,7 +401,7 @@ file::impl::get_thumbnail () const
     mobius::core::bytearray thumbnail;
 
     auto db = get_database ();
-    auto stmt = db.new_statement ("SELECT data FROM thumbnail WHERE file_id = ?");
+    auto stmt = db.new_statement ("SELECT data FROM thumbnails WHERE file_id = ?");
     stmt.bind (1, id_);
 
     if (stmt.fetch_row ())
@@ -419,7 +419,7 @@ file::impl::set_thumbnail (const mobius::core::bytearray &thumbnail)
 {
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("INSERT OR REPLACE INTO thumbnail (file_id, data) VALUES (?, ?)");
+    auto stmt = db.new_statement ("INSERT OR REPLACE INTO thumbnails (file_id, data) VALUES (?, ?)");
     stmt.bind (1, id_);
     stmt.bind (2, thumbnail);
     stmt.execute ();

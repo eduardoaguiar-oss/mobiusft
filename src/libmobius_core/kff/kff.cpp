@@ -26,11 +26,12 @@
 #include <mobius/core/kff/kff.hpp>
 #include <mobius/core/log.hpp>
 #include <mobius/core/string_view.hpp>
-#include <atomic>
 #include <filesystem>
 #include <format>
 #include <mutex>
+#include <ranges>
 #include <stdexcept>
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -43,14 +44,8 @@ namespace
 // @brief Schema version
 static constexpr int SCHEMA_VERSION = 2;
 
-// @brief Flag to ensure the DB schema is created only once
-static std::atomic<bool> is_schema_created_ {false};
-
-// @brief Flag for new KFF available
-static std::atomic<bool> is_new_kff_available_ {false};
-
-// @brief Once flag for checking new KFF availability
-static std::once_flag check_new_kff_;
+// @brief Once flag for schema creation
+static std::once_flag schema_once_;
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief File types
@@ -74,26 +69,34 @@ static std::vector<std::string> HASH_TYPES = {
 };
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Get schema version
+// @brief Get and set the user version of the database schema
 // @param db The database instance
-// @return The schema version, or 0 if not set
+// @param schema The schema name (default: "main")
+// @return The user version, or 0 if not set
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static int
-_get_schema_version (mobius::core::database::database &db)
+_get_user_version (mobius::core::database::database &db, const std::string &schema = "main")
 {
-    auto stmt = db.new_statement ("SELECT value FROM meta WHERE key = 'schema_version'");
+    auto stmt = db.new_statement (std::format ("PRAGMA {}.user_version", schema));
+    return stmt.fetch_row () ? static_cast<int> (stmt.get_column_int64 (0)) : 0;
+}
 
-    if (stmt.fetch_row ())
-        return static_cast<int> (stmt.get_column_int64 (0));
-
-    return 0;
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Set the user version of the database schema
+// @param db The database instance
+// @param version The user version to set
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static void
+_set_user_version (mobius::core::database::database &db, int version)
+{
+    db.execute (std::format ("PRAGMA main.user_version = {}", version));
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Create DB tables
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
-_create_db_tables (mobius::core::database::database &db)
+_create_tables (mobius::core::database::database &db)
 {
     // Table: meta
     db.execute (
@@ -103,7 +106,6 @@ _create_db_tables (mobius::core::database::database &db)
 
     db.execute (
         "INSERT OR IGNORE INTO meta (key, value) VALUES "
-        "('schema_version', '1'), "
         "('creation_time', datetime ('now')), "
         "('file_count', '0'), "
         "('hash_count', '0'), "
@@ -113,37 +115,37 @@ _create_db_tables (mobius::core::database::database &db)
 
     // Table: file
     db.execute (
-        "CREATE TABLE IF NOT EXISTS file "
+        "CREATE TABLE IF NOT EXISTS files "
         "(id INTEGER PRIMARY KEY, type INTEGER NOT NULL, size INTEGER NULL);"
     );
 
     // Table: hash
     db.execute (
-        "CREATE TABLE IF NOT EXISTS hash "
+        "CREATE TABLE IF NOT EXISTS hashes "
         "(type INTEGER NOT NULL, value BLOB NOT NULL, file_id INTEGER NOT NULL, PRIMARY KEY (type, value)) WITHOUT "
         "ROWID;"
     );
 
     // Table: thumbnail
     db.execute (
-        "CREATE TABLE IF NOT EXISTS thumbnail "
+        "CREATE TABLE IF NOT EXISTS thumbnails "
         "(file_id INTEGER PRIMARY KEY, data BLOB);"
     );
 
     // Table: attribute
     db.execute (
-        "CREATE TABLE IF NOT EXISTS attribute "
+        "CREATE TABLE IF NOT EXISTS attributes "
         "(file_id INTEGER NOT NULL, type INTEGER NOT NULL, value BLOB, PRIMARY KEY (file_id, type));"
     );
 
     // Table: file_type
     db.execute (
-        "CREATE TABLE IF NOT EXISTS file_type "
+        "CREATE TABLE IF NOT EXISTS file_types "
         "(id INTEGER PRIMARY KEY, name TEXT NOT NULL);"
     );
 
     db.execute (
-        "INSERT OR REPLACE INTO file_type (id, name) VALUES "
+        "INSERT OR REPLACE INTO file_types (id, name) VALUES "
         "(1, 'info'), "
         "(2, 'ignored'), "
         "(3, 'alert.csam'), "
@@ -152,12 +154,12 @@ _create_db_tables (mobius::core::database::database &db)
 
     // Table: hash_type
     db.execute (
-        "CREATE TABLE IF NOT EXISTS hash_type "
+        "CREATE TABLE IF NOT EXISTS hash_types "
         "(id INTEGER PRIMARY KEY, name TEXT NOT NULL);"
     );
 
     db.execute (
-        "INSERT OR REPLACE INTO hash_type (id, name) VALUES "
+        "INSERT OR REPLACE INTO hash_types (id, name) VALUES "
         "(1, 'ed2k'), "
         "(2, 'md5'), "
         "(3, 'sha1'), "
@@ -167,12 +169,12 @@ _create_db_tables (mobius::core::database::database &db)
 
     // Table: attribute_type
     db.execute (
-        "CREATE TABLE IF NOT EXISTS attribute_type "
+        "CREATE TABLE IF NOT EXISTS attribute_types "
         "(id INTEGER PRIMARY KEY, name TEXT NOT NULL);"
     );
 
     db.execute (
-        "INSERT OR REPLACE INTO attribute_type (id, name) VALUES "
+        "INSERT OR REPLACE INTO attribute_types (id, name) VALUES "
         "(1, 'password');"
     );
 }
@@ -181,71 +183,73 @@ _create_db_tables (mobius::core::database::database &db)
 // @brief Create DB indexes
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 void
-_create_db_indexes (mobius::core::database::database &db)
+_create_indexes (mobius::core::database::database &db)
 {
-    db.execute ("CREATE INDEX IF NOT EXISTS idx_file_size ON file (size);");
-    db.execute ("CREATE UNIQUE INDEX IF NOT EXISTS idx_hash_file ON hash (file_id, type);");
+    db.execute ("CREATE INDEX IF NOT EXISTS idx_file_size ON files (size);");
+    db.execute ("CREATE UNIQUE INDEX IF NOT EXISTS idx_hash_file ON hashes (file_id, type);");
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Drop all KFF-related tables from the database
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static void
+_drop_tables (mobius::core::database::database &db)
+{
+    db.execute ("DROP TABLE IF EXISTS meta;");
+    db.execute ("DROP TABLE IF EXISTS files;");
+    db.execute ("DROP TABLE IF EXISTS hashes;");
+    db.execute ("DROP TABLE IF EXISTS attributes;");
+    db.execute ("DROP TABLE IF EXISTS thumbnails;");
+    db.execute ("DROP TABLE IF EXISTS file_types;");
+    db.execute ("DROP TABLE IF EXISTS hash_types;");
+    db.execute ("DROP TABLE IF EXISTS attribute_types;");
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Create DB schema (tables and indexes)
+// @param db The database instance
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-void
-_create_db_schema (mobius::core::database::database &db)
+static void
+_ensure_schema (mobius::core::database::database &db)
 {
     mobius::core::log log (__FILE__, __FUNCTION__);
 
-    if (is_schema_created_.load (std::memory_order_acquire))
-        return;
-
     auto transaction = db.new_transaction ();
+    int version = _get_user_version (db);
 
-    if (is_schema_created_.load (std::memory_order_acquire))
-        return;
+    if (version == 0)
+    {
+        _create_tables (db);
+        _create_indexes (db);
+        _set_user_version (db, SCHEMA_VERSION);
+    }
 
-    _create_db_tables (db);
-    _create_db_indexes (db);
+    else if (version != SCHEMA_VERSION)
+    {
+        log.warning (__LINE__, "KFF database has an incompatible schema. Please populate it again");
+        _create_tables (db);
+        _create_indexes (db);
+    }
 
     transaction.commit ();
-    is_schema_created_.store (true, std::memory_order_release);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Activate a new KFF file if it exists
+// @brief Update meta counters for files, hashes, and alerts
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static void
-_activate_new_kff ()
+_update_counters (mobius::core::database::database &db)
 {
-    mobius::core::log log (__FILE__, __FUNCTION__);
-
-    mobius::core::application app;
-    auto new_path = app.get_config_path ("kff.db.new");
-
-    if (!std::filesystem::exists (new_path))
-        return;
-
-    // Exclusive-access check on the current KFF
-    auto db_path = app.get_config_path ("kff.db");
-    mobius::core::database::database old_db (db_path, false);
-
-    // Leaving WAL requires that no other connection (any process) has the file open.
-    // On success SQLite also checkpoints and removes the -wal and -shm files.
-    auto stmt = old_db.new_statement ("PRAGMA journal_mode = DELETE");
-    auto mode = stmt.fetch_row () ? stmt.get_column_string (0) : std::string ();
-
-    if (mode != "delete")
-        throw std::runtime_error (
-            MOBIUS_EXCEPTION_MSG ("KFF in use by another process; new KFF will be activated later")
-        );
-
-    // Remove any leftover WAL files BEFORE the rename
-    std::error_code ec;
-    std::filesystem::remove (db_path + "-wal", ec);
-    std::filesystem::remove (db_path + "-shm", ec);
-
-    // Rename the new KFF file to replace the old one atomically
-    std::filesystem::rename (new_path, db_path);
-    is_new_kff_available_.store (false, std::memory_order_release);
+    db.execute (
+        std::format (
+            "INSERT OR REPLACE INTO meta (key, value) VALUES "
+            "('file_count',      (SELECT COUNT(*) FROM main.files)), "
+            "('hash_count',      (SELECT COUNT(*) FROM main.hashes)), "
+            "('alert_count',     (SELECT COUNT(*) FROM main.files WHERE type >= {})), "
+            "('thumbnail_count', (SELECT COUNT(*) FROM main.thumbnails));",
+            mobius::core::kff::FILE_TYPE_ALERT
+        )
+    );
 }
 
 } // namespace
@@ -304,37 +308,54 @@ static_assert (std::ranges::input_range<mobius::core::generator<file>>);
 mobius::core::database::database
 get_database ()
 {
-    // Thread-local database instance
     thread_local mobius::core::database::database db;
-    thread_local bool is_new = false;
 
-    // Initialize the new KFF availability check flag
-    std::call_once (check_new_kff_, _activate_new_kff);
-
-    // Determine if we want to use the new KFF database
-    bool want_new = is_new_kff_available_.load (std::memory_order_acquire);
-
-    if (!db || is_new != want_new)
+    if (!db)
     {
-        // Create database instance
         mobius::core::application app;
-        auto path = app.get_config_path (want_new ? "kff.db.new" : "kff.db");
+        mobius::core::database::database new_db (app.get_config_path ("kff.db"));
 
-        auto new_db = mobius::core::database::database (path, false);
-        new_db.execute ("PRAGMA busy_timeout=60000");
-        new_db.execute ("PRAGMA synchronous=NORMAL");
-        new_db.execute ("PRAGMA journal_mode=WAL");
-        new_db.execute ("PRAGMA foreign_keys=OFF;");
+        new_db.execute ("PRAGMA busy_timeout = 60000");
+        new_db.execute ("PRAGMA journal_mode = WAL");
+        new_db.execute ("PRAGMA synchronous = NORMAL");
 
-        // Create database schema if necessary
-        _create_db_schema (new_db);
-
-        // Assign the newly created database instance to the thread-local variable
+        std::call_once (schema_once_, _ensure_schema, std::ref (new_db));
         db = new_db;
-        is_new = want_new;
     }
 
     return db;
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Clear KFF database
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+void
+clear ()
+{
+    auto db = get_database ();
+
+    _drop_tables (db);
+    _create_tables (db);
+    _create_indexes (db);
+    _update_counters (db);
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Finalize the KFF database and export it to the specified output path
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+void
+finalize ()
+{
+    auto db = get_database ();
+
+    _create_indexes (db);
+    _update_counters (db);
+    _set_user_version (db, SCHEMA_VERSION);
+
+    db.execute ("PRAGMA analysis_limit = 1000;");
+    db.execute ("ANALYZE main;");
+
+    //db.execute ("PRAGMA wal_checkpoint (TRUNCATE);");
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -357,7 +378,7 @@ get_next_file_id ()
 {
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT COALESCE(MAX(id), 0) + 1 FROM file");
+    auto stmt = db.new_statement ("SELECT COALESCE(MAX(id), 0) + 1 FROM files");
     stmt.fetch_row ();
 
     return stmt.get_column_int64 (0);
@@ -373,7 +394,7 @@ has_size (std::uint64_t size)
 {
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT 1 FROM file WHERE size = ? LIMIT 1");
+    auto stmt = db.new_statement ("SELECT 1 FROM files WHERE size = ? LIMIT 1");
     stmt.bind (1, static_cast<int64_t> (size));
 
     return stmt.fetch_row ();
@@ -514,7 +535,7 @@ lookup (std::uint16_t hash_type, const std::string &hash_value)
 {
     auto db = get_database ();
 
-    auto stmt = db.new_statement ("SELECT file_id FROM hash WHERE type = ? AND value = ?");
+    auto stmt = db.new_statement ("SELECT file_id FROM hashes WHERE type = ? AND value = ?");
     stmt.bind (1, hash_type);
     stmt.bind (2, mobius::core::decoder::hexstring (hash_value));
 
@@ -538,7 +559,7 @@ get_file (std::int64_t id)
     mobius::core::kff::file f;
 
     auto db = get_database ();
-    auto stmt = db.new_statement ("SELECT id, type, size FROM file WHERE id = ?");
+    auto stmt = db.new_statement ("SELECT id, type, size FROM files WHERE id = ?");
     stmt.bind (1, id);
 
     if (stmt.fetch_row ())
@@ -571,7 +592,7 @@ new_file (std::int64_t file_id, std::uint16_t type, std::int64_t size)
         auto db = mobius::core::kff::get_database ();
 
         stmt = db.new_statement (
-            "INSERT INTO file (id, type, size) "
+            "INSERT INTO files (id, type, size) "
             "VALUES (?,?,?)"
         );
     }
@@ -598,7 +619,7 @@ mobius::core::generator<file>
 iter_files ()
 {
     auto db = get_database ();
-    auto stmt = db.new_statement ("SELECT id, type, size FROM file ORDER BY id");
+    auto stmt = db.new_statement ("SELECT id, type, size FROM files ORDER BY id");
 
     return mobius::core::generator<file> (std::make_shared<file_generator_impl> (stmt));
 }
@@ -612,126 +633,25 @@ mobius::core::generator<file>
 iter_files_by_type (std::uint16_t type)
 {
     auto db = get_database ();
-    auto stmt = db.new_statement ("SELECT id, type, size FROM file WHERE type = ? ORDER BY id");
+    auto stmt = db.new_statement ("SELECT id, type, size FROM files WHERE type = ? ORDER BY id");
     stmt.bind (1, static_cast<std::int64_t> (type));
 
     return mobius::core::generator<file> (std::make_shared<file_generator_impl> (stmt));
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Export collected data to a file
-// @param path The path to the output file
-// @param log Logging function or object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-void
-export_collected_data (const std::string &path, std::function<void (const std::string &)> log)
-{
-    auto f_log = log ? log : [] (const std::string &) {};
-    f_log (std::format ("Exporting collected data to {}", path));
-
-    // Remove the output database file if it already exists
-    auto f = mobius::core::io::new_file_by_path (path);
-
-    if (f.exists ())
-        f.remove ();
-
-    try
-    {
-        auto db = get_database ();
-        mobius::core::database::db_execute_guard guard (db);
-
-        // Attach the output database
-        f_log ("Attaching output database");
-        guard.attach (path, "out_db");
-
-        // Set cache and memory mapping settings for the main and out_db databases to optimize performance
-        guard.set_pragma ("main", "cache_size", "-1000000");
-        guard.set_pragma ("main", "mmap_size", "4294967296");
-        db.execute ("PRAGMA out_db.synchronous = OFF;");
-        db.execute ("PRAGMA out_db.journal_mode = OFF;");
-        db.execute ("PRAGMA out_db.user_version = 1;");
-
-        // Begin a new transaction for exporting collected data
-        auto transaction = db.new_transaction ();
-
-        // Map known sizes to all hashes of their file
-        db.execute (
-            "CREATE TABLE out_db.size_map ("
-            "type INTEGER NOT NULL, value BLOB NOT NULL, size INTEGER NOT NULL, "
-            "PRIMARY KEY (type, value)) WITHOUT ROWID;"
-        );
-
-        f_log ("Exporting known sizes");
-        db.execute (
-            "INSERT INTO out_db.size_map (type, value, size) "
-            "SELECT h.type, h.value, f.size "
-            "FROM hash h JOIN file f ON f.id = h.file_id "
-            "WHERE +f.size IS NOT NULL "
-            "ORDER BY h.type, h.value;"
-        );
-
-        // Map thumbnails to their corresponding hashes
-        db.execute (
-            "CREATE TABLE out_db.thumb_map ("
-            "type INTEGER NOT NULL, value BLOB NOT NULL, data BLOB NOT NULL, "
-            "PRIMARY KEY (type, value)) WITHOUT ROWID;"
-        );
-
-        f_log ("Exporting thumbnails");
-        db.execute (
-            "INSERT INTO out_db.thumb_map (type, value, data) "
-            "SELECT h.type, h.value, t.data "
-            "FROM thumbnail t JOIN hash h ON h.file_id = t.file_id "
-            "ORDER BY h.type, h.value;"
-        );
-
-        // Map file attributes to their corresponding hashes
-        db.execute (
-            "CREATE TABLE out_db.attribute_map ("
-            "type INTEGER NOT NULL, value BLOB NOT NULL, attr_type INTEGER NOT NULL, attr_value BLOB NOT NULL, "
-            "PRIMARY KEY (type, value, attr_type)) WITHOUT ROWID;"
-        );
-
-        f_log ("Exporting file attributes");
-        db.execute (
-            "INSERT INTO out_db.attribute_map (type, value, attr_type, attr_value) "
-            "SELECT h.type, h.value, a.type AS attr_type, a.value AS attr_value "
-            "FROM attribute a JOIN hash h ON h.file_id = a.file_id "
-            "ORDER BY h.type, h.value;"
-        );
-
-        // Commit the transaction to save the exported data
-        f_log ("Committing export transaction");
-        transaction.commit ();
-
-        f_log ("Export completed");
-    }
-    catch (const std::exception &e)
-    {
-        f_log (std::string ("Error exporting collected data: ") + e.what ());
-
-        if (f.exists ())
-            f.remove ();
-
-        throw;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Export the current KFF database to a specified output file
 // @param path Path to the output file
-// @param log Logging function or object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 void
-export_database (const std::string &path, std::function<void (const std::string &)> log)
+export_database (const std::string &path)
 {
+    mobius::core::log log (__FILE__, __FUNCTION__);
+
     auto f = mobius::core::io::new_file_by_path (path);
 
     if (f.exists ())
         f.remove ();
-
-    auto f_log = log ? log : [] (const std::string &) {};
-    f_log (std::format ("Exporting full KFF database to {}", path));
 
     try
     {
@@ -740,452 +660,253 @@ export_database (const std::string &path, std::function<void (const std::string 
         stmt.bind (1, path);
         stmt.execute ();
     }
-    catch (...)
+    catch (const std::exception &e)
     {
+        log.error (__LINE__, std::string ("Error exporting database: ") + e.what ());
+
         if (f.exists ())
             f.remove ();
 
         throw;
     }
-
-    f_log ("Export completed");
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Merge collected data from a specified source into the current database
-// @param path Path to the input database from which to merge data
-// @param callback Optional callback function for progress reporting
+// @brief Export thumbnails to a file
+// @param path The path to the output file
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 void
-merge_collected_data (const std::string &path, std::function<void (const std::string &)> log)
+export_thumbnails (const std::string &path)
 {
-    auto f_log = log ? log : [] (const std::string &) {};
+    mobius::core::log log (__FILE__, __FUNCTION__);
 
+    // Remove the output database file if it already exists
+    auto f = mobius::core::io::new_file_by_path (path);
+
+    if (f.exists ())
+        f.remove ();
+
+    // Export thumbnails to the specified output database file
     try
     {
-        f_log ("Merging collected data from " + path);
-
-        // Attach the input database
         auto db = get_database ();
         mobius::core::database::db_execute_guard guard (db);
 
-        f_log ("Attaching input database");
-        guard.attach (path, "in_db");
+        // Attach the output database
+        guard.attach (path, "out_db");
 
         // Set cache and memory mapping settings for the main and out_db databases to optimize performance
         guard.set_pragma ("main", "cache_size", "-1000000");
         guard.set_pragma ("main", "mmap_size", "4294967296");
-        db.execute ("PRAGMA in_db.cache_size = -1000000;");
-        db.execute ("PRAGMA in_db.mmap_size = 4294967296;");
+        db.execute ("PRAGMA out_db.synchronous = OFF;");
+        db.execute ("PRAGMA out_db.journal_mode = OFF;");
 
-        // Start a new transaction for the import process
+        // Begin a new transaction for exporting thumbnails
         auto transaction = db.new_transaction ();
 
-        // Set missing sizes from the size_map based on hash information
-        f_log ("Setting missing sizes");
-
+        // Export thumbnails
         db.execute (
-            "UPDATE file SET size = ("
-            "  SELECT m.size "
-            "  FROM hash h JOIN in_db.size_map m ON m.type = h.type AND m.value = h.value "
-            "  WHERE h.file_id = file.id "
-            "  LIMIT 1) "
-            "WHERE size IS NULL "
-            "AND EXISTS ("
-            "  SELECT 1 "
-            "  FROM hash h JOIN in_db.size_map m ON m.type = h.type AND m.value = h.value "
-            "  WHERE h.file_id = file.id);"
+            "CREATE TABLE out_db.thumbnails AS "
+            "SELECT h.type AS type, h.value AS value, t.data AS data "
+            "FROM thumbnails t JOIN hashes h ON h.file_id = t.file_id "
+            "ORDER BY h.type, h.value;"
         );
 
-        f_log (std::format ("Sizes set: {}", db.get_changes ()));
-
-        // Set thumbnails from the thumb_map based on hash information
-        f_log ("Setting missing thumbnails");
-
-        db.execute (
-            "INSERT INTO thumbnail (file_id, data) "
-            "SELECT h.file_id, m.data "
-            "FROM in_db.thumb_map m "
-            "JOIN hash h ON h.type = m.type AND h.value = m.value "
-            "ORDER BY CASE m.type "
-            "  WHEN 5 THEN 1 "
-            "  WHEN 4 THEN 2 "
-            "  WHEN 3 THEN 3 "
-            "  WHEN 2 THEN 4 "
-            "  WHEN 1 THEN 5 "
-            "END "
-            "ON CONFLICT (file_id) DO NOTHING;"
-        );
-
-        f_log (std::format ("Thumbnails set: {}", db.get_changes ()));
-
-        db.execute (
-            "INSERT INTO meta (key, value) VALUES "
-            "('thumbnail_count', (SELECT COUNT(*) FROM thumbnail)) "
-            "ON CONFLICT (key) DO UPDATE SET value = excluded.value;"
-        );
-
-        // Set attributes from the attribute_map based on hash information
-        f_log ("Setting missing file attributes");
-
-        db.execute (
-            "INSERT INTO attribute (file_id, type, value) "
-            "SELECT h.file_id, a.attr_type, a.attr_value "
-            "FROM in_db.attribute_map a "
-            "JOIN hash h ON h.type = a.type AND h.value = a.value "
-            "ORDER BY CASE a.type "
-            "  WHEN 5 THEN 1 "
-            "  WHEN 4 THEN 2 "
-            "  WHEN 3 THEN 3 "
-            "  WHEN 2 THEN 4 "
-            "  WHEN 1 THEN 5 "
-            "END "
-            "ON CONFLICT (file_id, type) DO NOTHING;"
-        );
-
-        f_log (std::format ("File attributes set: {}", db.get_changes ()));
-
-        // Commit the transaction to save all changes
-        f_log ("Committing the transaction to save all changes");
+        // Commit the transaction to save the exported data
         transaction.commit ();
-
-        db.execute ("PRAGMA wal_checkpoint (TRUNCATE);");
-
-        f_log ("Import completed");
     }
     catch (const std::exception &e)
     {
-        f_log (std::string ("Error importing collected data: ") + e.what ());
+        log.error (__LINE__, std::string ("Error exporting thumbnails: ") + e.what ());
+
+        if (f.exists ())
+            f.remove ();
+
         throw;
     }
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Merge file sizes
-// @param path The path to the size file
-// @param log Logging function
-//
-// @details The file should contain tab-separated values with the format:
-//          hash_type<TAB>hash_value<TAB>size
-// e.g:
-//          1<TAB>5f4dcc3b5aa765d61d8327deb882cf99<TAB>123456
+// @brief Merge thumbnails
+// @param path Path to the input database from which to merge data
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 void
-merge_file_sizes (const std::string &path, std::function<void (const std::string &)> arg_log)
+merge_thumbnails (const std::string &path)
 {
-    auto log = arg_log ? arg_log : [] (const std::string &) {};
-    log (std::format ("Merging file sizes from {}", path));
+    // Attach the input database
+    auto db = get_database ();
+    mobius::core::database::db_execute_guard guard (db);
 
-    // Open file for reading
-    auto f = mobius::core::io::new_file_by_path (path);
-    auto fp = mobius::core::io::line_reader (f.new_reader ());
+    guard.attach (path, "in_db");
+
+    // Set cache and memory mapping settings for the main and out_db databases to optimize performance
+    guard.set_pragma ("main", "cache_size", "-1000000");
+    guard.set_pragma ("main", "mmap_size", "4294967296");
+    db.execute ("PRAGMA in_db.cache_size = -1000000;");
+    db.execute ("PRAGMA in_db.mmap_size = 4294967296;");
 
     // Start a new transaction for the import process
-    auto db = mobius::core::kff::get_database ();
     auto transaction = db.new_transaction ();
 
-    // process each line, setting file size for KFF entries
-    log (std::format ("Processing file {}", f.get_name ()));
-    std::string line;
-    std::uint64_t count = 0;
+    // Merge thumbnails from the input database into the current database, avoiding conflicts on file_id
+    db.execute (
+        "INSERT INTO thumbnails (file_id, data) "
+        "SELECT h.file_id, m.data "
+        "FROM in_db.thumbnails m "
+        "JOIN hashes h ON h.type = m.type AND h.value = m.value "
+        "ORDER BY CASE m.type "
+        "  WHEN 5 THEN 1 "
+        "  WHEN 4 THEN 2 "
+        "  WHEN 3 THEN 3 "
+        "  WHEN 2 THEN 4 "
+        "  WHEN 1 THEN 5 "
+        "END "
+        "ON CONFLICT (file_id) DO NOTHING;"
+    );
 
-    while (fp.read (line))
-    {
-        if (!line.empty () && line[0] != '#')
-        {
-            auto line_view = mobius::core::string_view::rstrip (line);
-            auto data = mobius::core::string_view::split (line_view, "\t");
+    // Update meta table with the latest count for thumbnails
+    db.execute (
+        "INSERT OR REPLACE INTO meta (key, value) "
+        "VALUES ('thumbnail_count', (SELECT COUNT (*) FROM main.thumbnails));"
+    );
 
-            if (data.size () == 3)
-            {
-                auto hash_type = mobius::core::string_view::to_integer (data[0]);
-                auto hash_value = std::string (data[1]);
-                auto size = mobius::core::string_view::to_integer (data[2]);
-
-                // lookup
-                auto kff_f = mobius::core::kff::lookup (hash_type, hash_value);
-
-                if (kff_f && !kff_f.has_size ())
-                {
-                    kff_f.set_size (size);
-                    ++count;
-                }
-            }
-        }
-    }
-
-    // Commit the transaction to save all changes made during the import process
-    log ("Committing transaction");
+    // Commit the transaction to save the exported data
     transaction.commit ();
-
-    log (std::format ("Sizes set: {}", count));
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Merge passwords from a file into the KFF database
-// @param path The path to the password file
-// @param log Logging function
-//
-// @details The file should contain tab-separated values with the format:
-//          hash_type<TAB>hash_value<TAB>password
-// e.g:
-//          1<TAB>5f4dcc3b5aa765d61d8327deb882cf99<TAB>password123
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-void
-merge_passwords (const std::string &path, std::function<void (const std::string &)> arg_log)
-{
-    auto log = arg_log ? arg_log : [] (const std::string &) {};
-    log (std::format ("Merging passwords from {}", path));
-
-    // Open file for reading
-    auto f = mobius::core::io::new_file_by_path (path);
-    auto fp = mobius::core::io::line_reader (f.new_reader ());
-
-    // Start a new transaction for the import process
-    auto db = mobius::core::kff::get_database ();
-    auto transaction = db.new_transaction ();
-
-    // process each line, setting passwords for KFF entries
-    std::string line;
-    std::uint64_t count = 0;
-
-    while (fp.read (line))
-    {
-        if (!line.empty () && line[0] != '#')
-        {
-            auto line_view = mobius::core::string_view::rstrip (line);
-            auto data = mobius::core::string_view::split (line_view, "\t");
-
-            if (data.size () == 3)
-            {
-                auto hash_type = mobius::core::string_view::to_integer (data[0]);
-                auto hash_value = std::string (data[1]);
-                auto password = std::string (data[2]);
-
-                // lookup
-                auto kff_f = mobius::core::kff::lookup (hash_type, hash_value);
-
-                if (kff_f && !kff_f.has_password ())
-                {
-                    kff_f.set_password (password);
-                    ++count;
-                }
-            }
-        }
-    }
-
-    // Commit the transaction
-    log ("Committing transaction");
-    transaction.commit ();
-
-    log (std::format ("Passwords set: {}", count));
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Populate the KFF database from database file
 // @param path The path to the database file
-// @param arg_log A logging function to report progress and status
 // @details This function reads the specified database file and populates the KFF database with the contained hash information.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 void
-populate_from_database (const std::string &path, std::function<void (const std::string &)> arg_log)
+populate_from_database (const std::string &path)
 {
-    // Check if a new KFF is already available and prevent further population if so
-    if (is_new_kff_available_.load (std::memory_order_acquire))
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("New KFF is already available"));
+    mobius::core::log log (__FILE__, __FUNCTION__);
+    log.info (__LINE__, std::format ("Populating KFF from database file at {}", path));
 
-    // Check if database file exists
-    if (!std::filesystem::exists (path))
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("Database file does not exist"));
+    auto db = get_database ();
 
-    // Set up the logging function
-    auto log = arg_log ? arg_log : [] (const std::string &) {};
-    log ("Populating KFF from database file");
-    log (std::format ("File path: {}", path));
+    // Attach the source database for reading
+    mobius::core::database::db_execute_guard guard (db);
+    guard.attach (path, "src");
 
-    // Get temp and new database paths
-    auto app = mobius::core::application ();
-    auto tmp_db_path = app.get_config_path ("kff.db.tmp");
-    auto new_db_path = app.get_config_path ("kff.db.new");
+    if (_get_user_version (db, "src") != SCHEMA_VERSION)
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("Not a KFF database of the current schema version"));
 
-    // Create tmp database
-    mobius::core::database::database tmp_db (tmp_db_path);
-    _create_db_schema (tmp_db);
+    // Start a new transaction for the import process
+    auto transaction = db.new_transaction ();
 
-    // Copy the database file to the temporary location
-    std::error_code ec;
-    std::filesystem::copy_file (path, tmp_db_path, std::filesystem::copy_options::overwrite_existing);
-    std::filesystem::remove (new_db_path + "-journal", ec);
-    std::filesystem::remove (new_db_path + "-wal", ec);
-    std::filesystem::remove (new_db_path + "-shm", ec);
-    std::filesystem::rename (tmp_db_path, new_db_path);
+    log.info (__LINE__, "Creating tables");
+    _drop_tables (db);   // v1 and v2 names alike
+    _create_tables (db); // tables only, indexes after loading
 
-    // Mark the new KFF as available and log the release
-    is_new_kff_available_.store (true, std::memory_order_release);
-    log ("Released new KFF");
+    // Import files table
+    log.info (__LINE__, "Loading files table");
+    db.execute (
+        "INSERT INTO main.files (id, type, size) "
+        "SELECT id, type, size FROM src.files ORDER BY id;"
+    );
+
+    // Import hashes table
+    log.info (__LINE__, "Loading hashes table");
+    db.execute (
+        "INSERT INTO main.hashes (type, value, file_id) "
+        "SELECT type, value, file_id FROM src.hashes ORDER BY type, value;"
+    );
+
+    // Import thumbnails table
+    log.info (__LINE__, "Loading thumbnails table");
+    db.execute (
+        "INSERT INTO main.thumbnails (file_id, data) "
+        "SELECT file_id, data FROM src.thumbnails ORDER BY file_id;"
+    );
+
+    // Import attributes table
+    log.info (__LINE__, "Loading attribute table");
+    db.execute (
+        "INSERT INTO main.attributes (file_id, type, value) "
+        "SELECT file_id, type, value FROM src.attributes ORDER BY file_id, type;"
+    );
+
+    log.info (__LINE__, "Executing finalize");
+    finalize ();
+
+    log.info (__LINE__, "Commiting changes");
+    transaction.commit ();
+
+    db.execute ("PRAGMA wal_checkpoint (TRUNCATE);");
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Populate the KFF database with IPED hashes
 // @param path The path to the IPED database file
-// @param arg_log A logging function to report progress and status
 // @details This function imports hash information from an IPED database into the KFF database.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 void
-populate_from_iped_hashes (const std::string &path, std::function<void (const std::string &)> arg_log)
+populate_from_iped_hashes (const std::string &path)
 {
-    // Check if a new KFF is already available and prevent further population if so
-    if (is_new_kff_available_.load (std::memory_order_acquire))
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("New KFF is already available"));
+    mobius::core::log log (__FILE__, __FUNCTION__);
+    log.info (__LINE__, std::format ("Populating KFF from IPED hashes file at {}", path));
 
-    // Check if IPED hashes.db exists
-    if (!std::filesystem::exists (path))
-        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("IPED hashes file does not exist"));
+    auto db = get_database ();
+    mobius::core::database::db_execute_guard guard (db);
+    guard.attach (path, "iped");
+    guard.set_pragma ("main", "cache_size", "-2000000");
 
-    // Set up the logging function
-    auto log = arg_log ? arg_log : [] (const std::string &) {};
-    log ("Populating KFF from IPED hashes file");
-    log (std::format ("File path: {}", path));
+    auto transaction = db.new_transaction ();
 
-    // Get temp and new database paths
-    auto app = mobius::core::application ();
-    auto tmp_db_path = app.get_config_path ("kff.db.tmp");
-    auto new_db_path = app.get_config_path ("kff.db.new");
+    log.info (__LINE__, "Creating tables");
+    _drop_tables (db);   // v1 and v2 names alike
+    _create_tables (db); // tables only, indexes after loading
 
-    // Remove any existing temporary database files to start fresh
-    std::error_code ec;
-    std::filesystem::remove (tmp_db_path, ec);
-    std::filesystem::remove (tmp_db_path + "-journal", ec);
-    std::filesystem::remove (tmp_db_path + "-wal", ec);
-    std::filesystem::remove (tmp_db_path + "-shm", ec);
+    log.info (__LINE__, "Loading files table");
+    db.execute (
+        std::format (
+            "INSERT INTO main.files (id, type, size) "
+            "SELECT hash_id, CASE value WHEN 'pedo' THEN {} WHEN 'known' THEN {} END, NULL "
+            "  FROM iped.hashes_properties "
+            " WHERE property_id = 12 AND value IN ('pedo', 'known') "
+            " ORDER BY hash_id;",
+            FILE_TYPE_ALERT_CSAM,
+            FILE_TYPE_IGNORED
+        )
+    );
 
-    try
-    {
-        // Create new database
-        mobius::core::database::database db (tmp_db_path);
+    log.info (__LINE__, "Updating file sizes");
+    db.execute (
+        "UPDATE main.files SET size = CAST (p.value AS INTEGER) "
+        "  FROM iped.hashes_properties p "
+        " WHERE p.property_id = 23 AND p.hash_id = files.id;"
+    );
 
-        // Build settings: must be set outside a transaction
-        db.execute ("PRAGMA main.journal_mode = OFF;");
-        db.execute ("PRAGMA main.synchronous = OFF;");
-        db.execute ("PRAGMA main.locking_mode = EXCLUSIVE;");
-        db.execute ("PRAGMA main.cache_size = -2000000;");
-        db.execute ("PRAGMA temp_store = FILE;");
-        db.execute ("PRAGMA threads = 4;");
+    log.info (__LINE__, "Loading hashes table");
+    db.execute (
+        std::format (
+            "WITH src AS (SELECT h.* FROM iped.hashes h JOIN main.files f ON f.id = h.hash_id) "
+            "INSERT INTO main.hashes (type, value, file_id) "
+            "SELECT type, value, file_id FROM ( "
+            "  SELECT {} AS type, md5 AS value, hash_id AS file_id FROM src UNION ALL "
+            "  SELECT {}, edonkey, hash_id FROM src UNION ALL "
+            "  SELECT {}, sha1,    hash_id FROM src UNION ALL "
+            "  SELECT {}, sha256,  hash_id FROM src) "
+            "WHERE value IS NOT NULL AND length (value) > 0 "
+            "ORDER BY type, value "
+            "ON CONFLICT (type, value) DO NOTHING;",
+            HASH_TYPE_MD5,
+            HASH_TYPE_ED2K,
+            HASH_TYPE_SHA1,
+            HASH_TYPE_SHA2_256
+        )
+    );
 
-        _create_db_tables (db);
+    log.info (__LINE__, "Executing finalize");
+    finalize ();
 
-        // Attach the IPED database
-        mobius::core::database::db_execute_guard guard (db);
+    log.info (__LINE__, "Commiting changes");
+    transaction.commit();
 
-        log ("Attaching IPED database");
-        guard.attach (path, "iped");
-        db.execute ("PRAGMA iped.cache_size = -1000000;");
-        db.execute ("PRAGMA iped.mmap_size = 4294967296;");
-
-        // Create transaction
-        auto transaction = db.new_transaction ();
-
-        // Fill file table, setting file.type based on IPED status
-        log ("Importing file table");
-
-        db.execute (
-            std::format (
-                "INSERT INTO file (id, type, size) "
-                "SELECT hash_id, CASE value WHEN 'pedo' THEN {} WHEN 'known' THEN {} END, NULL "
-                "  FROM iped.hashes_properties "
-                " WHERE property_id = 12 AND value IN ('pedo', 'known') "
-                " ORDER BY hash_id;",
-                FILE_TYPE_ALERT_CSAM,
-                FILE_TYPE_IGNORED
-            )
-        );
-
-        auto file_count = db.get_changes ();
-
-        // Update file sizes based on IPED hashes properties
-        log ("Updating file sizes");
-        db.execute (
-            "UPDATE file SET size = CAST (p.value AS INTEGER) "
-            "  FROM iped.hashes_properties p "
-            " WHERE p.property_id = 23 AND p.hash_id = file.id;"
-        );
-
-        // Import hash table
-        log ("Importing hash table");
-        db.execute (
-            std::format (
-                "WITH src AS ( "
-                "  SELECT h.* FROM iped.hashes h JOIN main.file f ON f.id = h.hash_id "
-                ") "
-                "INSERT INTO hash (type, value, file_id) "
-                "SELECT type, value, file_id FROM ( "
-                "  SELECT {} AS type, md5 AS value, hash_id AS file_id FROM src UNION ALL "
-                "  SELECT {}, edonkey, hash_id FROM src UNION ALL "
-                "  SELECT {}, sha1,    hash_id FROM src UNION ALL "
-                "  SELECT {}, sha256,  hash_id FROM src "
-                ") "
-                "WHERE value IS NOT NULL AND length (value) > 0 "
-                "ORDER BY type, value "
-                "ON CONFLICT (type, value) DO NOTHING; ",
-                HASH_TYPE_MD5,
-                HASH_TYPE_ED2K,
-                HASH_TYPE_SHA1,
-                HASH_TYPE_SHA2_256
-            )
-        );
-
-        auto hash_count = db.get_changes ();
-
-        // Create database indexes after importing new data
-        log ("Creating indexes");
-        _create_db_indexes (db);
-
-        // Analyze the database to update statistics for query optimization
-        log ("Analyzing database");
-        db.execute ("PRAGMA analysis_limit=1000;");
-        db.execute ("ANALYZE main;");
-
-        // Update counters
-        log ("Updating counters");
-        db.execute (
-            std::format (
-                "INSERT INTO meta (key, value) VALUES "
-                "('file_count', {}), "
-                "('hash_count', {}), "
-                "('alert_count', (SELECT COUNT(*) FROM file WHERE type >= {})), "
-                "('thumbnail_count', 0) "
-                "ON CONFLICT (key) DO UPDATE SET value = excluded.value;",
-                file_count,
-                hash_count,
-                FILE_TYPE_ALERT_CSAM
-            )
-        );
-
-        // Commit the transaction after all import and update operations
-        log ("Committing transaction");
-        transaction.commit ();
-    }
-    catch (const std::exception &e)
-    {
-        log (std::format ("Error occurred: {}", e.what ()));
-
-        std::filesystem::remove (tmp_db_path, ec);
-        std::filesystem::remove (tmp_db_path + "-journal", ec);
-        std::filesystem::remove (tmp_db_path + "-wal", ec);
-        std::filesystem::remove (tmp_db_path + "-shm", ec);
-
-        throw;
-    }
-
-    // Release the new KFF
-    std::filesystem::remove (new_db_path, ec);
-    std::filesystem::remove (new_db_path + "-journal", ec);
-    std::filesystem::remove (new_db_path + "-wal", ec);
-    std::filesystem::remove (new_db_path + "-shm", ec);
-    std::filesystem::rename (tmp_db_path, new_db_path);
-
-    is_new_kff_available_.store (true, std::memory_order_release);
-    log ("Released new KFF");
+    db.execute ("PRAGMA wal_checkpoint (TRUNCATE);");
 }
 
 } // namespace mobius::core::kff

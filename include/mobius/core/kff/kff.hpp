@@ -22,7 +22,6 @@
 #include <mobius/core/generator.hpp>
 #include <mobius/core/kff/file.hpp>
 #include <cstdint>
-#include <functional>
 #include <string>
 
 namespace mobius::core::kff
@@ -55,6 +54,8 @@ constexpr std::uint16_t FILE_ATTRIBUTE_PASSWORD = 1;
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 mobius::core::database::database get_database ();
 mobius::core::database::transaction new_transaction ();
+void clear ();
+void finalize ();
 file new_file (std::int64_t, std::uint16_t, std::int64_t = -1);
 file get_file (std::int64_t);
 std::int64_t get_next_file_id ();
@@ -71,13 +72,11 @@ std::uint64_t get_thumbnail_count ();
 mobius::core::generator<file> iter_files ();
 mobius::core::generator<file> iter_files_by_type (std::uint16_t);
 
-void export_collected_data (const std::string&, std::function<void (const std::string &)> = {});
-void export_database (const std::string&, std::function<void (const std::string &)> = {});
-void merge_collected_data (const std::string&, std::function<void (const std::string &)> = {});
-void merge_file_sizes (const std::string&, std::function<void (const std::string &)> = {});
-void merge_passwords (const std::string&, std::function<void (const std::string &)> = {});
-void populate_from_database (const std::string&, std::function<void (const std::string &)> = {});
-void populate_from_iped_hashes (const std::string&, std::function<void (const std::string &)> = {});
+void export_database (const std::string&);
+void export_thumbnails (const std::string&);
+void merge_thumbnails (const std::string&);
+void populate_from_database (const std::string&);
+void populate_from_iped_hashes (const std::string&);
 
 } // namespace mobius::core::kff
 
