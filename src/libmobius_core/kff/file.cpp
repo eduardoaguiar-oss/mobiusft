@@ -247,7 +247,7 @@ file::impl::set_hash (std::uint16_t hash_type, const mobius::core::bytearray &ha
         auto db = mobius::core::kff::get_database ();
 
         stmt = db.new_statement (
-            "INSERT OR IGNORE INTO hash (file_id, type, value) "
+            "INSERT OR REPLACE INTO hash (file_id, type, value) "
             "VALUES (?,?,?)"
         );
     }

@@ -5,6 +5,8 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_core: Remove database::connection_pool class
 	* libmobius_core: Remove database::connection class
 	* libmobius_core: Fix kff::file::is_alert function
+	* libmobius_core: Fix kff::merge_collected_data function
+	* libmobius_core: Add attribute_type primary key in KFF database schema
 	* libmobius_framework: Improve case database handling with one connection per thread
 	* libmobius_framework: Remove model::Case::new_connection method
 	* libmobius_framework: Remove model::item::new_connection method
