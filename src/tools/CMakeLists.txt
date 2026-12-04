@@ -94,11 +94,39 @@ set_target_properties(tools_imagefile_info PROPERTIES OUTPUT_NAME "imagefile_inf
 target_link_libraries(tools_imagefile_info PRIVATE Mobius::Core)
 
 # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+# Tool: kff_export_thumbnails - Export KFF thumbnails
+# =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+add_executable(tools_kff_export_thumbnails kff_export_thumbnails.cpp)
+set_target_properties(tools_kff_export_thumbnails PROPERTIES OUTPUT_NAME "kff_export_thumbnails")
+target_link_libraries(tools_kff_export_thumbnails PRIVATE Mobius::Core)
+
+# =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 # Tool: kff_lookup - Lookup in KFF
 # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 add_executable(tools_kff_lookup kff_lookup.cpp)
 set_target_properties(tools_kff_lookup PROPERTIES OUTPUT_NAME "kff_lookup")
 target_link_libraries(tools_kff_lookup PRIVATE Mobius::Core)
+
+# =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+# Tool: kff_merge_passwords - Merge passwords into KFF
+# =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+add_executable(tools_kff_merge_passwords kff_merge_passwords.cpp)
+set_target_properties(tools_kff_merge_passwords PROPERTIES OUTPUT_NAME "kff_merge_passwords")
+target_link_libraries(tools_kff_merge_passwords PRIVATE Mobius::Core)
+
+# =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+# Tool: kff_merge_sizes - Merge file sizes into KFF
+# =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+add_executable(tools_kff_merge_sizes kff_merge_sizes.cpp)
+set_target_properties(tools_kff_merge_sizes PROPERTIES OUTPUT_NAME "kff_merge_sizes")
+target_link_libraries(tools_kff_merge_sizes PRIVATE Mobius::Core)
+
+# =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+# Tool: kff_merge_thumbnails - Merge thumbnails into KFF
+# =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+add_executable(tools_kff_merge_thumbnails kff_merge_thumbnails.cpp)
+set_target_properties(tools_kff_merge_thumbnails PROPERTIES OUTPUT_NAME "kff_merge_thumbnails")
+target_link_libraries(tools_kff_merge_thumbnails PRIVATE Mobius::Core)
 
 # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 # Tool: kff_status - Show KFF status
@@ -165,6 +193,12 @@ install(TARGETS
     tools_imagefile_cat
     tools_imagefile_convert
     tools_imagefile_info
+    tools_kff_export_thumbnails
+    tools_kff_lookup
+    tools_kff_merge_passwords
+    tools_kff_merge_sizes
+    tools_kff_merge_thumbnails
+    tools_kff_status
     tools_list_resources
     tools_plist_view
     tools_torrent_info
