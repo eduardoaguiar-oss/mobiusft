@@ -22,5 +22,5 @@
 EXTENSION_ID = 'kff-manager'
 EXTENSION_NAME = 'KFF Manager'
 EXTENSION_AUTHOR = 'Eduardo Aguiar'
-EXTENSION_VERSION = '2.0'
+EXTENSION_VERSION = '2.1'
 EXTENSION_DESCRIPTION = 'Known File Filter (KFF) Manager'

@@ -1,12 +1,22 @@
 Mobius Forensic Toolkit 2.32
 	* evidence-viewer: Remove calls to case.new_connection
 	* iped-frontend: Remove calls to case.new_connection
+	* kff-manager: Move option merge passwords to kff_merge_passwords tool
+	* kff-manager: Move option merge file sizes to kff_merge_sizes tool
+	* kff-manager: Add export thumbnails option
+	* kff-manager: Add merge thumbnails option
 	* report-generator: Remove calls to case.new_connection
 	* libmobius_core: Remove database::connection_pool class
 	* libmobius_core: Remove database::connection class
 	* libmobius_core: Fix kff::file::is_alert function
-	* libmobius_core: Fix kff::merge_collected_data function
 	* libmobius_core: Add attribute_type primary key in KFF database schema
+	* libmobius_core: Move kff::merge_passwords function to kff_merge_passwords tool
+	* libmobius_core: Move kff::merge_file_sizes function to kff_merge_sizes tool
+	* libmobius_core: Add kff::export_thumbnails function
+	* libmobius_core: Add kff::merge_thumbnails function
+	* libmobius_core: Add kff::finalize function
+	* libmobius_core: Remove kff::export_collected_data function
+	* libmobius_core: Remove kff::merge_collected_data function
 	* libmobius_framework: Improve case database handling with one connection per thread
 	* libmobius_framework: Remove model::Case::new_connection method
 	* libmobius_framework: Remove model::item::new_connection method
@@ -48,7 +58,18 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Improve core.pod.map class following new coding standard
 	* libmobius_python: Add to_pyobject (const std::pair<K, V>&) function
 	* libmobius_python: Remove pytuple_from_cpp_pair function
+	* libmobius_python: Remove core.kff.merge_passwords function
+	* libmobius_python: Remove core.kff.merge_file_sizes function
+	* libmobius_python: Add core.kff.export_thumbnails function
+	* libmobius_python: Add core.kff.merge_thumbnails function
+	* libmobius_python: Add core.kff.finalize function
+	* libmobius_python: Remove core.kff.export_collected_data function
+	* libmobius_python: Remove core.kff.merge_collected_data function
 	* pymobius: Remove calls to case.new_connection in ant.evidence class
+	* tools: Add new kff_export_thumbnails tool
+	* tools: Add new kff_merge_passwords tool
+	* tools: Add new kff_merge_sizes tool
+	* tools: Add new kff_merge_thumbnails tool
 
 Mobius Forensic Toolkit 2.31
 	* datasource-vfs: Remove thread_guard usage

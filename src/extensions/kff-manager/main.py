@@ -32,7 +32,7 @@ from gi.repository import Gtk
 EXTENSION_ID = "kff-manager"
 EXTENSION_NAME = "KFF Manager"
 EXTENSION_AUTHOR = "Eduardo Aguiar"
-EXTENSION_VERSION = "2.0"
+EXTENSION_VERSION = "2.1"
 EXTENSION_DESCRIPTION = "Known File Filter (KFF) Manager"
 
 # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -170,7 +170,7 @@ class KFFView(object):
         filefilter = Gtk.FileFilter()
         filefilter.handler = mobius.core.kff.populate_from_database
         filefilter.extension = "db"
-        filefilter.set_name("Populate from database file (*.db)")
+        filefilter.set_name("Populate MobiusFT database file (*.db)")
         filefilter.add_pattern("*.db")
         fs.add_filter(filefilter)
 
@@ -182,34 +182,17 @@ class KFFView(object):
         fs.add_filter(filefilter)
 
         filefilter = Gtk.FileFilter()
-        filefilter.handler = mobius.core.kff.merge_collected_data
+        filefilter.handler = mobius.core.kff.merge_thumbnails
         filefilter.extension = "db"
-        filefilter.set_name("Merge collected data file (*.db)")
+        filefilter.set_name("Merge thumbnails (*.db)")
         filefilter.add_pattern("*.db")
-        fs.add_filter(filefilter)
-
-        filefilter = Gtk.FileFilter()
-        filefilter.handler = mobius.core.kff.merge_file_sizes
-        filefilter.extension = "txt"
-        filefilter.set_name("Merge file sizes file (*.txt)")
-        filefilter.add_pattern("*.txt")
-        fs.add_filter(filefilter)
-
-        filefilter = Gtk.FileFilter()
-        filefilter.handler = mobius.core.kff.merge_passwords
-        filefilter.extension = "txt"
-        filefilter.set_name("Merge passwords file (*.txt)")
-        filefilter.add_pattern("*.txt")
         fs.add_filter(filefilter)
 
         # run dialog
         rc = fs.run()
         path = fs.get_filename()
-        folder = fs.get_current_folder()
-
         filefilter = fs.get_filter()
         handler = filefilter.handler
-        fileext = filefilter.extension
 
         fs.destroy()
 
@@ -217,7 +200,8 @@ class KFFView(object):
             return
 
         # import file
-        self.__run_thread(handler, path)
+        thread = threading.Thread(target=self.__run_import_thread, args=(handler, path))
+        thread.start()
 
     # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     # @brief Handle export
@@ -240,16 +224,16 @@ class KFFView(object):
 
         # add export handlers
         filefilter = Gtk.FileFilter()
-        filefilter.handler = mobius.core.kff.export_collected_data
+        filefilter.handler = mobius.core.kff.export_database
         filefilter.extension = "db"
-        filefilter.set_name("Collected data (*.db)")
+        filefilter.set_name("Full KFF database file (*.db)")
         filefilter.add_pattern("*.db")
         fs.add_filter(filefilter)
 
         filefilter = Gtk.FileFilter()
-        filefilter.handler = mobius.core.kff.export_database
+        filefilter.handler = mobius.core.kff.export_thumbnails
         filefilter.extension = "db"
-        filefilter.set_name("Full KFF database file (*.db)")
+        filefilter.set_name("Thumbnails (*.db)")
         filefilter.add_pattern("*.db")
         fs.add_filter(filefilter)
 
@@ -274,18 +258,32 @@ class KFFView(object):
             path = path + "." + fileext
 
         # export
-        self.__run_thread(handler, path)
+        thread = threading.Thread(target=self.__run_export_thread, args=(handler, path))
+        thread.start()
 
     # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     # @brief Run export in a separate thread
     # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    def __run_thread(self, handler, path):
+    def __run_export_thread(self, handler, path):
+        self.__set_status(f"Exporting to {path}")
+  
         try:
-            thread = threading.Thread(target=handler, args=(path, self.__set_status))
-            thread.start()
+            handler(path)
+            self.__set_status(f"Export completed successfully")
         except Exception as e:
             self.__set_status(f"Error: {e}")
 
+    # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    # @brief Run import in a separate thread
+    # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    def __run_import_thread(self, handler, path):
+        self.__set_status(f"Importing from {path}")
+  
+        try:
+            handler(path)
+            self.__set_status(f"Import completed successfully")
+        except Exception as e:
+            self.__set_status(f"Error: {e}")
 
 # =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 # @brief Start function
