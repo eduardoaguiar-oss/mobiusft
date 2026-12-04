@@ -25,103 +25,70 @@
 #include <core/database/transaction.hpp>
 #include <core/generator.hpp>
 #include <pycall.hpp>
-#include <pyfunction.hpp>
 #include <stdexcept>
-
-namespace
-{
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Logging function wrapper for Python log functions
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-class log_function
-{
-  public:
-    log_function () = default;
-
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // @brief Constructor with optional Python log function
-    // @param f Python callable object for logging
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    log_function (PyObject *f)
-        : f_ (f)
-    {
-    }
-
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // @brief Call the Python log function with a message
-    // @param msg Message to log
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    void
-    operator() (const std::string &msg)
-    {
-        if (f_)
-        {
-            mobius::py::GIL_guard gil_guard;
-
-            f_ (mobius::py::to_pyobject (msg));
-        }
-    }
-
-  private:
-    mobius::py::function f_;
-};
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Get log function argument from Python args
-// @param args Python argument tuple
-// @param index Index of the argument
-// @return log_function object
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static log_function
-_get_arg_log (PyObject *args, std::size_t index)
-{
-    if (index < mobius::py::get_arg_size (args))
-        return log_function (mobius::py::get_arg (args, index));
-
-    return log_function ();
-}
-
-} // namespace
 
 namespace mobius::py
 {
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Export collected data to a file
+// @brief Clear KFF database
 // @param self Python self
-// @param path Path to the output file
-// @param log Logging function or object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_export_collected_data (PyObject *, PyObject *args)
+f_core_kff_clear (PyObject *, PyObject *)
 {
-    try
-    {
-        auto arg_path = mobius::py::get_arg<std::string> (args, 0);
-        auto arg_log = _get_arg_log (args, 1);
-        return mobius::py::call_function_nogil (mobius::core::kff::export_collected_data, arg_path, arg_log);
-    }
-    catch (const std::exception &e)
-    {
-        return nullptr;
-    }
+    return mobius::py::call_function_nogil (mobius::core::kff::clear);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 // @brief Export full KFF database to a file
 // @param self Python self
 // @param path Path to the output file
-// @param log Logging function or object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_export_database (PyObject *, PyObject *args)
+f_core_kff_export_database (PyObject *, PyObject *arg)
 {
     try
     {
-        auto arg_path = mobius::py::get_arg<std::string> (args, 0);
-        auto arg_log = _get_arg_log (args, 1);
-        return mobius::py::call_function_nogil (mobius::core::kff::export_database, arg_path, arg_log);
+        auto arg_path = mobius::py::get_arg<std::string> (arg);
+        return mobius::py::call_function_nogil (mobius::core::kff::export_database, arg_path);
     }
-    catch (const std::exception &e)
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Export thumbnails from the KFF database to a file
+// @param self Python self
+// @param path Path to the output file
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *
+f_core_kff_export_thumbnails (PyObject *, PyObject *arg)
+{
+    try
+    {
+        auto arg_path = mobius::py::get_arg<std::string> (arg);
+        return mobius::py::call_function_nogil (mobius::core::kff::export_thumbnails, arg_path);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Finalize KFF database
+// @param self Python self
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *
+f_core_kff_finalize (PyObject *, PyObject *)
+{
+    try
+    {
+        return mobius::py::call_function_nogil (mobius::core::kff::finalize);
+    }
+    catch (...)
     {
         return nullptr;
     }
@@ -134,7 +101,7 @@ func_core_kff_export_database (PyObject *, PyObject *args)
 // @return File type index
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_get_file_type (PyObject *, PyObject *arg)
+f_core_kff_get_file_type (PyObject *, PyObject *arg)
 {
     try
     {
@@ -154,7 +121,7 @@ func_core_kff_get_file_type (PyObject *, PyObject *arg)
 // @return File count
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_get_file_type_string (PyObject *, PyObject *arg)
+f_core_kff_get_file_type_string (PyObject *, PyObject *arg)
 {
     try
     {
@@ -174,7 +141,7 @@ func_core_kff_get_file_type_string (PyObject *, PyObject *arg)
 // @return Hash type index
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_get_hash_type (PyObject *, PyObject *arg)
+f_core_kff_get_hash_type (PyObject *, PyObject *arg)
 {
     try
     {
@@ -194,7 +161,7 @@ func_core_kff_get_hash_type (PyObject *, PyObject *arg)
 // @return Hash type string
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_get_hash_type_string (PyObject *, PyObject *arg)
+f_core_kff_get_hash_type_string (PyObject *, PyObject *arg)
 {
     try
     {
@@ -214,7 +181,7 @@ func_core_kff_get_hash_type_string (PyObject *, PyObject *arg)
 // @return Alert count
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_get_alert_count (PyObject *, PyObject *)
+f_core_kff_get_alert_count (PyObject *, PyObject *)
 {
     return mobius::py::call_function (mobius::core::kff::get_alert_count);
 }
@@ -226,7 +193,7 @@ func_core_kff_get_alert_count (PyObject *, PyObject *)
 // @return File count
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_get_file_count (PyObject *, PyObject *)
+f_core_kff_get_file_count (PyObject *, PyObject *)
 {
     return mobius::py::call_function (mobius::core::kff::get_file_count);
 }
@@ -238,7 +205,7 @@ func_core_kff_get_file_count (PyObject *, PyObject *)
 // @return Hash count
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_get_hash_count (PyObject *, PyObject *)
+f_core_kff_get_hash_count (PyObject *, PyObject *)
 {
     return mobius::py::call_function (mobius::core::kff::get_hash_count);
 }
@@ -250,9 +217,9 @@ func_core_kff_get_hash_count (PyObject *, PyObject *)
 // @return Next file ID
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_get_next_file_id (PyObject *, PyObject *)
+f_core_kff_get_next_file_id (PyObject *, PyObject *)
 {
-    return mobius::py::call_function (mobius::core::kff::get_next_file_id);
+    return mobius::py::call_function_nogil (mobius::core::kff::get_next_file_id);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -262,7 +229,7 @@ func_core_kff_get_next_file_id (PyObject *, PyObject *)
 // @return Thumbnail count
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_get_thumbnail_count (PyObject *, PyObject *)
+f_core_kff_get_thumbnail_count (PyObject *, PyObject *)
 {
     return mobius::py::call_function (mobius::core::kff::get_thumbnail_count);
 }
@@ -272,7 +239,7 @@ func_core_kff_get_thumbnail_count (PyObject *, PyObject *)
 // @param arg Python argument
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_has_size (PyObject *, PyObject *arg)
+f_core_kff_has_size (PyObject *, PyObject *arg)
 {
     try
     {
@@ -292,7 +259,7 @@ func_core_kff_has_size (PyObject *, PyObject *arg)
 // @return new file object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_get_file (PyObject *, PyObject *arg)
+f_core_kff_get_file (PyObject *, PyObject *arg)
 {
     try
     {
@@ -310,7 +277,7 @@ func_core_kff_get_file (PyObject *, PyObject *arg)
 // @return Generator for iterating over files
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_iter_files (PyObject *, PyObject *)
+f_core_kff_iter_files (PyObject *, PyObject *)
 {
     return mobius::py::call_function (mobius::core::kff::iter_files);
 }
@@ -320,7 +287,7 @@ func_core_kff_iter_files (PyObject *, PyObject *)
 // @return Generator for iterating over files
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_iter_files_by_type (PyObject *, PyObject *arg)
+f_core_kff_iter_files_by_type (PyObject *, PyObject *arg)
 {
     try
     {
@@ -340,13 +307,13 @@ func_core_kff_iter_files_by_type (PyObject *, PyObject *arg)
 // @return Lookup result
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_lookup (PyObject *, PyObject *args)
+f_core_kff_lookup (PyObject *, PyObject *args)
 {
     try
     {
         auto arg_hash_type = mobius::py::get_arg<std::uint16_t> (args, 0);
         auto arg_value = mobius::py::get_arg<std::string> (args, 1);
-        return mobius::py::call_function (mobius::core::kff::lookup, arg_hash_type, arg_value);
+        return mobius::py::call_function_nogil (mobius::core::kff::lookup, arg_hash_type, arg_value);
     }
     catch (...)
     {
@@ -361,53 +328,12 @@ func_core_kff_lookup (PyObject *, PyObject *args)
 // @param log Logging function or object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_merge_collected_data (PyObject *, PyObject *args)
+f_core_kff_merge_thumbnails (PyObject *, PyObject *args)
 {
     try
     {
         auto arg_path = mobius::py::get_arg<std::string> (args, 0);
-        auto arg_log = _get_arg_log (args, 1);
-        return mobius::py::call_function_nogil (mobius::core::kff::merge_collected_data, arg_path, arg_log);
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Merge file sizes from a file
-// @param self Python self
-// @param args Python arguments containing the path and log
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-PyObject *
-func_core_kff_merge_file_sizes (PyObject *, PyObject *args)
-{
-    try
-    {
-        auto arg_path = mobius::py::get_arg<std::string> (args, 0);
-        auto arg_log = _get_arg_log (args, 1);
-        return mobius::py::call_function_nogil (mobius::core::kff::merge_file_sizes, arg_path, arg_log);
-    }
-    catch (...)
-    {
-        return nullptr;
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Merge passwords from a file
-// @param self Python self
-// @param args Python arguments containing the path and log
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-PyObject *
-func_core_kff_merge_passwords (PyObject *, PyObject *args)
-{
-    try
-    {
-        auto arg_path = mobius::py::get_arg<std::string> (args, 0);
-        auto arg_log = _get_arg_log (args, 1);
-        return mobius::py::call_function_nogil (mobius::core::kff::merge_passwords, arg_path, arg_log);
+        return mobius::py::call_function_nogil (mobius::core::kff::merge_thumbnails, arg_path);
     }
     catch (...)
     {
@@ -422,7 +348,7 @@ func_core_kff_merge_passwords (PyObject *, PyObject *args)
 // @return new file object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_new_file (PyObject *, PyObject *args)
+f_core_kff_new_file (PyObject *, PyObject *args)
 {
     try
     {
@@ -442,7 +368,7 @@ func_core_kff_new_file (PyObject *, PyObject *args)
 // @return new transaction object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_new_transaction (PyObject *, PyObject *)
+f_core_kff_new_transaction (PyObject *, PyObject *)
 {
     return mobius::py::call_function (mobius::core::kff::new_transaction);
 }
@@ -451,20 +377,17 @@ func_core_kff_new_transaction (PyObject *, PyObject *)
 // @brief Populate the KFF database from a database file
 // @param self Python self
 // @param path Path to the input file
-// @param log Logging function or object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_populate_from_database (PyObject *, PyObject *args)
+f_core_kff_populate_from_database (PyObject *, PyObject *arg)
 {
     try
     {
-        auto arg_path = mobius::py::get_arg<std::string> (args, 0);
-        auto arg_log = _get_arg_log (args, 1);
+        auto arg_path = mobius::py::get_arg<std::string> (arg);
 
         return mobius::py::call_function_nogil (
             mobius::core::kff::populate_from_database,
-            arg_path,
-            arg_log
+            arg_path
         );
     }
     catch (...)
@@ -477,20 +400,17 @@ func_core_kff_populate_from_database (PyObject *, PyObject *args)
 // @brief Populate from IPED hashes from a file
 // @param self Python self
 // @param path Path to the input file
-// @param log Logging function or object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyObject *
-func_core_kff_populate_from_iped_hashes (PyObject *, PyObject *args)
+f_core_kff_populate_from_iped_hashes (PyObject *, PyObject *arg)
 {
     try
     {
-        auto arg_path = mobius::py::get_arg<std::string> (args, 0);
-        auto arg_log = _get_arg_log (args, 1);
+        auto arg_path = mobius::py::get_arg<std::string> (arg);
 
         return mobius::py::call_function_nogil (
             mobius::core::kff::populate_from_iped_hashes,
-            arg_path,
-            arg_log
+            arg_path
         );
     }
     catch (...)
