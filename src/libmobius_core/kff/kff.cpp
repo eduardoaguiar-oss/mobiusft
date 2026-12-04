@@ -195,14 +195,14 @@ _create_indexes (mobius::core::database::database &db)
 static void
 _drop_tables (mobius::core::database::database &db)
 {
-    db.execute ("DROP TABLE IF EXISTS meta;");
-    db.execute ("DROP TABLE IF EXISTS files;");
-    db.execute ("DROP TABLE IF EXISTS hashes;");
-    db.execute ("DROP TABLE IF EXISTS attributes;");
-    db.execute ("DROP TABLE IF EXISTS thumbnails;");
-    db.execute ("DROP TABLE IF EXISTS file_types;");
-    db.execute ("DROP TABLE IF EXISTS hash_types;");
-    db.execute ("DROP TABLE IF EXISTS attribute_types;");
+    db.execute ("DROP TABLE IF EXISTS main.meta;");
+    db.execute ("DROP TABLE IF EXISTS main.files;");
+    db.execute ("DROP TABLE IF EXISTS main.hashes;");
+    db.execute ("DROP TABLE IF EXISTS main.attributes;");
+    db.execute ("DROP TABLE IF EXISTS main.thumbnails;");
+    db.execute ("DROP TABLE IF EXISTS main.file_types;");
+    db.execute ("DROP TABLE IF EXISTS main.hash_types;");
+    db.execute ("DROP TABLE IF EXISTS main.attribute_types;");
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
