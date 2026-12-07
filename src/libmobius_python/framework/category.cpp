@@ -224,10 +224,10 @@ tp_f_get_attributes (PyObject *self, PyObject *)
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"get_attribute", tp_f_get_attribute, METH_VARARGS, "get attribute"},
-    {"get_attributes", tp_f_get_attributes, METH_VARARGS, "get attributes"},
-    {"new_attribute", tp_f_new_attribute, METH_VARARGS, "create new attribute"},
-    {"remove_attribute", tp_f_remove_attribute, METH_VARARGS, "remove attribute"},
+    {"get_attribute", tp_f_get_attribute, METH_O, "get_attribute(id)\n--\n\nGet attribute"},
+    {"get_attributes", tp_f_get_attributes, METH_NOARGS, "get_attributes()\n--\n\nGet attributes"},
+    {"new_attribute", tp_f_new_attribute, METH_O, "new_attribute(id)\n--\n\nCreate new attribute"},
+    {"remove_attribute", tp_f_remove_attribute, METH_O, "remove_attribute(id)\n--\n\nRemove attribute"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 
