@@ -21,11 +21,11 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "richtext.hpp"
-#include "pod/data.hpp"
-#include "pod/map.hpp"
+#include <pycall.hpp>
 #include <pylist.hpp>
 #include <pymobius.hpp>
-#include <pycall.hpp>
+#include "pod/data.hpp"
+#include "pod/map.hpp"
 
 namespace mobius::py
 {
@@ -43,9 +43,7 @@ tp_f_add_emoji (PyObject *self, PyObject *arg)
     {
         auto arg_id = mobius::py::get_arg<std::string> (arg);
 
-        return mobius::py::call_method<core_richtext_o> (
-            self, &mobius::core::richtext::add_emoji, arg_id
-        );
+        return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::add_emoji, arg_id);
     }
     catch (...)
     {
@@ -65,9 +63,7 @@ tp_f_add_flag (PyObject *self, PyObject *arg)
     {
         auto arg_id = mobius::py::get_arg<std::string> (arg);
 
-        return mobius::py::call_method<core_richtext_o> (
-            self, &mobius::core::richtext::add_flag, arg_id
-        );
+        return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::add_flag, arg_id);
     }
     catch (...)
     {
@@ -82,9 +78,7 @@ tp_f_add_flag (PyObject *self, PyObject *arg)
 static PyObject *
 tp_f_add_newline (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::add_newline
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::add_newline);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -99,9 +93,7 @@ tp_f_add_system_text (PyObject *self, PyObject *arg)
     {
         auto arg_text = mobius::py::get_arg<std::string> (arg);
 
-        return mobius::py::call_method<core_richtext_o> (
-            self, &mobius::core::richtext::add_system_text, arg_text
-        );
+        return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::add_system_text, arg_text);
     }
     catch (...)
     {
@@ -121,9 +113,7 @@ tp_f_add_text (PyObject *self, PyObject *arg)
     {
         auto arg_text = mobius::py::get_arg<std::string> (arg);
 
-        return mobius::py::call_method<core_richtext_o> (
-            self, &mobius::core::richtext::add_text, arg_text
-        );
+        return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::add_text, arg_text);
     }
     catch (...)
     {
@@ -138,9 +128,7 @@ tp_f_add_text (PyObject *self, PyObject *arg)
 static PyObject *
 tp_f_begin_bold (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::begin_bold
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::begin_bold);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -150,9 +138,7 @@ tp_f_begin_bold (PyObject *self, PyObject *)
 static PyObject *
 tp_f_begin_italic (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::begin_italic
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::begin_italic);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -167,9 +153,7 @@ tp_f_begin_link (PyObject *self, PyObject *arg)
     {
         auto arg_url = mobius::py::get_arg<std::string> (arg);
 
-        return mobius::py::call_method<core_richtext_o> (
-            self, &mobius::core::richtext::begin_link, arg_url
-        );
+        return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::begin_link, arg_url);
     }
     catch (...)
     {
@@ -191,7 +175,10 @@ tp_f_begin_message_bubble (PyObject *self, PyObject *args)
         auto arg_author = mobius::py::get_arg<std::string> (args, 1);
 
         return mobius::py::call_method<core_richtext_o> (
-            self, &mobius::core::richtext::begin_message_bubble, arg_timestamp, arg_author
+            self,
+            &mobius::core::richtext::begin_message_bubble,
+            arg_timestamp,
+            arg_author
         );
     }
     catch (...)
@@ -207,9 +194,7 @@ tp_f_begin_message_bubble (PyObject *self, PyObject *args)
 static PyObject *
 tp_f_begin_strikethrough (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::begin_strikethrough
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::begin_strikethrough);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -219,9 +204,7 @@ tp_f_begin_strikethrough (PyObject *self, PyObject *)
 static PyObject *
 tp_f_begin_underline (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::begin_underline
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::begin_underline);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -231,9 +214,7 @@ tp_f_begin_underline (PyObject *self, PyObject *)
 static PyObject *
 tp_f_clear (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::clear
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::clear);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -243,9 +224,7 @@ tp_f_clear (PyObject *self, PyObject *)
 static PyObject *
 tp_f_end_bold (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::end_bold
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::end_bold);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -255,9 +234,7 @@ tp_f_end_bold (PyObject *self, PyObject *)
 static PyObject *
 tp_f_end_italic (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::end_italic
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::end_italic);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -267,9 +244,7 @@ tp_f_end_italic (PyObject *self, PyObject *)
 static PyObject *
 tp_f_end_link (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::end_link
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::end_link);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -279,9 +254,7 @@ tp_f_end_link (PyObject *self, PyObject *)
 static PyObject *
 tp_f_end_message_bubble (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::end_message_bubble
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::end_message_bubble);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -291,9 +264,7 @@ tp_f_end_message_bubble (PyObject *self, PyObject *)
 static PyObject *
 tp_f_end_strikethrough (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::end_strikethrough
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::end_strikethrough);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -303,9 +274,7 @@ tp_f_end_strikethrough (PyObject *self, PyObject *)
 static PyObject *
 tp_f_end_underline (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::end_underline
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::end_underline);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -323,7 +292,7 @@ tp_f_get_segments (PyObject *self, PyObject *)
         return mobius::py::pylist_from_cpp_pair_transform (
             reinterpret_cast<core_richtext_o *> (self)->obj->get_segments (),
             [] (auto f) { return mobius::py::to_pyobject (f); },
-            static_cast<PyObject *(*)(const mobius::core::pod::map &)> (mobius::py::to_pyobject),
+            static_cast<PyObject *(*) (const mobius::core::pod::map &)> (mobius::py::to_pyobject),
             t
         );
     }
@@ -341,9 +310,7 @@ tp_f_get_segments (PyObject *self, PyObject *)
 static PyObject *
 tp_f_size (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::size
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::size);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -354,9 +321,7 @@ tp_f_size (PyObject *self, PyObject *)
 static PyObject *
 tp_f_to_html (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::to_html
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::to_html);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -367,9 +332,7 @@ tp_f_to_html (PyObject *self, PyObject *)
 static PyObject *
 tp_f_to_latex (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::to_latex
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::to_latex);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -380,9 +343,7 @@ tp_f_to_latex (PyObject *self, PyObject *)
 static PyObject *
 tp_f_to_markdown (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::to_markdown
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::to_markdown);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -393,9 +354,7 @@ tp_f_to_markdown (PyObject *self, PyObject *)
 static PyObject *
 tp_f_to_pango (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::to_pango
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::to_pango);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -407,9 +366,7 @@ tp_f_to_pango (PyObject *self, PyObject *)
 static PyObject *
 tp_f_to_pod (PyObject *self, PyObject *)
 {
-    return mobius::py::call_method<core_richtext_o> (
-        self, &mobius::core::richtext::to_pod
-    );
+    return mobius::py::call_method<core_richtext_o> (self, &mobius::core::richtext::to_pod);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -464,7 +421,7 @@ tp_new (PyTypeObject *, PyObject *args, PyObject *)
         mobius::core::richtext rt;
 
         if (mobius::py::get_arg_size (args) > 0)
-            rt = mobius::py::get_arg<mobius::core::richtext> (args, 0);
+            rt = pymobius_core_richtext_from_python (mobius::py::get_arg (args, 0));
 
         ret = mobius::py::to_pyobject (rt);
     }
