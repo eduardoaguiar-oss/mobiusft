@@ -110,8 +110,8 @@ static PyMethodDef tp_methods[] = {
     {"get_item", tp_f_get_item, METH_NOARGS, "get_item()\n--\n\nGet case item"},
     {"get_profile", tp_f_get_profile, METH_NOARGS, "Get case profile"},
     {"get_status", tp_f_get_status, METH_NOARGS, "Get current status"},
-    {"run", tp_f_run, METH_VARARGS, "Run processor"},
-    {"update", tp_f_update, METH_VARARGS, "Update processing"},
+    {"run", tp_f_run, METH_NOARGS, "Run processor"},
+    {"update", tp_f_update, METH_NOARGS, "Update processing"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 
