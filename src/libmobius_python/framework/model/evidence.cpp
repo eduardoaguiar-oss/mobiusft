@@ -497,7 +497,7 @@ static PyMethodDef tp_methods[] = {
     {"remove_hashes", tp_f_remove_hashes, METH_NOARGS, "remove_hashes()\n--\n\nRemove all hashes"},
     {"reset_tag", tp_f_reset_tag, METH_O, "reset_tag(name)\n--\n\nReset tag"},
     {"set_attribute", tp_f_set_attribute, METH_VARARGS, "set_attribute(id,value)\n--\n\nSet attribute value"},
-    {"set_attributes", tp_f_set_attributes, METH_VARARGS, "set_attributes(dict)\n--\n\nSet attributes"},
+    {"set_attributes", tp_f_set_attributes, METH_O, "set_attributes(dict)\n--\n\nSet attributes"},
     {"set_tag", tp_f_set_tag, METH_O, "set_tag(name)\n--\n\nSet tag"},
     {"set_tags", tp_f_set_tags, METH_VARARGS, "Set tags"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
