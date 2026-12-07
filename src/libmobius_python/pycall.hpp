@@ -131,6 +131,8 @@ template <typename o_type, typename func_type, typename... Args>
 PyObject *
 call_method (PyObject *self, func_type &&f, Args &&...args)
 {
+    PyObject *ret = nullptr;
+
     try
     {
         using result_type = std::invoke_result_t<func_type, decltype(reinterpret_cast<o_type *> (self)->obj), Args...>;
@@ -138,23 +140,23 @@ call_method (PyObject *self, func_type &&f, Args &&...args)
         if constexpr (std::is_void_v<result_type>)
         {
             std::invoke (f, reinterpret_cast<o_type *> (self)->obj, std::forward<Args> (args)...);
-            return pynone ();
+            ret = pynone ();
         }
         else
         {
-            return to_pyobject (std::invoke (f, reinterpret_cast<o_type *>(self)->obj, std::forward<Args> (args)...));
+            ret = to_pyobject (std::invoke (f, reinterpret_cast<o_type *>(self)->obj, std::forward<Args> (args)...));
         }
     }
     catch (const std::exception &e)
     {
         set_runtime_error (e.what ());
-        return nullptr;
     }
     catch (...)
     {
         set_runtime_error ("unknown C++ exception");
-        return nullptr;
     }
+
+    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -173,31 +175,37 @@ template <typename o_type, typename func_type, typename... Args>
 PyObject *
 call_method_nogil (PyObject *self, func_type &&f, Args &&...args)
 {
+    PyObject *ret = nullptr;
+
     try
     {
         using result_type = std::invoke_result_t<func_type, decltype(reinterpret_cast<o_type *> (self)->obj), Args...>;
 
         if constexpr (std::is_void_v<result_type>)
         {
-            (reinterpret_cast<o_type *> (self)->obj->*f) (std::forward<Args> (args)...);
-            return pynone ();
+            {
+                mobius::py::GIL gil_release;
+                (reinterpret_cast<o_type *> (self)->obj->*f) (std::forward<Args> (args)...);
+            }
+            ret = pynone ();
         }
         else
         {
-            mobius::py::GIL gil_release;
-            return to_pyobject ((reinterpret_cast<o_type *>(self)->obj->*f) (std::forward<Args> (args)...));
+            ret = to_pyobject (
+                mobius::py::GIL ()((reinterpret_cast<o_type *>(self)->obj->*f) (std::forward<Args> (args)...))
+            );
         }
     }
     catch (const std::exception &e)
     {
         set_runtime_error (e.what ());
-        return nullptr;
     }
     catch (...)
     {
         set_runtime_error ("unknown C++ exception");
-        return nullptr;
     }
+
+    return ret;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
