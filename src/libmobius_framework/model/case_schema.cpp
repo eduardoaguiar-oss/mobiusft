@@ -19,7 +19,6 @@
 #include <mobius/core/database/meta_table.hpp>
 #include <mobius/core/pod/data.hpp>
 #include <mobius/core/pod/map.hpp>
-#include <mobius/core/string_functions.hpp>
 
 namespace mobius::framework::model
 {
@@ -101,7 +100,7 @@ case_schema (mobius::core::database::database db)
     auto transaction = db.new_transaction ();
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // create table 'case'
+    // Create table 'case'
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     db.execute (
         "CREATE TABLE IF NOT EXISTS 'case' ("
@@ -109,8 +108,13 @@ case_schema (mobius::core::database::database db)
         "creation_time DATETIME NOT NULL);"
     );
 
+    db.execute (
+        "INSERT OR IGNORE INTO 'case'"
+        "VALUES (1, DATETIME ('NOW'))"
+    );
+
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // create table 'item'
+    // Create table 'item'
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     db.execute (
         "CREATE TABLE IF NOT EXISTS item ("
@@ -128,7 +132,20 @@ case_schema (mobius::core::database::database db)
     );
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // create table 'attribute'
+    // Add 'case' item if it doesn't exist
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    auto stmt = db.new_statement ("SELECT 1 FROM ITEM WHERE uid = 1");
+    
+    if (!stmt.fetch_row ())
+    {
+        db.execute (
+            "INSERT INTO item "
+            "VALUES (1, NULL, 1, 'case', DATETIME ('NOW'))"
+        );
+    }
+
+    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // Create table 'attribute'
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     db.execute (
         "CREATE TABLE IF NOT EXISTS attribute ("
@@ -145,7 +162,7 @@ case_schema (mobius::core::database::database db)
     );
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // create table 'datasource'
+    // Create table 'datasource'
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     db.execute (
         "CREATE TABLE IF NOT EXISTS datasource ("
@@ -161,7 +178,7 @@ case_schema (mobius::core::database::database db)
     );
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // create table 'ant'
+    // Create table 'ant'
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     db.execute (
         "CREATE TABLE IF NOT EXISTS ant ("
@@ -180,7 +197,7 @@ case_schema (mobius::core::database::database db)
     );
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // create table 'evidence'
+    // Create table 'evidence'
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     db.execute (
         "CREATE TABLE IF NOT EXISTS evidence ("
@@ -196,7 +213,7 @@ case_schema (mobius::core::database::database db)
     );
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // create table 'evidence_attribute'
+    // Create table 'evidence_attribute'
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     db.execute (
         "CREATE TABLE IF NOT EXISTS evidence_attribute ("
@@ -214,7 +231,7 @@ case_schema (mobius::core::database::database db)
     );
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // create table 'evidence_source'
+    // Create table 'evidence_source'
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     db.execute (
         "CREATE TABLE IF NOT EXISTS evidence_source ("
@@ -233,7 +250,7 @@ case_schema (mobius::core::database::database db)
     );
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // create table 'evidence_tag'
+    // Create table 'evidence_tag'
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     db.execute (
         "CREATE TABLE IF NOT EXISTS evidence_tag ("
@@ -250,7 +267,7 @@ case_schema (mobius::core::database::database db)
     );
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // create table 'evidence_hash'
+    // Create table 'evidence_hash'
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     db.execute (
         "CREATE TABLE IF NOT EXISTS evidence_hash ("
@@ -268,7 +285,7 @@ case_schema (mobius::core::database::database db)
     );
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // create table 'event'
+    // Create table 'event'
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     db.execute (
         "CREATE TABLE IF NOT EXISTS event ("
@@ -285,7 +302,7 @@ case_schema (mobius::core::database::database db)
     );
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // upgrade database, if necessary
+    // Upgrade database, if necessary
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     mobius::core::database::meta_table meta_table (db);
     int version = meta_table.get_version ();
@@ -300,9 +317,10 @@ case_schema (mobius::core::database::database db)
         meta_table.set_version (SCHEMA_VERSION);
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // commit changes
+    // Commit changes
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     transaction.commit ();
+
     db.execute ("PRAGMA foreign_keys = ON;");
 }
 
