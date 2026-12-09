@@ -680,4 +680,4 @@ class ReportView(object):
         if not os.path.exists(iped_search_app_path):
             return
         
-        subprocess.call(['java', '-jar', iped_search_app_path])
+        subprocess.Popen(['java', '-jar', iped_search_app_path])
