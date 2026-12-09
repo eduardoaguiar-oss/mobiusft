@@ -24,7 +24,6 @@
 #include <atomic>
 #include <mutex>
 #include <stdexcept>
-#include <sys/stat.h>
 #include <unordered_map>
 
 namespace mobius::framework::model
@@ -53,50 +52,6 @@ static std::mutex mutex_;
 
 // @brief Opened cases
 static std::unordered_map<uid_type, Case> cases_;
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// Constants
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static constexpr char DIR_SEPARATOR = '/';
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create directory recursively
-// @param path Directory path
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static void
-make_directory (const std::string &path)
-{
-    if (mkdir (path.c_str (), 0700) == -1)
-    {
-        if (errno == ENOENT)
-        {
-            auto idx = path.rfind (DIR_SEPARATOR);
-
-            if (idx == std::string::npos)
-                throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("Cannot create directory"));
-
-            std::string head = path.substr (0, idx);
-            make_directory (head);
-            make_directory (path);
-        }
-
-        else if (errno != EEXIST)
-            throw std::runtime_error (MOBIUS_EXCEPTION_POSIX);
-    }
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Join paths
-// @param abs_path Absolute path
-// @param rel_path Relative path
-// @return Full path
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static std::string
-join_path (const std::string &abs_path, const std::string &rel_path)
-{
-    auto path = mobius::core::io::path (abs_path);
-    return to_string (path.get_child_by_path (rel_path));
-}
 
 } // namespace
 
@@ -147,13 +102,10 @@ class Case::impl
     std::uint32_t uid_;
 
     // @brief root item UID
-    std::int64_t root_item_uid_;
+    mutable std::int64_t root_item_uid_;
 
     // @brief base directory
     std::string base_dir_;
-
-    // @brief database file path
-    std::string database_path_;
 };
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -163,21 +115,12 @@ class Case::impl
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 Case::impl::impl (const std::string &path, std::uint32_t uid)
     : uid_ (uid),
-      base_dir_ (path),
-      database_path_ (join_path (path, "case.sqlite"))
+      base_dir_ (path)
 {
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // Create tables
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     auto db = get_database ();
-    db.execute ("pragma foreign_keys=ON");
-
-    auto transaction = db.new_transaction ();
     case_schema (db);
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // Get root item UID, if any
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+    // Try to get root item UID
     auto stmt = db.new_statement (
         "SELECT uid "
         "FROM item "
@@ -187,62 +130,40 @@ Case::impl::impl (const std::string &path, std::uint32_t uid)
     if (stmt.fetch_row ())
         root_item_uid_ = stmt.get_column_int64 (0);
 
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-    // Otherwise, populate case and root item
-    // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     else
-    {
-        // create case row
-        stmt = db.new_statement (
-            "INSERT INTO 'case'"
-            "VALUES (1, DATETIME ('NOW'))"
-        );
-
-        stmt.execute ();
-
-        // Create root item
-        stmt = db.new_statement (
-            "INSERT INTO item "
-            "VALUES (NULL, NULL, 1, 'case', DATETIME ('NOW'))"
-        );
-
-        stmt.execute ();
-
-        root_item_uid_ = db.get_last_insert_row_id ();
-    }
-
-    transaction.commit ();
+        throw std::runtime_error (MOBIUS_EXCEPTION_MSG ("Root item not found in database"));
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Get path inside case folder
-// @param rpath Relative path
-// @return Full path
+// @brief Get database object
+// @return Database object for current thread
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-std::string
-Case::impl::get_path (const std::string &rpath) const
+mobius::core::database::database
+Case::impl::get_database () const
 {
-    return join_path (base_dir_, rpath);
+    // Return database if it already exists for current UID
+    auto it = databases_.find (uid_);
+
+    if (it != databases_.end ())
+        return it->second;
+
+    // Otherwise, create new database for current UID
+    mobius::core::database::database db (base_dir_ + "/case.sqlite");
+
+    db.execute ("pragma foreign_keys=ON");
+    db.execute ("PRAGMA busy_timeout=60000");
+    db.execute ("PRAGMA synchronous=FULL");
+    db.execute ("PRAGMA journal_mode=WAL");
+
+    // Store database object for current UID
+    databases_[uid_] = db;
+
+    // Return database object for current UID
+    return db;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Create path inside case folder
-// @param rpath relative path
-// @return full path
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-std::string
-Case::impl::create_path (const std::string &rpath) const
-{
-    const std::string fullpath = join_path (base_dir_, rpath);
-
-    mobius::core::io::path path (fullpath);
-    make_directory (path.get_dirname ());
-
-    return fullpath;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief create new transaction
+// @brief Create new transaction
 // @return new transaction object
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 mobius::core::database::transaction
@@ -253,18 +174,32 @@ Case::impl::new_transaction ()
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief Get database object
-// @return Database object for current thread
+// @brief Get path inside case folder
+// @param rpath Relative path
+// @return Full path
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-mobius::core::database::database
-Case::impl::get_database () const
+std::string
+Case::impl::get_path (const std::string &rpath) const
 {
-    auto it = databases_.find (uid_);
+    auto path = mobius::core::io::join (base_dir_, rpath);
+    return path.get_value ();
+}
 
-    if (it == databases_.end ())
-        it = databases_.emplace (uid_, mobius::core::database::database (database_path_)).first;
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Create path inside case folder
+// @param rpath relative path
+// @return full path
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+std::string
+Case::impl::create_path (const std::string &rpath) const
+{
+    auto fullpath = get_path (rpath);
 
-    return it->second;
+    mobius::core::io::path path (fullpath);
+    auto folder = mobius::core::io::new_folder_by_path (path.get_dirname ());
+    folder.create ();
+
+    return fullpath;
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

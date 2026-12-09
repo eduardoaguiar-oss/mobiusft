@@ -166,11 +166,11 @@ tp_f_new_transaction (PyObject *self, PyObject *)
 // @brief Methods structure
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyMethodDef tp_methods[] = {
-    {"create_path", tp_f_create_path, METH_O, "create_path(rpath)\n--\n\ncreate path inside case folder"},
-    {"get_item_by_uid", tp_f_get_item_by_uid, METH_O, "get_item_by_uid(uid)\n--\n\nget item by UID"},
+    {"create_path", tp_f_create_path, METH_O, "create_path(rpath)\n--\n\nCreate path inside case folder"},
+    {"get_item_by_uid", tp_f_get_item_by_uid, METH_O, "get_item_by_uid(uid)\n--\n\nGet item by UID"},
     {"get_passwords", tp_f_get_passwords, METH_NOARGS, "get_passwords()\n--\n\nGet passwords"},
-    {"get_path", tp_f_get_path, METH_O, "get_path(rpath)\n--\n\nget path inside case folder"},
-    {"new_transaction", tp_f_new_transaction, METH_NOARGS, "new_transaction()\n--\n\ncreate new database transaction"},
+    {"get_path", tp_f_get_path, METH_O, "get_path(rpath)\n--\n\nGet path inside case folder"},
+    {"new_transaction", tp_f_new_transaction, METH_NOARGS, "new_transaction()\n--\n\nCreate new database transaction"},
     {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 

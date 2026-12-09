@@ -21,14 +21,12 @@
 // @author Eduardo Aguiar
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "map.hpp"
-#include <mobius/core/exception.inc>
 #include <mobius/core/string_functions.hpp>
-#include <pydict.hpp>
-#include <pymobius.hpp>
 #include <stdexcept>
 #include "api_dataholder.hpp"
 #include "data.hpp"
 #include "pyobject.hpp"
+#include <pydict.hpp>
 #include <pytuple.hpp>
 #include <pycall.hpp>
 
@@ -118,10 +116,10 @@ tp_f_get (PyObject *self, PyObject *args)
 
         return mobius::py::call_method<core_pod_map_o> (
             self,
-            static_cast<mobius::core::pod::
-                            data (mobius::core::pod::map::*) (const std::string &, const mobius::core::pod::data &) const> (
-                &mobius::core::pod::map::get
-            ),
+            static_cast<mobius::core::pod::data (mobius::core::pod::map::*) (
+                const std::string &,
+                const mobius::core::pod::data &
+            ) const> (&mobius::core::pod::map::get),
             arg_key,
             arg_varg
         );
@@ -209,7 +207,10 @@ tp_f_to_python (PyObject *self, PyObject *)
 
     try
     {
-        ret = mobius::py::pydict_from_cpp_container (*reinterpret_cast<core_pod_map_o *> (self)->obj);
+        ret = mobius::py::pydict_from_cpp_container (
+            *reinterpret_cast<core_pod_map_o *> (self)->obj,
+            mobius::py::pymobius_core_pod_data_to_python
+        );
     }
     catch (const std::exception &e)
     {
