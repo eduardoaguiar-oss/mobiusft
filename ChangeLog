@@ -69,6 +69,7 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Add core.kff.finalize function
 	* libmobius_python: Remove core.kff.export_collected_data function
 	* libmobius_python: Remove core.kff.merge_collected_data function
+	* libmobius_python: Fix argument parsing in framework.model.item.set_datasource
 	* pymobius: Remove calls to case.new_connection in ant.evidence class
 	* tools: Add new kff_export_thumbnails tool
 	* tools: Add new kff_merge_passwords tool

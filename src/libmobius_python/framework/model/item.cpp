@@ -712,11 +712,11 @@ tp_f_set_attribute (PyObject *self, PyObject *args)
 // @param args Argument list
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_set_datasource (PyObject *self, PyObject *args)
+tp_f_set_datasource (PyObject *self, PyObject *arg)
 {
     try
     {
-        auto arg_datasource = mobius::py::get_arg_as_cpp (args, 0, pymobius_core_datasource_datasource_from_pyobject);
+        auto arg_datasource = pymobius_core_datasource_datasource_from_pyobject (arg);
 
         return mobius::py::call_method<framework_model_item_o> (
             self,
