@@ -16,271 +16,205 @@
 // along with this program. If not, see <http://www.gnu.org/licenses/>.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief C++ API module wrapper
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @file registry_data.cpp
+// @brief C++ API <i>mobius.core.os.win.registry.registry_data</i> class wrapper
 // @author Eduardo Aguiar
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 #include "registry_data.hpp"
-#include <pymobius.hpp>
+#include <pycall.hpp>
+#include <stdexcept>
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief registry_data: tp_new (default constructor)
-// @param type type object
-// @param args argument list
-// @param kwds keywords dict
-// @return new registry_data object or None if object is null
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-PyObject *
-pymobius_core_os_win_registry_registry_data_to_pyobject (
-    mobius::core::os::win::registry::registry_data r)
+namespace mobius::py
 {
-    PyObject *ret = nullptr;
-
-    if (r)
-    {
-        ret = _PyObject_New (&core_os_win_registry_registry_data_t);
-
-        if (ret)
-            ((core_os_win_registry_registry_data_o *) ret)->obj =
-                new mobius::core::os::win::registry::registry_data (r);
-    }
-    else
-        ret = mobius::py::pynone ();
-
-    return ret;
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief registry_data: tp_dealloc
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static void
-tp_dealloc (core_os_win_registry_registry_data_o *self)
+namespace
 {
-    PyTypeObject *tp = Py_TYPE (self);
-    delete self->obj;
-    tp->tp_free (reinterpret_cast<PyObject *> (self));
-    Py_DECREF (tp);
-}
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief registry_data: size getter
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>data</i> Attribute getter
+// @param self Object
+// @return <i>data</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_size (core_os_win_registry_registry_data_o *self, void *)
+tp_getter_data (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_size ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_registry_registry_data_o> (
+        self, &mobius::core::os::win::registry::registry_data::get_data
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief registry_data: type getter
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>size</i> Attribute getter
+// @param self Object
+// @return <i>size</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_type (core_os_win_registry_registry_data_o *self, void *)
+tp_getter_size (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            static_cast<int> (self->obj->get_type ()));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_registry_registry_data_o> (
+        self, &mobius::core::os::win::registry::registry_data::get_size
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief registry_data: data getter
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>type</i> Attribute getter
+// @param self Object
+// @return <i>type</i> attribute
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_getter_data (core_os_win_registry_registry_data_o *self, void *)
+tp_getter_type (PyObject *self, void *)
 {
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (self->obj->get_data ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
+    return mobius::py::generic_getter<core_os_win_registry_registry_data_o> (
+        self, &mobius::core::os::win::registry::registry_data::get_type
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief registry_data: getters and setters structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyGetSetDef tp_getset[] = {
-    {"size", (getter) tp_getter_size, (setter) 0,
-     "data size in bytes", nullptr},
-    {"type", (getter) tp_getter_type, (setter) 0, "data type",
-     nullptr},
-    {"data", (getter) tp_getter_data, (setter) 0,
-     "data buffer", nullptr},
-    {nullptr, nullptr, nullptr, nullptr, nullptr} // sentinel
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Getters and setters structure
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyGetSetDef tp_getset[] =
+{
+    {"data", tp_getter_data, nullptr, "data buffer", nullptr},
+    {"size", tp_getter_size, nullptr, "data size in bytes", nullptr},
+    {"type", tp_getter_type, nullptr, "data type", nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr}, // sentinel
 };
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief registry_data: get_data_as_dword
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_data_as_dword</i> method implementation
+// @param self Object
+// @return None
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_data_as_dword (core_os_win_registry_registry_data_o *self, PyObject *)
+tp_f_get_data_as_dword (PyObject *self, PyObject *)
 {
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_data_as_dword ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
+    return mobius::py::call_method<core_os_win_registry_registry_data_o> (
+        self, &mobius::core::os::win::registry::registry_data::get_data_as_dword
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief registry_data: get_data_as_qword
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_data_as_qword</i> method implementation
+// @param self Object
+// @return None
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_data_as_qword (core_os_win_registry_registry_data_o *self, PyObject *)
+tp_f_get_data_as_qword (PyObject *self, PyObject *)
 {
-    // execute C++ function
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_data_as_qword ());
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    // return value
-    return ret;
+    return mobius::py::call_method<core_os_win_registry_registry_data_o> (
+        self, &mobius::core::os::win::registry::registry_data::get_data_as_qword
+    );
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief registry_data: get_data_as_string
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>get_data_as_string</i> method implementation
+// @param self Object
+// @param arg Argument
+// @return None
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 static PyObject *
-tp_f_get_data_as_string (core_os_win_registry_registry_data_o *self,
-                         PyObject *args)
+tp_f_get_data_as_string (PyObject *self, PyObject *arg)
 {
-    // Parse input args
-    std::string arg_encoding;
-
     try
     {
-        arg_encoding = mobius::py::get_arg<std::string> (args, 0);
+        auto arg_encoding = mobius::py::get_arg<std::string> (arg);
+
+        return mobius::py::call_method<core_os_win_registry_registry_data_o> (
+            self, &mobius::core::os::win::registry::registry_data::get_data_as_string, arg_encoding
+        );
     }
-    catch (const std::exception &e)
+    catch (...)
     {
-        mobius::py::set_invalid_type_error (e.what ());
         return nullptr;
     }
-
-    // execute C++ code
-    PyObject *ret = nullptr;
-
-    try
-    {
-        ret = mobius::py::to_pyobject (
-            self->obj->get_data_as_string (arg_encoding));
-    }
-    catch (const std::exception &e)
-    {
-        mobius::py::set_runtime_error (e.what ());
-    }
-
-    return ret;
 }
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief registry_data: methods structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-static PyMethodDef tp_methods[] = {
-    {"get_data_as_dword", (PyCFunction) tp_f_get_data_as_dword,
-     METH_VARARGS, "get data as dword"},
-    {"get_data_as_qword", (PyCFunction) tp_f_get_data_as_qword,
-     METH_VARARGS, "get data as qword"},
-    {"get_data_as_string", (PyCFunction) tp_f_get_data_as_string,
-     METH_VARARGS, "get data as string"},
-    {nullptr, nullptr, 0, nullptr} // sentinel
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Methods structure
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyMethodDef tp_methods[] =
+{
+    {"get_data_as_dword", tp_f_get_data_as_dword, METH_NOARGS, "get_data_as_dword()\n--\n\nget data as dword"},
+    {"get_data_as_qword", tp_f_get_data_as_qword, METH_NOARGS, "get_data_as_qword()\n--\n\nget data as qword"},
+    {"get_data_as_string", tp_f_get_data_as_string, METH_O, "get_data_as_string(encoding)\n--\n\nget data as string"},
+    {nullptr, nullptr, 0, nullptr}, // sentinel
 };
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief mobius.core.os.win.registry.registry_data: type structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-PyTypeObject core_os_win_registry_registry_data_t = {
-    PyVarObject_HEAD_INIT (nullptr, 0)             // header
-    "mobius.core.os.win.registry.registry_data",   // tp_name
-    sizeof (core_os_win_registry_registry_data_o), // tp_basicsize
-    0,                                             // tp_itemsize
-    (destructor) tp_dealloc,                       // tp_dealloc
-    0,                                             // tp_print
-    0,                                             // tp_getattr
-    0,                                             // tp_setattr
-    0,                                             // tp_compare
-    0,                                             // tp_repr
-    0,                                             // tp_as_number
-    0,                                             // tp_as_sequence
-    0,                                             // tp_as_mapping
-    0,                                             // tp_hash
-    0,                                             // tp_call
-    0,                                             // tp_str
-    0,                                             // tp_getattro
-    0,                                             // tp_setattro
-    0,                                             // tp_as_buffer
-    Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE,      // tp_flags
-    "registry_data class",                         // tp_doc
-    0,                                             // tp_traverse
-    0,                                             // tp_clear
-    0,                                             // tp_richcompare
-    0,                                             // tp_weaklistoffset
-    0,                                             // tp_iter
-    0,                                             // tp_iternext
-    tp_methods,                                    // tp_methods
-    0,                                             // tp_members
-    tp_getset,                                     // tp_getset
-    0,                                             // tp_base
-    0,                                             // tp_dict
-    0,                                             // tp_descr_get
-    0,                                             // tp_descr_set
-    0,                                             // tp_dictoffset
-    0,                                             // tp_init
-    0,                                             // tp_alloc
-    0,                                             // tp_new
-    0,                                             // tp_free
-    0,                                             // tp_is_gc
-    0,                                             // tp_bases
-    0,                                             // tp_mro
-    0,                                             // tp_cache
-    0,                                             // tp_subclasses
-    0,                                             // tp_weaklist
-    0,                                             // tp_del
-    0,                                             // tp_version_tag
-    0,                                             // tp_finalize
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief <i>registry_data</i> deallocator
+// @param self Object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static void
+tp_dealloc (PyObject *self)
+{
+    auto py_self = reinterpret_cast<core_os_win_registry_registry_data_o *> (self);
+    delete py_self->obj;
+    py_self->obj = nullptr;
+
+    PyTypeObject *type = Py_TYPE (self);
+    type->tp_free (self);
+    Py_DECREF (type);
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Type Slots
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyType_Slot core_os_win_registry_registry_data_slots[] = {
+    {Py_tp_dealloc, reinterpret_cast<void *> (tp_dealloc)},
+    {Py_tp_doc, const_cast<char *> ("\n--\n\nregistry_data class")},
+    {Py_tp_methods, reinterpret_cast<void *> (tp_methods)},
+    {Py_tp_getset, reinterpret_cast<void *> (tp_getset)},
+    {0, nullptr} // Sentinel
 };
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Type specification
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+static PyType_Spec core_os_win_registry_registry_data_spec = {
+    .name = "mobius.core.os.win.registry.registry_data",
+    .basicsize = sizeof (core_os_win_registry_registry_data_o),
+    .itemsize = 0,
+    .flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE | Py_TPFLAGS_IMMUTABLETYPE | Py_TPFLAGS_DISALLOW_INSTANTIATION,
+    .slots = core_os_win_registry_registry_data_slots,
+};
+
+} // namespace
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Get the type object for core_os_win_registry_registry_data
+// @return PyTypeObject pointer
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyTypeObject *
+get_core_os_win_registry_registry_data_type ()
+{
+    // @brief Pointer to hold the heap-allocated type
+    static PyTypeObject *core_os_win_registry_registry_data_type = nullptr;
+
+    if (!core_os_win_registry_registry_data_type)
+        core_os_win_registry_registry_data_type = reinterpret_cast<PyTypeObject *> (PyType_FromSpec (&core_os_win_registry_registry_data_spec));
+
+    return core_os_win_registry_registry_data_type;
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Check if value is an instance of <i>registry_data</i>
+// @param value Python value
+// @return true/false
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+bool
+pymobius_core_os_win_registry_registry_data_check (PyObject *value)
+{
+    return mobius::py::isinstance (value, get_core_os_win_registry_registry_data_type ());
+}
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Create <i>registry_data</i> Python object from C++ object
+// @param obj C++ object
+// @return New registry_data object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyObject *
+to_pyobject (const mobius::core::os::win::registry::registry_data& obj)
+{
+    return mobius::py::to_pyobject_nullable <core_os_win_registry_registry_data_o> (obj, get_core_os_win_registry_registry_data_type ());
+}
+
+} // namespace mobius::py
