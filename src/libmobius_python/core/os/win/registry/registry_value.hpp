@@ -18,23 +18,39 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <http://www.gnu.org/licenses/>.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-#include <Python.h>
+#include <pymobius.hpp>
 #include <mobius/core/os/win/registry/registry_value.hpp>
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief registry_value: data structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+namespace mobius::py
+{
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Data structure
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 typedef struct
 {
-    PyObject_HEAD mobius::core::os::win::registry::registry_value *obj;
+    PyObject_HEAD // Python object header
+    mobius::core::os::win::registry::registry_value *obj;
 } core_os_win_registry_registry_value_o;
 
-extern PyTypeObject core_os_win_registry_registry_value_t;
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// Prototypes
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyTypeObject *get_core_os_win_registry_registry_value_type ();
+bool pymobius_core_os_win_registry_registry_value_check (PyObject *);
+PyObject *to_pyobject (const mobius::core::os::win::registry::registry_value&);
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// Helper functions
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-PyObject *pymobius_core_os_win_registry_registry_value_to_pyobject (
-    mobius::core::os::win::registry::registry_value);
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Create mobius::core::os::win::registry::registry_value from PyObject
+// @param value Python Object
+// @return mobius::core::os::win::registry::registry_value object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+template <>
+inline mobius::core::os::win::registry::registry_value
+from_pyobject<mobius::core::os::win::registry::registry_value> (PyObject *value)
+{
+    return mobius::py::from_pyobject<core_os_win_registry_registry_value_o> (value, get_core_os_win_registry_registry_value_type ());
+}
+
+} // namespace mobius::py
 
 #endif
