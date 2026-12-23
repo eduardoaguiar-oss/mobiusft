@@ -56,11 +56,11 @@ new_core_os_win_registry_module ()
     mobius::py::pymodule module (&module_def);
 
     // Add types
-    module.add_type ("registry", &core_os_win_registry_registry_t);
-    module.add_type ("registry_file", &core_os_win_registry_registry_file_t);
-    module.add_type ("registry_key", &core_os_win_registry_registry_key_t);
-    module.add_type ("registry_value", &core_os_win_registry_registry_value_t);
-    module.add_type ("registry_data", &core_os_win_registry_registry_data_t);
+    module.add_type ("registry", mobius::py::get_core_os_win_registry_registry_type ());
+    module.add_type ("registry_file", mobius::py::get_core_os_win_registry_registry_file_type ());
+    module.add_type ("registry_key", mobius::py::get_core_os_win_registry_registry_key_type ());
+    module.add_type ("registry_value", mobius::py::get_core_os_win_registry_registry_value_type ());
+    module.add_type ("registry_data", mobius::py::get_core_os_win_registry_registry_data_type ());
 
     // Return module
     return module;
