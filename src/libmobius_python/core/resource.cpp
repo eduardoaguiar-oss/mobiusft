@@ -250,7 +250,7 @@ f_core_get_resources (PyObject *, PyObject *arg)
     try
     {
         auto arg_group_id = mobius::py::get_arg<std::string> (arg);
-        return mobius::py::pylist_from_cpp_container (mobius::core::get_resources (arg_group_id));
+        return mobius::py::call_function (mobius::core::get_resources, arg_group_id);
     }
     catch (...)
     {
