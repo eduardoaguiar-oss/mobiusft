@@ -18,26 +18,39 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <http://www.gnu.org/licenses/>.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-#include <Python.h>
+#include <pymobius.hpp>
 #include <mobius/core/os/win/registry/registry_key.hpp>
 
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// @brief registry_key: data structure
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+namespace mobius::py
+{
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Data structure
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 typedef struct
 {
-    PyObject_HEAD mobius::core::os::win::registry::registry_key *obj;
+    PyObject_HEAD // Python object header
+    mobius::core::os::win::registry::registry_key *obj;
 } core_os_win_registry_registry_key_o;
 
-extern PyTypeObject core_os_win_registry_registry_key_t;
-
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-// Helper functions
-// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// Prototypes
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+PyTypeObject *get_core_os_win_registry_registry_key_type ();
 bool pymobius_core_os_win_registry_registry_key_check (PyObject *);
-PyObject *pymobius_core_os_win_registry_registry_key_to_pyobject (
-    mobius::core::os::win::registry::registry_key);
-mobius::core::os::win::registry::registry_key
-pymobius_core_os_win_registry_registry_key_from_pyobject (PyObject *);
+PyObject *to_pyobject (const mobius::core::os::win::registry::registry_key&);
+
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+// @brief Create mobius::core::os::win::registry::registry_key from PyObject
+// @param value Python Object
+// @return mobius::core::os::win::registry::registry_key object
+// =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+template <>
+inline mobius::core::os::win::registry::registry_key
+from_pyobject<mobius::core::os::win::registry::registry_key> (PyObject *value)
+{
+    return mobius::py::from_pyobject<core_os_win_registry_registry_key_o> (value, get_core_os_win_registry_registry_key_type ());
+}
+
+} // namespace mobius::py
 
 #endif
