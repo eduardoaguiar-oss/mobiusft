@@ -21,6 +21,7 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_core: Rename KFF tables in kff.cpp
 	* libmobius_core: Populate case and item tables when creating the case database schema
 	* libmobius_core: Improve multithread database connection management for the case database
+	* libmobius_core: Add os::win::registry::registry_key::get_subkeys function
 	* libmobius_framework: Improve case database handling with one connection per thread
 	* libmobius_framework: Remove model::Case::new_connection method
 	* libmobius_framework: Remove model::item::new_connection method
@@ -70,6 +71,13 @@ Mobius Forensic Toolkit 2.32
 	* libmobius_python: Remove core.kff.export_collected_data function
 	* libmobius_python: Remove core.kff.merge_collected_data function
 	* libmobius_python: Fix argument parsing in framework.model.item.set_datasource
+	* libmobius_python: Improve core.os.win.registry_data class following new coding standard
+	* libmobius_python: Improve core.os.win.registry_value class following new coding standard
+	* libmobius_python: Improve core.os.win.registry_key class following new coding standard
+	* libmobius_python: Improve core.os.win.registry_file class following new coding standard
+	* libmobius_python: Improve core.os.win.registry class following new coding standard
+	* libmobius_python: Fix from_pyobject<mobius::core::pod::map> function
+	* libmobius_python: Use call_function in core.get_resources
 	* pymobius: Remove calls to case.new_connection in ant.evidence class
 	* tools: Add new kff_export_thumbnails tool
 	* tools: Add new kff_merge_passwords tool
