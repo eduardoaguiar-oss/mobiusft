@@ -38,6 +38,7 @@ typedef struct
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 PyTypeObject *get_core_pod_map_type ();
 bool pymobius_core_pod_map_check (PyObject *);
+mobius::core::pod::map pymobius_core_pod_map_from_pyobject (PyObject *);
 PyObject *to_pyobject (const mobius::core::pod::map&);
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -49,7 +50,7 @@ template <>
 inline mobius::core::pod::map
 from_pyobject<mobius::core::pod::map> (PyObject *value)
 {
-    return mobius::py::from_pyobject<core_pod_map_o> (value, get_core_pod_map_type ());
+    return pymobius_core_pod_map_from_pyobject (value);
 }
 
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

@@ -18,10 +18,8 @@
 // You should have received a copy of the GNU General Public License
 // along with this program. If not, see <http://www.gnu.org/licenses/>.
 // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
-#include <Python.h>
-#include <mobius/core/pod/data.hpp>
-#include <pytypeobject.hpp>
 #include <pymobius.hpp>
+#include <mobius/core/pod/data.hpp>
 
 namespace mobius::py
 {
